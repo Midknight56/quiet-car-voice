@@ -32,9 +32,23 @@ echo 'T8 PASS: host source, checker refusal and active file preserved'
 if [ -e "$plugin" ]; then mv "$plugin" "$hidden"; fi
 model=qwen2.5-0.5b-instruct-q4_k_m.gguf
 export OPENBLAS_NUM_THREADS=1
-on -p 8 llama-completion -m "$model" -t 4 -ngl 0 -c 512 -n 128 --seed 1 --temp 0.2 \
+if on -p 8 llama-completion -m "$model" -t 4 -ngl 0 -c 512 -n 128 --seed 1 --temp 0.2 \
     --no-display-prompt -no-cnv --grammar-file design.gbnf -f prompt.txt \
-    </dev/null >guest.draft 2>generation.log
+    </dev/null >guest.draft 2>generation.log; then
+    :
+else
+    status=$?
+    printf 'T8 RED: model generation exited %s\n' "$status" >&2
+    {
+        echo 'T8 generation.log (last 30 lines)'
+        tail -n 30 generation.log || :
+        echo 'T8 memory (pidin info)'
+        pidin info || :
+        echo 'T8 space under /tmp (df -k /tmp)'
+        df -k /tmp || :
+    } >&2
+    exit "$status"
+fi
 ./avas-designer guest guest.draft un_r138_01.profile active.design
 grep -qx '# proposal_source=guest' active.design
 echo 'T8 PASS: guest model proposal checked. The CPU back end is used.'

@@ -1,7 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-[[ $# == 1 ]] || { echo 'Usage: t8.sh MACHINE' >&2; exit 2; }
+fresh=0
+if [[ ${1:-} == --fresh ]]; then fresh=1; shift; fi
+[[ $# == 1 && $1 =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo 'Usage: t8.sh [--fresh] MACHINE' >&2; exit 2; }
 : "${QNX_TARGET:?source ~/qnx800/qnxsdp-env.sh first}"
 vm=$1
 model=/mnt/d/Projects/qnx-entries/_data/quiet-car-voice/4-C4-work/qwen2.5-0.5b-instruct-q4_k_m.gguf
@@ -9,6 +11,42 @@ out=build/t8
 mkdir -p "$out"
 bash src/ai-designer/build.sh qnx "$out/avas-designer"
 qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 tests/target/t8-cpu.c -o "$out/t8-cpu"
+
+owns_guest=0
+guest_count() {
+    qvm list | awk '$2 == "active" { count++ } END { print count+0 }'
+}
+stop_guest() {
+    if (( owns_guest )); then qvm down "$vm" >/dev/null || exit 1; fi
+}
+if (( fresh )); then
+    guests=$(qvm list)
+    if awk -v name="$vm" '$1 == name && $2 == "active" { active=1 } END { exit !active }' <<<"$guests"; then
+        echo "T8 needs a fresh guest. $vm is already active" >&2
+        exit 1
+    fi
+    trap stop_guest EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    while ! reply=$(qvm up "$vm" --mem 4G --cpus 4 2>&1); do
+        case "$reply" in
+            *'limit reached:'*|*' MB free '*|*'lock busy'*)
+                echo "Waiting for a free machine ($(guest_count) active)"
+                sleep 60
+                ;;
+            *'did not answer ssh'*|*'stopped while booting'*)
+                owns_guest=1
+                echo 'T8 guest did not become ready' >&2
+                exit 1
+                ;;
+            *) printf '%s\n' "$reply" >&2; exit 1 ;;
+        esac
+    done
+    owns_guest=1
+    echo "T8 fresh guest: $vm (4 GB, 4 processors)"
+    bash scripts/deploy.sh "$vm"
+fi
+
 qvm ssh "$vm" 'mkdir -p /tmp/qcv/t8'
 if ! qvm ssh "$vm" 'command -v llama-completion && command -v llama-bench' >/dev/null; then
     qvm sudo "$vm" apk add llama.cpp llama.cpp-extras >"$out/packages.log" 2>&1
@@ -20,6 +58,7 @@ qvm put "$vm" "$out/avas-designer" "$out/t8-cpu" probes/4-C4/design.gbnf probes/
     profiles/un_r138_01.profile tests/target/t8-guest.sh tests/target/t8-valid.draft \
     tests/target/t8-invalid.draft tests/target/t8-start.sh /tmp/qcv/t8/
 smoke=${T8_SMOKE:-0}
+if (( fresh )); then before=$(guest_count); fi
 qvm sudo "$vm" sh /tmp/qcv/t8/t8-start.sh "$smoke"
 interval=45
 if [[ $smoke == 1 ]]; then interval=2; fi
@@ -32,8 +71,16 @@ while true; do
         lost=0
         mapfile -t lines < <(printf '%s' "$snapshot")
         for ((i=seen; i<${#lines[@]}; ++i)); do
+            if [[ ${lines[i]} =~ ^T8\ remote\ exit=([0-9]+)$ ]]; then
+                status=${BASH_REMATCH[1]}
+                if (( fresh )); then
+                    after=$(guest_count)
+                    echo "T8 active guests before and after test: $before and $after"
+                fi
+                printf '%s\n' "${lines[i]}"
+                exit "$status"
+            fi
             printf '%s\n' "${lines[i]}"
-            if [[ ${lines[i]} =~ ^T8\ remote\ exit=([0-9]+)$ ]]; then exit "${BASH_REMATCH[1]}"; fi
         done
         seen=${#lines[@]}
     elif (( ++lost == 4 )); then

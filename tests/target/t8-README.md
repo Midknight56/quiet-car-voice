@@ -14,6 +14,10 @@ T8_SMOKE=1 bash tests/target/t8.sh qcv-pkg-h
 bash tests/target/t8.sh qcv-pkg-h
 ```
 
+The whole gate gives T8 its own fresh guest with 4 GB and four processors. S0 through T7 use the shared guest with two processors. To use the same setup on its own, build first, then run `T8_SMOKE=1 bash tests/target/t8.sh --fresh qcv-pkg-h`. Use a guest name that is inactive. The runner deploys the build and shuts down the guest when it finishes. It reports the active guest counts around the test.
+
+When model generation exits with an error, T8 prints the last 30 lines of `generation.log`, free memory and free space under `/tmp`. It keeps the model command’s exit code.
+
 The host check covers draft translation, source labels, an unknown source, extra text, the raw model footer and Windows line endings. It renders a block from the accepted design and checks for a signal. It also checks that an invalid pitch rise leaves the active design alone. The target uses a valid host draft, refuses a weak pitch rise and compares the active file byte for byte. It then generates a fresh draft on the guest and checks it before passing it to the engine.
 
 The CPU back end is used. The load is one model process with four threads. Its priority must read back as 8. For each session the test verifies that the model uses at least 3.5 processor shares in total. Three processors can supply at most three shares. This leaves at least half a share on every processor.
