@@ -1,0 +1,8 @@
+version=0.1
+name=Soft glass
+market=un_r138_01
+layer=tone,440,440,-18
+layer=tone,880,880,-30
+pitch_pct_per_kmh=1.0
+level_db_per_kmh=0.1
+peak_limit_dbfs=-3
