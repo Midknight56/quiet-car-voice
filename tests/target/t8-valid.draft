@@ -1,0 +1,5 @@
+name = warm low hum
+tone1 = 220 Hz, level -5 dB
+tone2 = 880 Hz, level -10 dB
+noise_band = 1000 to 2000 Hz, level -20 dB
+pitch_per_kmh = 1.5 %

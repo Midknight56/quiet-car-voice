@@ -1,0 +1,5 @@
+proposal accepted source=host
+T8 PASS: host source, checker refusal and active file preserved
+proposal accepted source=guest
+T8 PASS: guest model proposal checked. The CPU back end is used.
+T8 session=1 blocks=375 late_blocks=0 total_blocks=375 total_late=0 model_busy_cpus=4
