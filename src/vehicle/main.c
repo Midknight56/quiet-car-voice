@@ -8,6 +8,7 @@
 #include <sys/iofunc.h>
 #include <sys/dispatch.h>
 #include "sample.h"
+#include "avas_wait.h"
 
 static avas_vehicle_signals signals = { .gear = AVAS_DRIVE, .ready = 1 };
 
@@ -144,7 +145,7 @@ static int replay(const char *path)
 {
     FILE *file = fopen(path, "r");
     if (!file) { perror(path); return 1; }
-    int device = open(AVAS_VEHICLE_PATH, O_WRONLY);
+    int device = avas_wait_open(AVAS_VEHICLE_PATH, O_WRONLY, AVAS_WAIT_MS);
     if (device == -1) { perror(AVAS_VEHICLE_PATH); fclose(file); return 1; }
     int result = play_rows(file, path, device);
     close(device);

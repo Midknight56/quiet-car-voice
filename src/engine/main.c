@@ -10,6 +10,7 @@
 #include <sys/dispatch.h>
 #include <sys/mman.h>
 #include <sys/neutrino.h>
+#include "avas_wait.h"
 #include "session.h"
 #include "sink.h"
 
@@ -122,9 +123,9 @@ int main(int argc, char **argv)
     if (mlockall(MCL_CURRENT | MCL_FUTURE) == -1) { perror("engine memory lock"); return 1; }
     struct sched_param param = { .sched_priority = AVAS_ENGINE_PRIORITY };
     if (sched_setscheduler(0, SCHED_FIFO, &param) == -1) { perror("engine priority"); return 1; }
-    int fd = open(AVAS_VEHICLE_PATH, O_RDONLY);
+    int fd = avas_wait_open(AVAS_VEHICLE_PATH, O_RDONLY, AVAS_WAIT_MS);
     if (fd == -1) { perror("open vehicle"); return 1; }
-    int coid = name_open(AVAS_GUARD_NAME, 0);
+    int coid = avas_wait_name_open(AVAS_GUARD_NAME, AVAS_WAIT_MS);
     if (coid == -1) { perror("open guard"); close(fd); return 1; }
     avas_sink *sink = avas_sink_open_output(argv[1]);
     if (!sink) { perror("open capture"); name_close(coid); close(fd); return 1; }
