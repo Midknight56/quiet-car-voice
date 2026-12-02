@@ -1,0 +1,21 @@
+  pending: pitch and rendering
+  pending: design and rules
+  pending: meter reference signals
+  pending: vehicle signal age
+  pending: engine capture
+  pending: guard takeover
+  pending: designer page
+  pending: design from words and load
+  pending: market scenarios
+foundation PASS
+4-A RED
+4-B RED
+4-C RED
+4-D RED
+4-E RED
+4-F RED
+4-G RED
+4-H RED
+4-I RED
+cases=10 red=9
+make: *** [Makefile:11: test] Error 1

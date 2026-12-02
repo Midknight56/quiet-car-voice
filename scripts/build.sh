@@ -1,6 +1,15 @@
 #!/bin/bash
-# Builds the QNX parts (qcc) and the host test parts. Needs: source ~/qnx800/qnxsdp-env.sh
-set -e
+set -euo pipefail
 cd "$(dirname "$0")/.."
-[ -n "${QNX_TARGET:-}" ] || { echo "run: source ~/qnx800/qnxsdp-env.sh"; exit 1; }
-echo "nothing to build yet"
+: "${QNX_TARGET:?source ~/qnx800/qnxsdp-env.sh first}"
+flags=(-std=gnu11 -D_QNX_SOURCE -Wall -Wextra -Werror -O2 -Iinclude -Isrc/dsp)
+for arch in x86_64 aarch64le; do
+    out=build/$arch
+    mkdir -p "$out"
+    cc=(qcc "-Vgcc_nto$arch" "${flags[@]}")
+    "${cc[@]}" src/engine/*.c src/dsp/*.c -lm -o "$out/avas-engine"
+    "${cc[@]}" src/guard/*.c -o "$out/avas-guard"
+    "${cc[@]}" src/vehicle/main.c -o "$out/avas-vehicle"
+    "${cc[@]}" tools/avas-meter.c src/dsp/*.c -lm -o "$out/avas-meter"
+    echo "$arch built avas-engine avas-guard avas-vehicle avas-meter"
+done

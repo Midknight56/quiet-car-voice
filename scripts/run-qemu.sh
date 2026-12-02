@@ -5,7 +5,9 @@
 # Then: ssh -p 2222 qnxuser@127.0.0.1 (password qnxuser, the image's own default).
 set -e
 IMG=${1:?usage: $0 <quick start output folder> [extra qemu args]}; shift
-ENTRY_QEMU_ARGS=()   # this entry's devices go here
+ENTRY_QEMU_ARGS=()
+# Enable only for file capture after the sound driver is ready.
+# ENTRY_QEMU_ARGS+=(-audiodev wav,id=snd0,path=capture.wav -device virtio-sound-pci,audiodev=snd0)
 exec ${QEMU:-qemu-system-x86_64} -smp 2 -m 2G -enable-kvm -cpu host -snapshot \
   -drive file="$IMG/disk-qemu",if=ide,format=raw \
   -netdev user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22,hostfwd=tcp:127.0.0.1:8080-:8080 -device virtio-net-pci,netdev=net0 \
