@@ -1,0 +1,26 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+T5 measures block completion time stamps from two files, with separate captures.
+If a complete write loses its end stamp at kill, T5 uses its start to bound the gap.
+T5 timeout, silence and stale input: worst gap=8302524 ns
+Backup gap: timeout, 20763680 ns, limit=10666666 ns
+T5 kills: completed=1000 seed=0x4f202612 worst gap=8745523 ns limit=10666666 ns
+T5 kill starts: disconnect=999 timer=1 overlaps=0 over limit=0
+T5 complete writes bounded by their start=81
+T5 switches with the engine still running: count=3 worst gap=20763680 ns over limit=1
+T5 RED: all interim gaps fit within two blocks (completed kills=1000, worst gap=8745523 ns)
+guard disconnected
+guard restored
+guard backup disconnect completed_ns=35117770016 block=1007 pulses=1
+guard disconnected
+guard restored
+guard backup disconnect completed_ns=35121680562 block=1008 pulses=1
+guard disconnected
+guard restored
+guard backup disconnect completed_ns=35133530264 block=1009 pulses=2
+guard disconnected
+guard restored
+guard pulses=1 worst_gap_ns=0 sequence_errors=0
+T5 backup bands: 500 Hz -18.0617 dBFS, 1000 Hz -18.0622 dBFS
+T5 backup bands PASS
