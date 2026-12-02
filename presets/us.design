@@ -1,0 +1,8 @@
+version=0.1
+name=City hum
+market=us_fmvss_141
+layer=tone,330,330,-18
+layer=tone,660,660,-30
+pitch_pct_per_kmh=1.2
+level_db_per_kmh=0.12
+peak_limit_dbfs=-3
