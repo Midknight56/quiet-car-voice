@@ -1,0 +1,8 @@
+runner.c:3:10: fatal error: avas_msgs.h: No such file or directory
+    3 | #include "avas_msgs.h"
+      |          ^~~~~~~~~~~~~
+compilation terminated.
+make: *** [Makefile:18: ../../build/host/host-tests] Error 1
+host exit=2
+S0 RED: missing avas-engine
+S0 exit=1

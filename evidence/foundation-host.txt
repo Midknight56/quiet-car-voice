@@ -1,0 +1,2 @@
+foundation PASS
+cases=1 red=0
