@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:06,458
+A fresh QNX guest starts the vehicle signals, guard and sound engine.
+
+2
+00:00:06,458 --> 00:00:09,417
+The studio reads the speed and previews the Soft glass sound.
+
+3
+00:00:09,417 --> 00:00:11,458
+Pick City hum in the studio.
+
+4
+00:00:11,458 --> 00:00:15,042
+The engine plays the saved design.
+
+5
+00:00:15,042 --> 00:00:27,500
+Raise the speed and hear the pitch rise.
+
+6
+00:00:27,500 --> 00:00:28,667
+Stop the engine while the warning sound is needed.
+
+7
+00:00:28,667 --> 00:00:36,583
+The guard takes over with two backup tones.
+
+8
+00:00:36,583 --> 00:00:43,583
+The sound and timing checks use this capture.
