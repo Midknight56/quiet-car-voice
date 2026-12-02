@@ -3,6 +3,7 @@
 #include <inttypes.h>
 #include <sched.h>
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
 #include <unistd.h>
 #include <sys/dispatch.h>
@@ -18,6 +19,14 @@ struct session {
     uint32_t pulses, errors;
     uint64_t last_ns, worst_gap_ns;
 };
+
+struct profile_source {
+    const char *active_design;
+    avas_profile loaded;
+};
+
+int avas_guard_profile_read(const char *design_path, const char *profile_dir,
+                            avas_profile *out, char *why, size_t capacity);
 
 struct backup_output {
     avas_sink *sink;
@@ -43,14 +52,35 @@ static void record_block(struct session *session, uint32_t value, uint64_t now)
 }
 
 static int heartbeat(struct session *session, avas_guard_watch *watch,
-                     const avas_heartbeat *beat, int owner, uint64_t now)
+                     struct profile_source *profile, const avas_heartbeat *beat,
+                     int owner, uint64_t now)
 {
     if (beat->version != AVAS_PROTOCOL) return EPROTO;
     if (beat->type == AVAS_BEGIN) {
         if (session->owner != -1) return EBUSY;
         if (beat->blocks != 0) return EINVAL;
+        if (profile->active_design) {
+            char why[256];
+            if (avas_guard_profile_read(profile->active_design, "profiles", &profile->loaded,
+                                        why, sizeof why) != 0) {
+                fprintf(stderr, "guard profile refused: %s\n", why);
+                return EINVAL;
+            }
+            watch->profile = &profile->loaded;
+            printf("guard session market=%s\n", profile->loaded.market == AVAS_UN_01 ? "UN" : "US");
+            fflush(stdout);
+            if (monotonic_ns(&now) != 0) return EIO;
+        }
         *session = (struct session){ .owner = owner };
         avas_guard_begin(watch, &beat->vehicle, now);
+        if (profile->active_design) {
+            avas_guard_watch initial = { .profile = watch->profile };
+            avas_vehicle_signals sample = beat->vehicle;
+            sample.old = 0; /* BEGIN carries the last accepted controls. */
+            avas_guard_poll(&initial, &sample, now);
+            watch->required = initial.state == AVAS_BACKUP;
+            if (!watch->required) watch->state = AVAS_TRACKING;
+        }
         return 0;
     }
     if (owner != session->owner) return EINVAL;
@@ -129,7 +159,8 @@ static void poll_vehicle(avas_guard_watch *watch, int *device, uint64_t now)
     avas_guard_poll(watch, NULL, now);
 }
 
-static void run_guard(int channel, avas_sink *sink, const avas_profile *profile)
+static void run_guard(int channel, avas_sink *sink, struct profile_source *profile,
+                      bool fixed_profile)
 {
     const uint64_t tolerance = 1;
     if (TimerTimeout(CLOCK_MONOTONIC, TIMER_TOLERANCE, NULL, &tolerance, NULL) == -1 && errno != EPERM) {
@@ -137,7 +168,7 @@ static void run_guard(int channel, avas_sink *sink, const avas_profile *profile)
         return;
     }
     struct session session = { .owner = -1 };
-    avas_guard_watch watch = { .profile = profile };
+    avas_guard_watch watch = { .profile = fixed_profile ? &profile->loaded : NULL };
     struct backup_output output = { .sink = sink };
     int disconnected = 0, vehicle = -1;
     for (;;) {
@@ -183,7 +214,7 @@ static void run_guard(int channel, avas_sink *sink, const avas_profile *profile)
         int rc = ENOSYS;
         if (info.msglen >= (int)sizeof msg.type && msg.type == _IO_CONNECT) rc = 0;
         else if (info.msglen == sizeof msg.beat && info.srcmsglen == sizeof msg.beat)
-            rc = heartbeat(&session, &watch, &msg.beat, info.scoid, now);
+            rc = heartbeat(&session, &watch, profile, &msg.beat, info.scoid, now);
         if (rc) MsgError(id, rc);
         else MsgReply(id, 0, NULL, 0);
     }
@@ -212,11 +243,16 @@ static name_attach_t *attach_guard(void)
 
 int main(int argc, char **argv)
 {
-    if (argc > 3) { fprintf(stderr, "usage: avas-guard [OUTPUT.pcm [PROFILE]]\n"); return 2; }
-    avas_profile profile;
-    if (argc == 3) {
+    if (argc > 4 || (argc == 4 && strcmp(argv[2], "--design")) ||
+        (argc == 3 && !strcmp(argv[2], "--design"))) {
+        fprintf(stderr, "usage: avas-guard [OUTPUT.pcm [PROFILE | --design ACTIVE_DESIGN]]\n");
+        return 2;
+    }
+    struct profile_source profile = { .active_design = argc == 4 ? argv[3] : NULL };
+    bool fixed_profile = argc == 3;
+    if (fixed_profile) {
         char why[256];
-        if (avas_profile_read(argv[2], &profile, why, sizeof why) != 0) {
+        if (avas_profile_read(argv[2], &profile.loaded, why, sizeof why) != 0) {
             fprintf(stderr, "guard profile refused: %s\n", why);
             return 1;
         }
@@ -233,7 +269,7 @@ int main(int argc, char **argv)
     }
     puts("guard ready");
     fflush(stdout);
-    run_guard(name->chid, sink, argc == 3 ? &profile : NULL);
+    run_guard(name->chid, sink, &profile, fixed_profile);
     name_detach(name, 0);
     if (sink->close(sink) == -1) perror("close backup");
     return 1;

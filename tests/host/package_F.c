@@ -4,6 +4,24 @@
 #include <math.h>
 #include <stdlib.h>
 
+#define AVAS_GUARD_HOST_TEST
+#include "../../src/guard/profile.c"
+#undef AVAS_GUARD_HOST_TEST
+
+static int active_profile(void)
+{
+    avas_profile profile;
+    char why[256];
+    CHECK(avas_guard_profile_read("../../presets/un.design", "../../profiles", &profile, why, sizeof why) == 0);
+    CHECK(profile.market == AVAS_UN_01 && profile.speed_max_kmh == 20);
+    CHECK(avas_guard_profile_read("../../presets/us.design", "../../profiles", &profile, why, sizeof why) == 0);
+    CHECK(profile.market == AVAS_US_141 && profile.speed_max_kmh == 30);
+    CHECK(avas_guard_profile_read("../../presets/missing.design", "../../profiles", &profile, why, sizeof why) != 0);
+    CHECK(avas_guard_profile_read("../../presets/un.design", "../../presets", &profile, why, sizeof why) != 0);
+    CHECK(profile.market == AVAS_US_141 && profile.speed_max_kmh == 30);
+    return 0;
+}
+
 static int watch_blocks(void)
 {
     avas_vehicle_signals moving = { .ready = 1, .gear = AVAS_DRIVE, .speed_milli_kmh = 5000 };
@@ -180,6 +198,7 @@ static int backup_bands(void)
 
 int package_F(void)
 {
+    CHECK(active_profile() == 0);
     CHECK(watch_blocks() == 0);
     CHECK(stopped_engine_vehicle() == 0);
     CHECK(backup_bands() == 0);
