@@ -1,0 +1,8 @@
+version=0.1
+name=Two steady tones
+market=un_r138_01
+layer=tone,240,240,-18
+layer=tone,950,950,-27
+pitch_pct_per_kmh=1
+level_db_per_kmh=0.1
+peak_limit_dbfs=-3

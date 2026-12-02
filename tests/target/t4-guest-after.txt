@@ -1,0 +1,10 @@
+T4 PASS: 5 capture and pulses
+T4 PASS: 10 capture and pulses
+T4 PASS: 15 capture and pulses
+T4 PASS: 20 capture and pulses
+T4 PASS: limit capture and pulses
+T4 PASS: stale capture and pulses
+T4 PASS: write capture and pulses
+T4 PASS: mismatched design refused before capture
+T4 PASS: sound sink reports unavailable
+T4 RED: pitch and band sheet awaits 4-C meter

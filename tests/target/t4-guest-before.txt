@@ -1,0 +1,18 @@
+T4 RED: capture 5 exited 2
+usage: avas-engine OUTPUT.pcm SECONDS
+T4 RED: capture 10 exited 2
+usage: avas-engine OUTPUT.pcm SECONDS
+T4 RED: capture 15 exited 2
+usage: avas-engine OUTPUT.pcm SECONDS
+T4 RED: capture 20 exited 2
+usage: avas-engine OUTPUT.pcm SECONDS
+T4 RED: capture limit exited 2
+usage: avas-engine OUTPUT.pcm SECONDS
+T4 RED: capture stale exited 2
+usage: avas-engine OUTPUT.pcm SECONDS
+T4 RED: expected capture write error
+usage: avas-engine OUTPUT.pcm SECONDS
+usage: avas-engine OUTPUT.pcm SECONDS
+T4 RED: mismatched design refusal
+T4 RED: avas_sound_sink_open(NULL) == NULL && errno == ENOTSUP
+T4 RED: pitch and band sheet awaits 4-C meter
