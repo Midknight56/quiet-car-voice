@@ -45,7 +45,7 @@ capture() {
     lines=$(wc -l <guard.log)
     rm -f "$audio"
     ../avas-engine "$audio" "$seconds" approved.design \
-        "$(awk -F= '$1=="market" {print $2 ".profile"}' approved.design)" >engine.log 2>&1 &
+        "$(awk -F= '$1=="market" {sub(/\r$/, "", $2); print $2 ".profile"}' approved.design)" >engine.log 2>&1 &
     engine=$!
     waitfor "$audio" 5 || { cat engine.log; return 1; }
     kill -0 "$engine"

@@ -6,3 +6,6 @@ Makefile text eol=lf
 *.mk text eol=lf
 *.png binary
 *.wav binary
+*.design text eol=lf
+*.profile text eol=lf
+*.cycle text eol=lf
