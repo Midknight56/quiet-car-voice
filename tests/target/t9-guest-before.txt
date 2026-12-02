@@ -1,0 +1,11 @@
+T9 recording and logs: /mnt/d/Projects/qnx-entries/_wt/quiet-car-voice-4-K/build/t9.OupH7y
+io_snd_virtio.conf: OK
+SOURCE-COMMIT.txt: OK
+x86_64/sndrv-ctrl-virtio_snd.so: OK
+x86_64/vsnd-info: OK
+aarch64le/sndrv-ctrl-virtio_snd.so: OK
+aarch64le/vsnd-info: OK
+x86_64 built avas-engine avas-guard avas-vehicle avas-meter avas-studio
+aarch64le built avas-engine avas-guard avas-vehicle avas-meter avas-studio
+engine blocks=375 speed_milli_kmh=5000 elapsed_ns=2000801311 late_blocks=0 worst_late_ns=0
+T9 active guests before and after playback: 9 and 8

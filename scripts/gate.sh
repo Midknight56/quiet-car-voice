@@ -115,6 +115,7 @@ run_case T5 'Guard takeover' target tests/target/t5.sh "$vm"
 run_case T6 'Reverse, standstill and markets' target tests/target/t6.sh "$vm"
 run_case T7 'Designer page to capture' target tests/target/t7.sh "$vm"
 run_case T8 'Design from words under load' target tests/target/t8.sh "$vm"
+run_case T9 'Sound device pitches and guard takeover' target tests/target/t9.sh "$vm-t9"
 run_case T10 'Guard follows the active engine profile' target tests/target/t10.sh "$vm"
 
 {
