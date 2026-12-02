@@ -1,0 +1,7 @@
+undefined reference to `avas_design_read'
+undefined reference to `avas_profile_read'
+undefined reference to `avas_check'
+
+4-B RED
+cases=1 red=1
+  expected avas_check(&design, &un, why, sizeof why) == 0
