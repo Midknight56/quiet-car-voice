@@ -1,6 +1,7 @@
 #include "test.h"
 
 #include "../../src/guard/watch.h"
+#include <math.h>
 #include <stdlib.h>
 
 static int watch_blocks(void)
@@ -82,6 +83,80 @@ static int watch_blocks(void)
     return 0;
 }
 
+static int stopped_engine_vehicle(void)
+{
+    const avas_profile profile = { .speed_min_exclusive_kmh = 0, .speed_max_kmh = 20 };
+    const uint64_t start = UINT64_C(1000000000);
+    for (int disconnect = 0; disconnect <= 1; ++disconnect) {
+        avas_guard_watch watch = { .profile = &profile };
+        avas_vehicle_signals vehicle = { .ready = 1, .gear = AVAS_DRIVE, .speed_milli_kmh = 30000 };
+        avas_guard_begin(&watch, &vehicle, start);
+        avas_guard_block(&watch, avas_block_value(0, 0, 0), start);
+        CHECK(!avas_guard_poll_due(&watch, start));
+
+        uint64_t now = watch.deadline;
+        avas_guard_expire(&watch, now - 1);
+        CHECK(!avas_guard_poll_due(&watch, now - 1));
+        if (disconnect) avas_guard_disconnect(&watch);
+        else avas_guard_expire(&watch, now);
+        CHECK(avas_guard_poll_due(&watch, now));
+        avas_guard_poll(&watch, &vehicle, now);
+        CHECK(watch.state != AVAS_BACKUP);
+        CHECK(!avas_guard_poll_due(&watch, now + AVAS_GUARD_BLOCK_NS - 1));
+
+        now += AVAS_GUARD_BLOCK_NS;
+        vehicle.old = 1;
+        vehicle.speed_milli_kmh = 20000;
+        CHECK(avas_guard_poll_due(&watch, now));
+        avas_guard_poll(&watch, &vehicle, now);
+        CHECK(watch.state != AVAS_BACKUP);
+
+        now += AVAS_GUARD_BLOCK_NS;
+        vehicle.old = 0;
+        CHECK(avas_guard_poll_due(&watch, now));
+        avas_guard_poll(&watch, &vehicle, now);
+        CHECK(watch.state == AVAS_BACKUP);
+        CHECK(watch.reason == (disconnect ? AVAS_GUARD_DISCONNECT : AVAS_GUARD_TIMEOUT));
+
+        now += AVAS_GUARD_BLOCK_NS;
+        vehicle.old = 1;
+        vehicle.gear = AVAS_PARK;
+        CHECK(avas_guard_poll_due(&watch, now));
+        avas_guard_poll(&watch, &vehicle, now);
+        CHECK(watch.state == AVAS_BACKUP);
+        now += AVAS_GUARD_BLOCK_NS;
+        vehicle.old = 0;
+        avas_guard_poll(&watch, &vehicle, now);
+        CHECK(watch.state != AVAS_BACKUP);
+
+        now += AVAS_GUARD_BLOCK_NS;
+        vehicle.gear = AVAS_DRIVE;
+        vehicle.speed_milli_kmh = 0;
+        avas_guard_poll(&watch, &vehicle, now);
+        CHECK(watch.state != AVAS_BACKUP);
+
+        now += AVAS_GUARD_BLOCK_NS;
+        vehicle.speed_milli_kmh = 20000;
+        avas_guard_poll(&watch, &vehicle, now);
+        CHECK(watch.state == AVAS_BACKUP);
+        avas_guard_block(&watch, avas_block_value(1, 0, 0), now);
+        CHECK(watch.state == AVAS_TRACKING && !avas_guard_poll_due(&watch, now));
+        avas_guard_end(&watch);
+        CHECK(watch.state == AVAS_WAITING && !avas_guard_poll_due(&watch, now));
+        CHECK(watch.profile == &profile);
+    }
+    const avas_profile no_lower_bound = { .speed_min_exclusive_kmh = NAN, .speed_max_kmh = 30 };
+    avas_guard_watch watch = { .profile = &no_lower_bound };
+    avas_vehicle_signals vehicle = { .ready = 1, .gear = AVAS_DRIVE, .speed_milli_kmh = 31000 };
+    avas_guard_begin(&watch, &vehicle, start);
+    avas_guard_block(&watch, avas_block_value(0, 0, 0), start);
+    avas_guard_disconnect(&watch);
+    vehicle.speed_milli_kmh = 0;
+    avas_guard_poll(&watch, &vehicle, start);
+    CHECK(watch.state == AVAS_BACKUP);
+    return 0;
+}
+
 static int backup_bands(void)
 {
     enum { blocks = 96 };
@@ -106,6 +181,7 @@ static int backup_bands(void)
 int package_F(void)
 {
     CHECK(watch_blocks() == 0);
+    CHECK(stopped_engine_vehicle() == 0);
     CHECK(backup_bands() == 0);
     return 0;
 }

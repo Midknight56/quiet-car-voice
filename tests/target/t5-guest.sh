@@ -1,18 +1,42 @@
 #!/bin/sh
 set -eu
 programs=/tmp/qcv
+mode=${1:-base}
 chmod 755 "$programs/t5-probe"
 cd /dev/shmem
 echo 'T5 captures to separate files in guest memory.'
-"$programs/avas-guard" t5-backup.pcm >t5-guard.log 2>&1 &
+vehicle=
+guard=
+cleanup() {
+    for pid in "$guard" "$vehicle"; do
+        [ -z "$pid" ] || kill "$pid" 2>/dev/null || :
+    done
+    wait || :
+}
+trap cleanup EXIT
+if [ "$mode" = band ]; then
+    "$programs/avas-vehicle" >t5-vehicle.log 2>&1 &
+    vehicle=$!
+    waitfor /dev/vehicle 8 || { cat t5-vehicle.log; exit 1; }
+fi
+"$programs/avas-guard" t5-backup.pcm "$programs/un_r138_01.profile" >t5-guard.log 2>&1 &
 guard=$!
-trap 'kill "$guard" 2>/dev/null || :; wait "$guard" 2>/dev/null || :' EXIT
 tries=0
 until grep -q '^guard ready$' t5-guard.log; do
     if ! kill -0 "$guard" || [ "$tries" -ge 8 ]; then cat t5-guard.log; exit 1; fi
     tries=$((tries + 1))
     sleep 1
 done
+if [ "$mode" = band ]; then
+    if "$programs/t5-probe" band; then
+        echo 'T5 vehicle band PASS'
+        exit 0
+    else
+        probe_status=$?
+        tail -n 12 t5-guard.log
+        exit "$probe_status"
+    fi
+fi
 probe_status=0
 "$programs/t5-probe" || probe_status=$?
 if [ "$probe_status" -ne 0 ]; then

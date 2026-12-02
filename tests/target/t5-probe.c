@@ -209,6 +209,47 @@ static void faults(void)
     close(capture);
 }
 
+static uint64_t write_vehicle(int fd, unsigned speed, enum avas_gear gear)
+{
+    const avas_vehicle_signals sample = { .ready = 1, .gear = gear, .speed_milli_kmh = speed };
+    uint64_t started = now_ns();
+    require(write(fd, &sample, sizeof sample) == sizeof sample, "write test vehicle record");
+    return started;
+}
+
+static void quiet_after_stop(void)
+{
+    int vehicle = open(AVAS_VEHICLE_PATH, O_WRONLY);
+    require(vehicle >= 0, "open test vehicle");
+    write_vehicle(vehicle, 30000, AVAS_DRIVE);
+    int conn = connect_engine(30000);
+    int capture = open_capture();
+    send_block(conn, 0, 0, 0, capture);
+    require(name_close(conn) == 0, "disconnect silent engine above band");
+    close(capture);
+
+    char line[128], reason[24];
+    require(next_event(line, sizeof line, now_ns() + SECOND / 2) &&
+            !strcmp(line, "guard disconnected\n"), "observe silent engine disconnect");
+    require(!next_event(line, sizeof line, now_ns() + 4 * BLOCK_NS), "no backup above the band");
+    write_vehicle(vehicle, 20000, AVAS_PARK);
+    require(!next_event(line, sizeof line, now_ns() + 4 * BLOCK_NS), "no backup while parked");
+
+    write_vehicle(vehicle, 30000, AVAS_DRIVE);
+    require(!next_event(line, sizeof line, now_ns() + 4 * BLOCK_NS), "no backup back above the band");
+    uint64_t entered = write_vehicle(vehicle, 20000, AVAS_DRIVE);
+    uint64_t stamp;
+    require(next_event(line, sizeof line, now_ns() + SECOND / 2), "backup starts after speed enters the band");
+    read_backup(line, reason, &stamp);
+    require((!strcmp(reason, "disconnect") || !strcmp(reason, "timeout")) && stamp >= entered,
+            "backup follows fresh vehicle record");
+    uint64_t worst = 0;
+    require(!record_gap("vehicle enters band", stamp - entered, &worst), "vehicle gap fits within two blocks");
+    printf("T5 vehicle after engine stop: above band quiet, park quiet, backup gap=%" PRIu64
+           " ns limit=%" PRIu64 " ns\n", worst, LIMIT_NS);
+    close(vehicle);
+}
+
 static void measure_kill(const struct engine_record *engine, uint64_t kill_started)
 {
     if (completed > 0) expect_restore();
@@ -314,13 +355,19 @@ static uint32_t next_random(uint32_t *seed)
     return *seed;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    if (argc > 2 || (argc == 2 && strcmp(argv[1], "band"))) return 2;
     setvbuf(stdout, NULL, _IOLBF, 0);
     struct sched_param priority = { .sched_priority = AVAS_ENGINE_PRIORITY };
     require(sched_setscheduler(0, SCHED_FIFO, &priority) == 0, "set test engine priority");
     journal = fopen("t5-guard.log", "r");
     require(journal != NULL, "open guard event log");
+    if (argc == 2) {
+        quiet_after_stop();
+        fclose(journal);
+        return 0;
+    }
     puts("T5 measures block completion time stamps from two files, with separate captures.");
     puts("If a complete write loses its end stamp at kill, T5 uses its start to bound the gap.");
     faults();

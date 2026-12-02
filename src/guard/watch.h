@@ -1,6 +1,7 @@
 #ifndef AVAS_GUARD_WATCH_H
 #define AVAS_GUARD_WATCH_H
 
+#include <stdbool.h>
 #include "dsp.h"
 
 #define AVAS_GUARD_BLOCK_NS (AVAS_FRAMES * UINT64_C(1000000000) / AVAS_RATE)
@@ -18,6 +19,8 @@ typedef struct {
     int moving;
     /* Sound required in the last engine block. Until the first block, the vehicle state stands in. */
     int required;
+    const avas_profile *profile;
+    bool following_vehicle;
 } avas_guard_watch;
 
 static inline int avas_guard_moving(const avas_vehicle_signals *vehicle)
@@ -34,6 +37,8 @@ static inline void avas_guard_vehicle(avas_guard_watch *watch, const avas_vehicl
 static inline void avas_guard_begin(avas_guard_watch *watch, const avas_vehicle_signals *vehicle,
                                    uint64_t now)
 {
+    if (watch->following_vehicle && watch->state != AVAS_BACKUP) watch->state = AVAS_WAITING;
+    watch->following_vehicle = false;
     if (watch->state == AVAS_WAITING) {
         watch->state = AVAS_TRACKING;
         /* The first snapshot still contains the last accepted input when old. */
@@ -53,17 +58,38 @@ static inline void avas_guard_backup(avas_guard_watch *watch, enum avas_guard_re
 
 static inline void avas_guard_expire(avas_guard_watch *watch, uint64_t now)
 {
-    if (watch->state != AVAS_TRACKING || now < watch->deadline) return;
-    /* A missing block matters only where the profile asks for sound. The guard has no fresh speed once the
-     * engine stops, so it goes by the last block: if the car then slows into the band, it stays quiet. */
-    if (watch->required) avas_guard_backup(watch, AVAS_GUARD_TIMEOUT);
-    else watch->deadline = now + AVAS_GUARD_TIMEOUT_NS;
+    if (watch->state != AVAS_TRACKING || watch->following_vehicle || now < watch->deadline) return;
+    if (watch->required) {
+        avas_guard_backup(watch, AVAS_GUARD_TIMEOUT);
+    } else if (watch->profile) {
+        watch->reason = AVAS_GUARD_TIMEOUT;
+        watch->following_vehicle = true;
+    } else {
+        watch->deadline = now + AVAS_GUARD_TIMEOUT_NS;
+    }
+}
+
+static inline bool avas_guard_poll_due(const avas_guard_watch *watch, uint64_t now)
+{
+    return watch->following_vehicle && now >= watch->deadline;
+}
+
+static inline void avas_guard_poll(avas_guard_watch *watch, const avas_vehicle_signals *vehicle, uint64_t now)
+{
+    watch->deadline = now + AVAS_GUARD_BLOCK_NS;
+    if (!vehicle || vehicle->old) return;
+    const avas_profile *profile = watch->profile;
+    const double speed = vehicle->speed_milli_kmh / 1000.0;
+    /* Match the engine's band test, including an absent bound. */
+    const bool required = vehicle->ready && (vehicle->gear == AVAS_DRIVE || vehicle->gear == AVAS_REVERSE) &&
+                          !(speed > profile->speed_max_kmh || speed <= profile->speed_min_exclusive_kmh);
+    watch->state = required ? AVAS_BACKUP : AVAS_TRACKING;
 }
 
 static inline void avas_guard_block(avas_guard_watch *watch, uint32_t value, uint64_t now)
 {
+    watch->following_vehicle = false;
     watch->required = avas_block_required(value);
-    /* Only the engine knows the profile's speed band. It marks blocks where sound is required. */
     if (avas_block_required(value) && !avas_block_audible(value)) {
         avas_guard_backup(watch, avas_block_old(value) ? AVAS_GUARD_STALE : AVAS_GUARD_SILENCE);
         return;
@@ -74,14 +100,21 @@ static inline void avas_guard_block(avas_guard_watch *watch, uint32_t value, uin
 
 static inline void avas_guard_disconnect(avas_guard_watch *watch)
 {
-    if (watch->state == AVAS_WAITING) return;
-    if (watch->required || watch->state == AVAS_BACKUP) avas_guard_backup(watch, AVAS_GUARD_DISCONNECT);
-    else watch->state = AVAS_WAITING;
+    if (watch->state == AVAS_WAITING || watch->following_vehicle) return;
+    if (watch->required || watch->state == AVAS_BACKUP) {
+        avas_guard_backup(watch, AVAS_GUARD_DISCONNECT);
+    } else if (watch->profile) {
+        watch->reason = AVAS_GUARD_DISCONNECT;
+        watch->following_vehicle = true;
+        watch->deadline = 0;
+    } else {
+        watch->state = AVAS_WAITING;
+    }
 }
 
 static inline void avas_guard_end(avas_guard_watch *watch)
 {
-    *watch = (avas_guard_watch){0};
+    *watch = (avas_guard_watch){ .profile = watch->profile };
 }
 
 static inline int avas_guard_sine(unsigned phase)

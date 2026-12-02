@@ -1,8 +1,10 @@
 #include <errno.h>
+#include <fcntl.h>
 #include <inttypes.h>
 #include <sched.h>
 #include <stdio.h>
 #include <time.h>
+#include <unistd.h>
 #include <sys/dispatch.h>
 #include <sys/iomsg.h>
 #include <sys/neutrino.h>
@@ -112,7 +114,22 @@ static int process_pulse(struct session *session, avas_guard_watch *watch,
     return 0;
 }
 
-static void run_guard(int channel, avas_sink *sink)
+static void poll_vehicle(avas_guard_watch *watch, int *device, uint64_t now)
+{
+    avas_vehicle_signals sample;
+    if (*device == -1) *device = open(AVAS_VEHICLE_PATH, O_RDONLY);
+    if (*device != -1) {
+        if (read(*device, &sample, sizeof sample) == sizeof sample) {
+            avas_guard_poll(watch, &sample, now);
+            return;
+        }
+        close(*device);
+        *device = -1;
+    }
+    avas_guard_poll(watch, NULL, now);
+}
+
+static void run_guard(int channel, avas_sink *sink, const avas_profile *profile)
 {
     const uint64_t tolerance = 1;
     if (TimerTimeout(CLOCK_MONOTONIC, TIMER_TOLERANCE, NULL, &tolerance, NULL) == -1 && errno != EPERM) {
@@ -120,17 +137,22 @@ static void run_guard(int channel, avas_sink *sink)
         return;
     }
     struct session session = { .owner = -1 };
-    avas_guard_watch watch = {0};
+    avas_guard_watch watch = { .profile = profile };
     struct backup_output output = { .sink = sink };
-    int disconnected = 0;
+    int disconnected = 0, vehicle = -1;
     for (;;) {
         uint64_t now;
-        if (monotonic_ns(&now) != 0) { perror("guard clock"); return; }
+        if (monotonic_ns(&now) != 0) { perror("guard clock"); break; }
         avas_guard_expire(&watch, now);
+        if (avas_guard_poll_due(&watch, now)) poll_vehicle(&watch, &vehicle, now);
+        if (!watch.following_vehicle && vehicle != -1) {
+            close(vehicle);
+            vehicle = -1;
+        }
         uint64_t deadline = watch.deadline;
         if (watch.state == AVAS_BACKUP) {
-            if (now >= output.next_ns && play_backup(&output, watch.reason, session.pulses) == -1) return;
-            deadline = output.next_ns;
+            if (now >= output.next_ns && play_backup(&output, watch.reason, session.pulses) == -1) break;
+            if (!watch.following_vehicle || output.next_ns < deadline) deadline = output.next_ns;
         } else {
             output.next_ns = 0;
         }
@@ -145,15 +167,15 @@ static void run_guard(int channel, avas_sink *sink)
         if (deadline && TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_RECEIVE | TIMER_ABSTIME,
                                      NULL, &deadline, NULL) == -1) {
             perror("arm guard deadline");
-            return;
+            break;
         }
         rcvid_t id = MsgReceive(channel, &msg, sizeof msg, &info);
         if (id == -1) {
             if (errno == EINTR || errno == ETIMEDOUT) continue;
             perror("guard receive");
-            return;
+            break;
         }
-        if (monotonic_ns(&now) != 0) { perror("guard clock"); return; }
+        if (monotonic_ns(&now) != 0) { perror("guard clock"); break; }
         if (id == 0) {
             disconnected = process_pulse(&session, &watch, &msg.pulse, now);
             continue;
@@ -165,6 +187,7 @@ static void run_guard(int channel, avas_sink *sink)
         if (rc) MsgError(id, rc);
         else MsgReply(id, 0, NULL, 0);
     }
+    if (vehicle != -1) close(vehicle);
 }
 
 static name_attach_t *attach_guard(void)
@@ -189,10 +212,18 @@ static name_attach_t *attach_guard(void)
 
 int main(int argc, char **argv)
 {
-    if (argc > 2) { fprintf(stderr, "usage: avas-guard [OUTPUT.pcm]\n"); return 2; }
+    if (argc > 3) { fprintf(stderr, "usage: avas-guard [OUTPUT.pcm [PROFILE]]\n"); return 2; }
+    avas_profile profile;
+    if (argc == 3) {
+        char why[256];
+        if (avas_profile_read(argv[2], &profile, why, sizeof why) != 0) {
+            fprintf(stderr, "guard profile refused: %s\n", why);
+            return 1;
+        }
+    }
     struct sched_param param = { .sched_priority = AVAS_GUARD_PRIORITY };
     if (sched_setscheduler(0, SCHED_FIFO, &param) == -1) { perror("guard priority"); return 1; }
-    avas_sink *sink = avas_file_sink_open(argc == 2 ? argv[1] : "avas-backup.pcm");
+    avas_sink *sink = avas_file_sink_open(argc >= 2 ? argv[1] : "avas-backup.pcm");
     if (!sink) { perror("open backup"); return 1; }
     name_attach_t *name = attach_guard();
     if (!name) {
@@ -202,7 +233,7 @@ int main(int argc, char **argv)
     }
     puts("guard ready");
     fflush(stdout);
-    run_guard(name->chid, sink);
+    run_guard(name->chid, sink, argc == 3 ? &profile : NULL);
     name_detach(name, 0);
     if (sink->close(sink) == -1) perror("close backup");
     return 1;
