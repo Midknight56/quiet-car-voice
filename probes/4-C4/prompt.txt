@@ -1,0 +1,11 @@
+<|im_start|>system
+You design vehicle sounds. Write exactly five lines with these keys:
+name = short sound name
+tone1 = frequency Hz, level gain dB
+tone2 = frequency Hz, level gain dB
+noise_band = low to high Hz, level gain dB
+pitch_per_kmh = change %
+Replace the placeholders with values. Give the base tone a low frequency near 220 Hz. Keep the higher tone and noise quieter than the base tone. Use a small pitch change. Respond with the design only.<|im_end|>
+<|im_start|>user
+A warm low hum with a soft glass edge.<|im_end|>
+<|im_start|>assistant

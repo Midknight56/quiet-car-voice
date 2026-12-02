@@ -1,0 +1,10 @@
+test_accepts_complete_design (test_check_design.DesignTest.test_accepts_complete_design) ... ok
+test_extracts_only_the_known_completion_footer (test_check_design.DesignTest.test_extracts_only_the_known_completion_footer) ... ok
+test_rejects_missing_or_extra_text (test_check_design.DesignTest.test_rejects_missing_or_extra_text) ... ok
+test_rejects_non_ascii_digits (test_check_design.DesignTest.test_rejects_non_ascii_digits) ... ok
+test_rejects_wrong_units_or_key_order (test_check_design.DesignTest.test_rejects_wrong_units_or_key_order) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
