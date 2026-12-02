@@ -1,0 +1,4 @@
+# hold_ms speed_milli_kmh gear pedal_permille ready
+500 0 park 0 0
+500 12250 drive 400 1
+500 3250 reverse 150 1
