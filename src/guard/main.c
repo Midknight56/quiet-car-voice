@@ -6,7 +6,10 @@
 #include <sys/dispatch.h>
 #include <sys/iomsg.h>
 #include <sys/neutrino.h>
-#include "avas_msgs.h"
+#include "../engine/sink.h"
+#include "watch.h"
+
+#define SECOND UINT64_C(1000000000)
 
 struct session {
     int owner;
@@ -14,72 +17,193 @@ struct session {
     uint64_t last_ns, worst_gap_ns;
 };
 
-static int record_block(struct session *session, uint32_t value)
+struct backup_output {
+    avas_sink *sink;
+    unsigned phase;
+    uint64_t next_ns, blocks;
+};
+
+static int monotonic_ns(uint64_t *now)
 {
     struct timespec ts;
-    if (clock_gettime(CLOCK_MONOTONIC, &ts) == -1) return -1;
-    uint64_t now = (uint64_t)ts.tv_sec * 1000000000u + ts.tv_nsec;
+    int rc = clock_gettime(CLOCK_MONOTONIC, &ts);
+    if (rc == 0) *now = (uint64_t)ts.tv_sec * SECOND + ts.tv_nsec;
+    return rc;
+}
+
+static void record_block(struct session *session, uint32_t value, uint64_t now)
+{
     if (session->last_ns && now - session->last_ns > session->worst_gap_ns)
         session->worst_gap_ns = now - session->last_ns;
     session->last_ns = now;
     if (avas_block_seq(value) != (session->pulses & AVAS_SEQ_MASK)) ++session->errors;
     ++session->pulses;
-    return 0;
 }
 
-static int heartbeat(struct session *session, const avas_heartbeat *beat, int owner)
+static int heartbeat(struct session *session, avas_guard_watch *watch,
+                     const avas_heartbeat *beat, int owner, uint64_t now)
 {
     if (beat->version != AVAS_PROTOCOL) return EPROTO;
     if (beat->type == AVAS_BEGIN) {
         if (session->owner != -1) return EBUSY;
         if (beat->blocks != 0) return EINVAL;
         *session = (struct session){ .owner = owner };
+        avas_guard_begin(watch, &beat->vehicle, now);
         return 0;
     }
     if (owner != session->owner) return EINVAL;
-    if (beat->type == AVAS_STATUS) return 0;
+    if (beat->type == AVAS_STATUS) {
+        avas_guard_vehicle(watch, &beat->vehicle);
+        return 0;
+    }
     if (beat->type != AVAS_END) return ENOSYS;
     if (beat->blocks != session->pulses) ++session->errors;
     printf("guard pulses=%" PRIu32 " worst_gap_ns=%" PRIu64 " sequence_errors=%" PRIu32 "\n",
            session->pulses, session->worst_gap_ns, session->errors);
     fflush(stdout);
     session->owner = -1;
+    avas_guard_end(watch);
     return session->errors ? EPROTO : 0;
 }
 
-int main(void)
+static int play_backup(struct backup_output *output, enum avas_guard_reason reason, uint32_t pulses)
 {
-    struct sched_param param = { .sched_priority = AVAS_GUARD_PRIORITY };
-    if (sched_setscheduler(0, SCHED_FIFO, &param) == -1) { perror("guard priority"); return 1; }
-    name_attach_t *name = name_attach(NULL, AVAS_GUARD_NAME, 0);
-    if (!name) { perror("attach guard"); return 1; }
-    puts("guard ready");
-    fflush(stdout);
+    static const char *const reasons[] = {
+        [AVAS_GUARD_TIMEOUT] = "timeout", [AVAS_GUARD_DISCONNECT] = "disconnect",
+        [AVAS_GUARD_SILENCE] = "silence", [AVAS_GUARD_STALE] = "stale"
+    };
+    int16_t block[AVAS_BLOCK_SAMPLES];
+    avas_guard_render(&output->phase, block);
+    if (output->sink->write(output->sink, block) == -1) { perror("write backup"); return -1; }
+    uint64_t completed;
+    if (monotonic_ns(&completed) != 0) { perror("guard clock"); return -1; }
+    if (output->next_ns == 0) {
+        printf("guard backup %s completed_ns=%" PRIu64 " block=%" PRIu64 " pulses=%" PRIu32 "\n",
+               reasons[reason], completed, output->blocks, pulses);
+        fflush(stdout);
+    }
+    ++output->blocks;
+    output->next_ns += AVAS_GUARD_BLOCK_NS;
+    if (output->next_ns <= completed) output->next_ns = completed + AVAS_GUARD_BLOCK_NS;
+    return 0;
+}
+
+static int process_pulse(struct session *session, avas_guard_watch *watch,
+                         const struct _pulse *pulse, uint64_t now)
+{
+    if (pulse->code == _PULSE_CODE_DISCONNECT) {
+        const int owned = pulse->scoid == session->owner;
+        if (owned) {
+            session->owner = -1;
+            avas_guard_disconnect(watch);
+        }
+        ConnectDetach(pulse->scoid);
+        return owned;
+    } else if (pulse->code == AVAS_BLOCK_PULSE && pulse->scoid == session->owner) {
+        uint32_t value = pulse->value.sival_int;
+        enum avas_guard_state previous = watch->state;
+        record_block(session, value, now);
+        avas_guard_block(watch, value, now);
+        if (previous == AVAS_BACKUP && watch->state == AVAS_TRACKING) {
+            puts("guard restored");
+            fflush(stdout);
+        }
+    }
+    return 0;
+}
+
+static void run_guard(int channel, avas_sink *sink)
+{
+    const uint64_t tolerance = 1;
+    if (TimerTimeout(CLOCK_MONOTONIC, TIMER_TOLERANCE, NULL, &tolerance, NULL) == -1 && errno != EPERM) {
+        perror("configure guard deadline");
+        return;
+    }
     struct session session = { .owner = -1 };
+    avas_guard_watch watch = {0};
+    struct backup_output output = { .sink = sink };
+    int disconnected = 0;
     for (;;) {
+        uint64_t now;
+        if (monotonic_ns(&now) != 0) { perror("guard clock"); return; }
+        avas_guard_expire(&watch, now);
+        uint64_t deadline = watch.deadline;
+        if (watch.state == AVAS_BACKUP) {
+            if (now >= output.next_ns && play_backup(&output, watch.reason, session.pulses) == -1) return;
+            deadline = output.next_ns;
+        } else {
+            output.next_ns = 0;
+        }
+        if (disconnected) {
+            puts("guard disconnected");
+            fflush(stdout);
+            disconnected = 0;
+        }
+
         union { uint16_t type; struct _pulse pulse; avas_heartbeat beat; } msg;
         struct _msg_info info;
-        rcvid_t id = MsgReceive(name->chid, &msg, sizeof msg, &info);
-        if (id == -1) {
-            if (errno == EINTR) continue;
-            perror("guard receive"); break;
+        if (deadline && TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_RECEIVE | TIMER_ABSTIME,
+                                     NULL, &deadline, NULL) == -1) {
+            perror("arm guard deadline");
+            return;
         }
+        rcvid_t id = MsgReceive(channel, &msg, sizeof msg, &info);
+        if (id == -1) {
+            if (errno == EINTR || errno == ETIMEDOUT) continue;
+            perror("guard receive");
+            return;
+        }
+        if (monotonic_ns(&now) != 0) { perror("guard clock"); return; }
         if (id == 0) {
-            if (msg.pulse.code == _PULSE_CODE_DISCONNECT) {
-                if (msg.pulse.scoid == session.owner) session.owner = -1;
-                ConnectDetach(msg.pulse.scoid);
-            } else if (msg.pulse.code == AVAS_BLOCK_PULSE && msg.pulse.scoid == session.owner) {
-                if (record_block(&session, msg.pulse.value.sival_int) == -1) break;
-            }
+            disconnected = process_pulse(&session, &watch, &msg.pulse, now);
             continue;
         }
         int rc = ENOSYS;
-        if (msg.type == _IO_CONNECT) rc = 0;
+        if (info.msglen >= (int)sizeof msg.type && msg.type == _IO_CONNECT) rc = 0;
         else if (info.msglen == sizeof msg.beat && info.srcmsglen == sizeof msg.beat)
-            rc = heartbeat(&session, &msg.beat, info.scoid);
+            rc = heartbeat(&session, &watch, &msg.beat, info.scoid, now);
         if (rc) MsgError(id, rc);
         else MsgReply(id, 0, NULL, 0);
     }
+}
+
+static name_attach_t *attach_guard(void)
+{
+    int channel = ChannelCreate(_NTO_CHF_FIXED_PRIORITY | _NTO_CHF_DISCONNECT | _NTO_CHF_UNBLOCK);
+    if (channel == -1) return NULL;
+    dispatch_t *dispatch = dispatch_create_channel(channel, 0);
+    if (!dispatch) {
+        int error = errno;
+        ChannelDestroy(channel);
+        errno = error;
+        return NULL;
+    }
+    name_attach_t *name = name_attach(dispatch, AVAS_GUARD_NAME, 0);
+    if (!name) {
+        int error = errno;
+        dispatch_destroy(dispatch);
+        errno = error;
+    }
+    return name;
+}
+
+int main(int argc, char **argv)
+{
+    if (argc > 2) { fprintf(stderr, "usage: avas-guard [OUTPUT.pcm]\n"); return 2; }
+    struct sched_param param = { .sched_priority = AVAS_GUARD_PRIORITY };
+    if (sched_setscheduler(0, SCHED_FIFO, &param) == -1) { perror("guard priority"); return 1; }
+    avas_sink *sink = avas_file_sink_open(argc == 2 ? argv[1] : "avas-backup.pcm");
+    if (!sink) { perror("open backup"); return 1; }
+    name_attach_t *name = attach_guard();
+    if (!name) {
+        perror("attach guard");
+        sink->close(sink);
+        return 1;
+    }
+    puts("guard ready");
+    fflush(stdout);
+    run_guard(name->chid, sink);
     name_detach(name, 0);
+    if (sink->close(sink) == -1) perror("close backup");
     return 1;
 }

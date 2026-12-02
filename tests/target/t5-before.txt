@@ -1,0 +1,9 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+Waiting for a free machine
+Waiting for a free machine
+Waiting for a free machine
+Waiting for a free machine
+T5 RED: missing backup event for timeout (completed kills=0, worst gap=0 ns)
+T5 measures block completion time stamps from two files, with separate captures.
