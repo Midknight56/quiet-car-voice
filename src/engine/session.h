@@ -28,8 +28,9 @@ static inline bool avas_session_required(const avas_audio_session *session, cons
     const avas_vehicle_signals *vehicle = &session->last_fresh;
     const double speed = vehicle->speed_milli_kmh / 1000.0;
     const bool moving_gear = vehicle->gear == AVAS_DRIVE || vehicle->gear == AVAS_REVERSE;
+    /* The exact opposite of the silence test in avas_session_block, so a missing bound (NaN) behaves the same. */
     return design && vehicle->ready && moving_gear &&
-           speed <= profile->speed_max_kmh && speed > profile->speed_min_exclusive_kmh;
+           !(speed > profile->speed_max_kmh || speed <= profile->speed_min_exclusive_kmh);
 }
 
 static inline bool avas_session_block(avas_audio_session *session, const avas_design *design,

@@ -32,8 +32,14 @@ int package_E(void)
     avas_render(&design, &sample, &reference, expected);
     CHECK(memcmp(pcm, expected, sizeof pcm) == 0);
 
+    /* Sound required follows the same band as rendering, also with no lower bound (US profile). */
+    CHECK(avas_session_required(&session, &design, &profile));
+    const avas_profile open_low = { .speed_min_exclusive_kmh = NAN, .speed_max_kmh = 30 };
+    CHECK(avas_session_block(&session, &design, &open_low, &sample, pcm));
+    CHECK(avas_session_required(&session, &design, &open_low));
     sample.speed_milli_kmh = 20001;
     CHECK(!avas_session_block(&session, &design, &profile, &sample, pcm));
+    CHECK(!avas_session_required(&session, &design, &profile));
     CHECK(memcmp(pcm, zero, sizeof pcm) == 0);
     CHECK(!avas_session_block(&session, &design, &profile, &stale, pcm));
     sample.speed_milli_kmh = 0;

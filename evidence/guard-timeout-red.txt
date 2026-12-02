@@ -1,0 +1,11 @@
+foundation PASS
+4-A PASS
+4-B PASS
+4-C PASS
+4-D PASS
+4-E RED
+4-F RED
+4-G PASS
+4-H RED
+4-I PASS
+cases=10 red=3

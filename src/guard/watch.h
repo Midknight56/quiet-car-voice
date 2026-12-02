@@ -16,6 +16,8 @@ typedef struct {
     enum avas_guard_reason reason;
     uint64_t deadline;
     int moving;
+    /* Sound required in the last engine block. Until the first block, the vehicle state stands in. */
+    int required;
 } avas_guard_watch;
 
 static inline int avas_guard_moving(const avas_vehicle_signals *vehicle)
@@ -36,6 +38,7 @@ static inline void avas_guard_begin(avas_guard_watch *watch, const avas_vehicle_
         watch->state = AVAS_TRACKING;
         /* The first snapshot still contains the last accepted input when old. */
         watch->moving = avas_guard_moving(vehicle);
+        watch->required = watch->moving;
     }
     avas_guard_vehicle(watch, vehicle);
     watch->deadline = now + AVAS_GUARD_TIMEOUT_NS;
@@ -50,12 +53,16 @@ static inline void avas_guard_backup(avas_guard_watch *watch, enum avas_guard_re
 
 static inline void avas_guard_expire(avas_guard_watch *watch, uint64_t now)
 {
-    if (watch->state == AVAS_TRACKING && now >= watch->deadline)
-        avas_guard_backup(watch, AVAS_GUARD_TIMEOUT);
+    if (watch->state != AVAS_TRACKING || now < watch->deadline) return;
+    /* A missing block matters only where the profile asks for sound. The guard has no fresh speed once the
+     * engine stops, so it goes by the last block: if the car then slows into the band, it stays quiet. */
+    if (watch->required) avas_guard_backup(watch, AVAS_GUARD_TIMEOUT);
+    else watch->deadline = now + AVAS_GUARD_TIMEOUT_NS;
 }
 
 static inline void avas_guard_block(avas_guard_watch *watch, uint32_t value, uint64_t now)
 {
+    watch->required = avas_block_required(value);
     /* Only the engine knows the profile's speed band. It marks blocks where sound is required. */
     if (avas_block_required(value) && !avas_block_audible(value)) {
         avas_guard_backup(watch, avas_block_old(value) ? AVAS_GUARD_STALE : AVAS_GUARD_SILENCE);
@@ -67,7 +74,9 @@ static inline void avas_guard_block(avas_guard_watch *watch, uint32_t value, uin
 
 static inline void avas_guard_disconnect(avas_guard_watch *watch)
 {
-    if (watch->state != AVAS_WAITING) avas_guard_backup(watch, AVAS_GUARD_DISCONNECT);
+    if (watch->state == AVAS_WAITING) return;
+    if (watch->required || watch->state == AVAS_BACKUP) avas_guard_backup(watch, AVAS_GUARD_DISCONNECT);
+    else watch->state = AVAS_WAITING;
 }
 
 static inline void avas_guard_end(avas_guard_watch *watch)
