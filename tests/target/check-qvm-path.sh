@@ -16,4 +16,17 @@ if (( shell_status == 0 || python_status == 0 )); then
     echo 'QVM path RED: call the copy in tools/qvm and use it to check guests'
     exit 1
 fi
+
+# Saved test transcripts record where past runs took place.
+host_path='/mnt/[dD]/|[dD]:\\'
+path_status=0
+grep -rIlE --exclude='*-before.txt' --exclude='*-after.txt' --exclude='*-pass.txt' \
+    --exclude='*-red.txt' --exclude=gate-guest.txt \
+    "$host_path" scripts tests || path_status=$?
+case $path_status in
+    0) echo 'Host path RED: use a repository path or an environment variable'; exit 1 ;;
+    1) ;;
+    *) exit 2 ;;
+esac
+echo 'Host path PASS'
 echo 'QVM path PASS'

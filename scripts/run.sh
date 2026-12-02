@@ -31,13 +31,13 @@ if [[ ${2:-} == --sound ]]; then
 fi
 
 if [[ $mode == sound ]]; then
+    source scripts/deploy.sh
+    qcv_sound_files
     guest_dir=$(sed -n 's/^dir=//p' <<<"$info")
     if [[ -z $guest_dir ]] || ! grep -Fxq "sound=virtio-sound-pci -> $guest_dir/out.wav" <<<"$info"; then
         echo 'Boot the guest with bash tools/qvm up GUEST --sound to capture sound to a file.' >&2
         exit 1
     fi
-    sound=/mnt/d/Projects/qnx-entries/_shared/sound
-    (cd "$sound" && sha256sum -c SHA256SUMS)
 fi
 bash "$ROOT/tools/qvm" sudo "$vm" 'if [ -f /tmp/qcv/run/run-guest.sh ]; then sh /tmp/qcv/run/run-guest.sh stop; fi'
 bash "$ROOT/tools/qvm" ssh "$vm" mkdir -p "$remote"
@@ -50,7 +50,7 @@ trap - EXIT
 bash "$ROOT/tools/qvm" put "$vm" scripts/run-guest.sh src/studio/{index.html,studio.css,studio.js,glass.design,city.design} \
     profiles/*.profile "$remote/"
 if [[ $mode == sound ]]; then
-    bash "$ROOT/tools/qvm" put "$vm" "$sound/x86_64/sndrv-ctrl-virtio_snd.so" "$sound/io_snd_virtio.conf" /tmp/
+    bash "$ROOT/tools/qvm" put "$vm" "${sound_files[@]}" /tmp/
     bash "$ROOT/tools/qvm" sudo "$vm" 'cp /tmp/sndrv-ctrl-virtio_snd.so /usr/lib/ && chmod 755 /usr/lib/sndrv-ctrl-virtio_snd.so'
     bash "$ROOT/tools/qvm" sudo "$vm" sh "$remote/run-guest.sh" load-sound
 fi
