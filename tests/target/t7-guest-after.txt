@@ -1,0 +1,12 @@
+x86_64 built avas-engine avas-guard avas-vehicle avas-meter
+aarch64le built avas-engine avas-guard avas-vehicle avas-meter
+Guest ready: qcv-pkg-g
+x86_64 built avas-studio
+aarch64le built avas-studio
+T7 guest forward: qvm info qcv-pkg-g port8080, http://127.0.0.1:24002 -> guest port 8080
+T7 browser memory available: 37708736 KiB
+PASS presets, project rules, checker refusal and sheet export
+Engine design input is pending on this branch
+PASS slider vehicle writes and measured spectrum update
+RED engine capture change: approved design input is pending on this branch
+RED guard takeover: the approved design engine session is required

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Quiet Car Voice</title>
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/studio.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <p class="section-label">Vehicle sound studio</p>
+      <h1>Quiet Car Voice</h1>
+    </div>
+    <div class="health"><span id="connection" role="status">Connecting</span><a id="sheet" href="/sheet.csv">Export sheet</a></div>
+  </header>
+
+  <main>
+    <section class="panel drive" aria-labelledby="drive-title">
+      <h2 id="drive-title">Drive state</h2>
+      <label for="speed" class="speed-label">Speed <output id="speed-value" for="speed">0 km/h</output></label>
+      <input id="speed" type="range" min="0" max="60" step="1" value="0">
+      <div class="scale"><span>0</span><span>20</span><span>40</span><span>60 km/h</span></div>
+      <div class="inputs">
+        <label>Gear <select id="gear"><option value="0">Park</option><option value="1" selected>Drive</option><option value="2">Reverse</option><option value="3">Neutral</option></select></label>
+        <label>Pedal <span class="pedal"><input id="pedal" type="number" min="0" max="100" step="1" value="0"> %</span></label>
+        <label class="ready"><input id="ready" type="checkbox" checked> Vehicle ready</label>
+      </div>
+      <dl class="readings">
+        <div><dt>Vehicle record</dt><dd id="vehicle" role="status">Waiting for the service</dd></div>
+        <div><dt>Slider to capture</dt><dd id="delay" role="status">Move the speed slider</dd></div>
+        <div><dt>Guard</dt><dd id="guard" role="status">Waiting for capture status</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel spectrum" aria-labelledby="spectrum-title">
+      <div class="heading"><h2 id="spectrum-title">Spectrum</h2><span id="source">Design preview</span></div>
+      <div class="signal">
+        <div><span>Pitch</span><strong id="pitch">Unavailable</strong></div>
+        <div><span>Digital level</span><strong id="level">Unavailable</strong></div>
+      </div>
+      <div class="plot">
+        <svg id="spectrum" viewBox="0 0 620 166" preserveAspectRatio="none" role="img" aria-label="Digital level across 31 frequency bands"></svg>
+        <div class="scale"><span>20 Hz</span><span>160 Hz</span><span>1 kHz</span><span>6.3 kHz</span><span>20 kHz</span></div>
+      </div>
+      <p class="note">dBFS measures digital level relative to full scale.</p>
+    </section>
+
+    <section class="panel design" aria-labelledby="design-title">
+      <div class="heading">
+        <h2 id="design-title">Sound design</h2>
+        <label class="preset">Preset <select id="preset"><option value="">Saved design</option><option value="glass">Soft glass</option><option value="city">City hum</option></select></label>
+      </div>
+      <label class="section-label" for="design">Design file</label>
+      <textarea id="design" rows="9" spellcheck="false"></textarea>
+      <div class="actions"><button id="apply" type="button">Check and save</button><p id="design-status" role="status"></p></div>
+    </section>
+
+    <section class="panel market" aria-labelledby="market-title">
+      <p class="section-label" id="market-title">Market and rules</p>
+      <h2 id="market">Loading</h2>
+      <dl id="rules" class="readings"></dl>
+    </section>
+  </main>
+</body>
+</html>
