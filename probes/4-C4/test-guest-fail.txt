@@ -1,0 +1,20 @@
+test_accepts_complete_design (test_check_design.DesignTest.test_accepts_complete_design) ... ok
+test_extracts_only_the_known_completion_footer (test_check_design.DesignTest.test_extracts_only_the_known_completion_footer) ... ok
+test_rejects_missing_or_extra_text (test_check_design.DesignTest.test_rejects_missing_or_extra_text) ... ok
+test_rejects_non_ascii_digits (test_check_design.DesignTest.test_rejects_non_ascii_digits) ... ok
+test_rejects_wrong_units_or_key_order (test_check_design.DesignTest.test_rejects_wrong_units_or_key_order) ... ok
+test_transfers_existing_model_and_checks_six_designs (test_guest_run.GuestRunTest.test_transfers_existing_model_and_checks_six_designs) ... FAIL
+
+======================================================================
+FAIL: test_transfers_existing_model_and_checks_six_designs (test_guest_run.GuestRunTest.test_transfers_existing_model_and_checks_six_designs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/quiet-car-voice-check-4-c4-guest/probes/4-C4/test_guest_run.py", line 52, in test_transfers_existing_model_and_checks_six_designs
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+AssertionError: 1 != 0 : shared model path was not used
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.138s
+
+FAILED (failures=1)
