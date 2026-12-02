@@ -6,7 +6,7 @@
 
 **Design**. The studio lets you change the car's speed, see which pitches the warning contains and export a sheet of checked and open rules. The market test passed with 12 captures and 2 studio sheets. Check it: [Market and studio checks](evidence/t6-t7-lead-main.txt)
 
-**Potential Impact**. A low speed warning helps people hear a quiet electric car approach. The guard follows the active market profile. At 25 km/h it stayed quiet with the UN profile and played a backup tone with the US profile. Check it: [Profile switch test](tests/target/t10-guest-pass.txt)
+**Potential Impact**. A low speed warning helps people hear a quiet electric car approach. The guard follows the active market profile. At 25 km/h it stayed quiet with the UN profile and played a backup tone with the US profile. The guard runs at a higher real time priority than the engine, so a stopped engine is covered within two sound blocks: across 1000 forced engine stops the longest silence was 8.25 ms, under the 10.67 ms limit. Check it: [Profile switch test](tests/target/t10-guest-pass.txt) · [Takeover test](tests/target/t5-after.txt)
 
 **Innovation & AI Creativity**. Describe a sound in words to get a draft. The same checks apply to drafts and hand edited designs. A rejected draft leaves the current design in place. A guest test accepted a draft and logged `blocks=375` while the model kept running. Check it: [Draft and refusal check](tests/target/t8-host-after.txt) and [guest run](evidence/4-H2.md)
 
@@ -26,7 +26,7 @@ bash tests/target/s0.sh qcv-first-check
 
 Look for `S0 PASS`. The check starts and stops its own guest, writes the sound to a file and checks that the guard received every block notice.
 
-To run the full suite, use `bash scripts/gate.sh`. It starts its own guests. The model and shared sound driver tests currently need local files outside the project.
+To run the full suite, use `bash scripts/gate.sh`. It starts its own guests. The designer test needs a model file and the sound test needs the shared sound driver; [Build and run](BUILD.md) says where each comes from.
 
 ## Check it
 
