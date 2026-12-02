@@ -11,5 +11,6 @@ for arch in x86_64 aarch64le; do
     "${cc[@]}" src/guard/*.c -o "$out/avas-guard"
     "${cc[@]}" src/vehicle/main.c -o "$out/avas-vehicle"
     "${cc[@]}" tools/avas-meter.c src/dsp/*.c -lm -o "$out/avas-meter"
-    echo "$arch built avas-engine avas-guard avas-vehicle avas-meter"
+    "${cc[@]}" src/studio/*.c src/dsp/*.c -lsocket -lcrypto -lm -o "$out/avas-studio"
+    echo "$arch built avas-engine avas-guard avas-vehicle avas-meter avas-studio"
 done
