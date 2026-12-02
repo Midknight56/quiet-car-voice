@@ -5,11 +5,11 @@ ROOT=$PWD
 [[ $# == 1 && $1 =~ ^qcv-[a-z0-9-]+$ ]] || { echo 'Usage: t9.sh qcv-machine-name' >&2; exit 2; }
 : "${QNX_TARGET:?source ~/qnx800/qnxsdp-env.sh first}"
 vm=$1
-shared=/mnt/d/Projects/qnx-entries/_shared/sound
+source scripts/deploy.sh
+qcv_sound_files
 mkdir -p build
 take=$(mktemp -d "$PWD/build/t9.XXXXXX")
 echo "T9 recording and logs: $take"
-(cd "$shared" && sha256sum -c SHA256SUMS)
 bash scripts/build.sh
 
 owns_guest=0

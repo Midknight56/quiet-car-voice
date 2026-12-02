@@ -13,6 +13,18 @@ Install `qemu-system-x86 qemu-utils sshpass python3-pil` with your package manag
 Export `QVM_IMG` with the path to the QNX 8.0 quick start image output folder.
 This folder holds `ifs.bin` and `disk-qemu`.
 
+## Model and sound driver
+
+[Qwen2.5 0.5B Instruct model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/6dd44a1/qwen2.5-0.5b-instruct-q4_k_m.gguf)
+
+Run `bash scripts/fetch-model.sh` before T8. It saves the model in `build/model/` and checks the file.
+Set `QCV_MODEL` to the full path of a model file to use it instead.
+
+For sound, build the driver in the project next to this one. The default folder is `../qnx-virtio-snd/build`.
+To use a different build folder, run `export QCV_SOUND_DIR=/path/to/sound/build`.
+That folder must contain `io_snd_virtio.conf`. Put `sndrv-ctrl-virtio_snd.so` and `vsnd-info`
+in the same folder or in its `x86_64` subfolder.
+
 ## Steps
 
 1. Install SDP 8.0 and the quick start image for QEMU with the QNX Software Center.

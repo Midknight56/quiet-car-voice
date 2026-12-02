@@ -7,7 +7,16 @@ if [[ ${1:-} == --fresh ]]; then fresh=1; shift; fi
 [[ $# == 1 && $1 =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo 'Usage: t8.sh [--fresh] MACHINE' >&2; exit 2; }
 : "${QNX_TARGET:?source ~/qnx800/qnxsdp-env.sh first}"
 vm=$1
-model=/mnt/d/Projects/qnx-entries/_data/quiet-car-voice/4-C4-work/qwen2.5-0.5b-instruct-q4_k_m.gguf
+model_name=qwen2.5-0.5b-instruct-q4_k_m.gguf
+model=${QCV_MODEL:-build/model/$model_name}
+if [[ $model != /* ]]; then model=$ROOT/$model; fi
+need_model() {
+    if [[ ! -f $model || ! -r $model ]]; then
+        printf 'Model is missing or unreadable: %s. Run bash scripts/fetch-model.sh or set QCV_MODEL.\n' "$model" >&2
+        return 1
+    fi
+}
+if (( fresh )) || [[ -n ${QCV_MODEL:-} ]]; then need_model; fi
 out=build/t8
 mkdir -p "$out"
 bash src/ai-designer/build.sh qnx "$out/avas-designer"
@@ -52,8 +61,17 @@ bash "$ROOT/tools/qvm" ssh "$vm" 'mkdir -p /tmp/qcv/t8'
 if ! bash "$ROOT/tools/qvm" ssh "$vm" 'command -v llama-completion && command -v llama-bench' >/dev/null; then
     bash "$ROOT/tools/qvm" sudo "$vm" apk add llama.cpp llama.cpp-extras >"$out/packages.log" 2>&1
 fi
-if ! bash "$ROOT/tools/qvm" ssh "$vm" "test -f /tmp/qcv/t8/${model##*/} && test \$(wc -c </tmp/qcv/t8/${model##*/}) -eq 491400032"; then
-    bash "$ROOT/tools/qvm" put "$vm" "$model" /tmp/qcv/t8/
+guest_model=/tmp/qcv/t8/$model_name
+pinned_model=/tmp/qcv/t8/.model-6dd44a1
+if [[ -n ${QCV_MODEL:-} ]] ||
+    ! bash "$ROOT/tools/qvm" ssh "$vm" "test -f $pinned_model && test -f $guest_model && test \$(wc -c <$guest_model) -eq 491400032"; then
+    need_model
+    # A caller's model can have the same size as the pinned model.
+    bash "$ROOT/tools/qvm" ssh "$vm" "rm -f $pinned_model"
+    bash "$ROOT/tools/qvm" put "$vm" "$model" "$guest_model"
+    if [[ -z ${QCV_MODEL:-} ]]; then
+        bash "$ROOT/tools/qvm" ssh "$vm" "touch $pinned_model"
+    fi
 fi
 bash "$ROOT/tools/qvm" put "$vm" "$out/avas-designer" "$out/t8-cpu" probes/4-C4/design.gbnf probes/4-C4/prompt.txt \
     profiles/un_r138_01.profile tests/target/t8-guest.sh tests/target/t8-valid.draft \
