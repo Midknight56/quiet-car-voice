@@ -2,7 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-model=qwen2.5-0.5b-instruct-q4_k_m.gguf
+model_path=${MODEL_PATH:-work/qwen2.5-0.5b-instruct-q4_k_m.gguf}
+model=${model_path##*/}
 target=${1:?usage: bash run.sh host-or-guest-name [completion-path]}
 completion=${2:-llama-completion}
 remote='$HOME/quiet-car-c4'
@@ -10,7 +11,7 @@ mkdir -p "work/$target"
 
 if [[ $target != host ]]; then
     qvm ssh "$target" "mkdir -p $remote"
-    qvm put "$target" "work/$model" prompt.txt design.gbnf quiet-car-c4
+    qvm put "$target" "$model_path" prompt.txt design.gbnf quiet-car-c4
 fi
 
 failed=0
@@ -19,15 +20,19 @@ for run in 1 2 3 4 5 low; do
     priority=()
     if [[ $run == low ]]; then
         seed=6
-        priority=(nice -n 10)
+        if [[ $target == host ]]; then
+            priority=(nice -n 10)
+        else
+            priority=(on -p 8)
+        fi
     fi
     path="work/$target/$run"
     args=(-t 4 -ngl 0 -c 512 -n 128 --seed "$seed" --temp 0.2 --no-display-prompt -no-cnv
         --grammar-file design.gbnf -f prompt.txt)
     if [[ $target == host ]]; then
-        command=("${priority[@]}" "$completion" -m "work/$model" "${args[@]}")
+        command=("${priority[@]}" "$completion" -m "$model_path" "${args[@]}")
     else
-        command=(qvm ssh "$target" "cd $remote && ${priority[*]} $completion -m $model ${args[*]}")
+        command=(qvm ssh "$target" "cd $remote && OPENBLAS_NUM_THREADS=1 ${priority[*]} $completion -m $model ${args[*]}")
     fi
 
     status=0
