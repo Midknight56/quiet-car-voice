@@ -1,0 +1,3 @@
+undefined reference to `avas_render'
+undefined reference to `avas_pitch_hz'
+undefined reference to `avas_level_dbfs'
