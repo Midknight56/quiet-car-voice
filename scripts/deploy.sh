@@ -4,7 +4,10 @@ qcv_sound_files() {
     local dir=${QCV_SOUND_DIR:-../qnx-virtio-snd/build}
     local binaries=$dir
     if [[ -d $dir/x86_64 ]]; then binaries=$dir/x86_64; fi
-    sound_files=("$binaries/sndrv-ctrl-virtio_snd.so" "$binaries/vsnd-info" "$dir/io_snd_virtio.conf")
+    # A sibling build keeps its config in the project's conf folder, next to build.
+    local conf=$dir/io_snd_virtio.conf
+    if [[ ! -f $conf && -f $dir/../conf/io_snd_virtio.conf ]]; then conf=$dir/../conf/io_snd_virtio.conf; fi
+    sound_files=("$binaries/sndrv-ctrl-virtio_snd.so" "$binaries/vsnd-info" "$conf")
     local file
     for file in "${sound_files[@]}"; do
         if [[ ! -f $file || ! -r $file ]]; then

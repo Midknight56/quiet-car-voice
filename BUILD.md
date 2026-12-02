@@ -22,7 +22,7 @@ Set `QCV_MODEL` to the full path of a model file to use it instead.
 
 For sound, build the driver in the project next to this one. The default folder is `../qnx-virtio-snd/build`.
 To use a different build folder, run `export QCV_SOUND_DIR=/path/to/sound/build`.
-That folder must contain `io_snd_virtio.conf`. Put `sndrv-ctrl-virtio_snd.so` and `vsnd-info`
+That folder, or the `conf` folder next to it, must contain `io_snd_virtio.conf`. Put `sndrv-ctrl-virtio_snd.so` and `vsnd-info`
 in the same folder or in its `x86_64` subfolder.
 
 ## Steps
