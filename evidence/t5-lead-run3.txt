@@ -1,0 +1,23 @@
+active=7
+T5 captures to separate files in guest memory.
+T5 measures block completion time stamps from two files, with separate captures.
+If a complete write loses its end stamp at kill, T5 uses its start to bound the gap.
+T5 timeout, silence and stale input: worst gap=7703844 ns
+Backup gap: timeout, 30349017 ns, limit=10666666 ns
+Backup gap: timeout, 24339704 ns, limit=10666666 ns
+Backup gap: timeout, 12048764 ns, limit=10666666 ns
+T5 kill 795: engine_ns=31919972672 kill_ns=31920574438 backup_ns=31932021436
+Backup gap: timeout, 22418505 ns, limit=10666666 ns
+T5 kill 796: engine_ns=32001429709 kill_ns=32003125769 backup_ns=32023848214
+Backup gap: timeout, 12484343 ns, limit=10666666 ns
+T5 kill 797: engine_ns=32059800424 kill_ns=32069298094 backup_ns=32072284767
+Backup gap: timeout, 12913720 ns, limit=10666666 ns
+T5 kill 799: engine_ns=32145127698 kill_ns=32156377419 backup_ns=32158041418
+T5 RED: interim backup was a timeout (completed kills=802, worst gap=22418505 ns)
+avasT5 backup bands: 500 Hz  dBFS, 1000 Hz  dBFS
+T5 RED: backup band check
+-meter: t5-backup.pcm: cannot read capture
+t5 exit=1
+l1-lead-t5       inactive 22320 
+
+[exited with code 0]

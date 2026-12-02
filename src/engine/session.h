@@ -21,6 +21,17 @@ static inline uint64_t avas_block_lateness(uint64_t completed, uint64_t deadline
     return completed > deadline ? completed - deadline : 0;
 }
 
+/* True when the profile asks for sound for the last fresh vehicle state. */
+static inline bool avas_session_required(const avas_audio_session *session, const avas_design *design,
+                                         const avas_profile *profile)
+{
+    const avas_vehicle_signals *vehicle = &session->last_fresh;
+    const double speed = vehicle->speed_milli_kmh / 1000.0;
+    const bool moving_gear = vehicle->gear == AVAS_DRIVE || vehicle->gear == AVAS_REVERSE;
+    return design && vehicle->ready && moving_gear &&
+           speed <= profile->speed_max_kmh && speed > profile->speed_min_exclusive_kmh;
+}
+
 static inline bool avas_session_block(avas_audio_session *session, const avas_design *design,
                                       const avas_profile *profile, const avas_vehicle_signals *sample,
                                       int16_t output[AVAS_BLOCK_SAMPLES])

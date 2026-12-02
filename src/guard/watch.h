@@ -56,7 +56,8 @@ static inline void avas_guard_expire(avas_guard_watch *watch, uint64_t now)
 
 static inline void avas_guard_block(avas_guard_watch *watch, uint32_t value, uint64_t now)
 {
-    if (watch->moving && !avas_block_audible(value)) {
+    /* Only the engine knows the profile's speed band. It marks blocks where sound is required. */
+    if (avas_block_required(value) && !avas_block_audible(value)) {
         avas_guard_backup(watch, avas_block_old(value) ? AVAS_GUARD_STALE : AVAS_GUARD_SILENCE);
         return;
     }

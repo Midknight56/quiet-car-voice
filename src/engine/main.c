@@ -82,7 +82,9 @@ static int render_session(int vehicle_fd, int coid, avas_sink *sink, unsigned se
         if (late) ++report->late_blocks;
         if (late > report->worst_late_ns) report->worst_late_ns = late;
 
-        const uint32_t value = avas_block_value(beat->blocks, beat->vehicle.old, audible);
+        uint32_t value = avas_block_value(beat->blocks, beat->vehicle.old, audible);
+        if (avas_session_required(&audio, design, profile))
+            value = avas_block_with_required(value);
         ++beat->blocks;
         if (MsgSendPulse(coid, AVAS_GUARD_PRIORITY, AVAS_BLOCK_PULSE, value) == -1)
             return report_error("send block pulse");

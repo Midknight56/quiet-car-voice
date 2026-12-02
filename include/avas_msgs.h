@@ -38,7 +38,8 @@ typedef struct {
 
 /* 4-E packs and 4-F unpacks the low 32 bits of the pulse value.
  * Bits 0..23 sequence modulo 2^24, 24 stale input, 25 nonzero audio.
- * Bits 26..31 are zero. Exactly one pulse follows each successful write. */
+ * Bit 26 sound required: the profile asks for sound at this vehicle state, so silence is a fault.
+ * Bits 27..31 are zero. Exactly one pulse follows each successful write. */
 static inline uint32_t avas_block_value(uint32_t seq, int old, int audible)
 {
     return (seq & AVAS_SEQ_MASK) | ((uint32_t)!!old << 24) | ((uint32_t)!!audible << 25);
@@ -46,6 +47,8 @@ static inline uint32_t avas_block_value(uint32_t seq, int old, int audible)
 static inline uint32_t avas_block_seq(uint32_t value) { return value & AVAS_SEQ_MASK; }
 static inline int avas_block_old(uint32_t value) { return (value >> 24) & 1u; }
 static inline int avas_block_audible(uint32_t value) { return (value >> 25) & 1u; }
+static inline uint32_t avas_block_with_required(uint32_t value) { return value | (UINT32_C(1) << 26); }
+static inline int avas_block_required(uint32_t value) { return (value >> 26) & 1u; }
 
 _Static_assert(sizeof(avas_vehicle_signals) == 24, "vehicle wire layout");
 _Static_assert(sizeof(avas_heartbeat) == 40, "heartbeat wire layout");

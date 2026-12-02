@@ -47,8 +47,9 @@ static int guard_probe(void)
             } else if (message.pulse.code == AVAS_BLOCK_PULSE && message.pulse.scoid == owner) {
                 const uint32_t value = message.pulse.value.sival_int;
                 REQUIRE(count < sizeof flags - 1);
-                errors += avas_block_seq(value) != count || value >> 26 != 0;
-                flags[count++] = '0' + avas_block_old(value) + 2 * avas_block_audible(value);
+                errors += avas_block_seq(value) != count || value >> 27 != 0;
+                flags[count++] = '0' + avas_block_old(value) + 2 * avas_block_audible(value) +
+                                 4 * avas_block_required(value);
                 flags[count] = '\0';
             }
         } else if (message.type == _IO_CONNECT) {
@@ -151,7 +152,9 @@ static int verify(const char *mode, const char *capture, const char *pulse_path,
         int audible = 0;
         for (size_t j = 0; j < AVAS_BLOCK_SAMPLES; ++j) audible |= block[j] != 0;
         const int old = (flags[i] - '0') & 1;
-        REQUIRE(flags[i] == '0' + old + 2 * audible);
+        REQUIRE(((flags[i] - '0') & 3) == old + 2 * audible);
+        /* The profile asks for sound in every case except the silent one (above the top speed). */
+        REQUIRE(((flags[i] - '0') >> 2) == !silence);
         REQUIRE(audible == !silence);
         if (old) ++stale_blocks;
         else REQUIRE(stale_blocks == 0);

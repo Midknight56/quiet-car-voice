@@ -53,8 +53,12 @@ static void sleep_until(uint64_t ns)
     require(rc == 0, "wait for next test action");
 }
 
+/* Like the engine, mark blocks where the profile asks for sound (5 to 20 km/h test band). */
+static unsigned probe_speed;
+
 static void heartbeat(int conn, unsigned type, unsigned blocks, unsigned speed)
 {
+    probe_speed = speed;
     uint64_t now = now_ns();
     avas_heartbeat beat = {
         .type = type, .version = AVAS_PROTOCOL, .blocks = blocks, .sent_ns = now,
@@ -83,7 +87,7 @@ static uint64_t write_block(int capture, int audible)
 static void send_pulse(int conn, unsigned seq, int old, int audible)
 {
     require(MsgSendPulse(conn, AVAS_GUARD_PRIORITY, AVAS_BLOCK_PULSE,
-                         avas_block_value(seq, old, audible)) == 0, "send completed block pulse");
+                         (probe_speed > 0 && probe_speed <= 20000 ? avas_block_with_required(avas_block_value(seq, old, audible)) : avas_block_value(seq, old, audible))) == 0, "send completed block pulse");
 }
 
 static uint64_t send_block(int conn, unsigned seq, int old, int audible, int capture)

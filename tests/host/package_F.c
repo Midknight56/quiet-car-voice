@@ -21,13 +21,13 @@ static int watch_blocks(void)
     CHECK(watch.state == AVAS_BACKUP && watch.reason == AVAS_GUARD_TIMEOUT);
     avas_guard_block(&watch, avas_block_value(1, 0, 1), start + 2 * AVAS_GUARD_BLOCK_NS);
     CHECK(watch.state == AVAS_TRACKING);
-    avas_guard_block(&watch, avas_block_value(2, 0, 0), start + 3 * AVAS_GUARD_BLOCK_NS);
+    avas_guard_block(&watch, avas_block_with_required(avas_block_value(2, 0, 0)), start + 3 * AVAS_GUARD_BLOCK_NS);
     CHECK(watch.state == AVAS_BACKUP && watch.reason == AVAS_GUARD_SILENCE);
     avas_guard_block(&watch, avas_block_value(3, 0, 1), start + 4 * AVAS_GUARD_BLOCK_NS);
     CHECK(watch.state == AVAS_TRACKING);
     avas_guard_block(&watch, avas_block_value(4, 1, 1), start + 5 * AVAS_GUARD_BLOCK_NS);
     CHECK(watch.state == AVAS_TRACKING);
-    avas_guard_block(&watch, avas_block_value(5, 1, 0), start + 6 * AVAS_GUARD_BLOCK_NS);
+    avas_guard_block(&watch, avas_block_with_required(avas_block_value(5, 1, 0)), start + 6 * AVAS_GUARD_BLOCK_NS);
     CHECK(watch.state == AVAS_BACKUP && watch.reason == AVAS_GUARD_STALE);
     avas_guard_end(&watch);
     CHECK(watch.state == AVAS_WAITING && watch.deadline == 0);
@@ -43,7 +43,7 @@ static int watch_blocks(void)
     avas_vehicle_signals parked = { .gear = AVAS_PARK };
     parked.old = 1;
     avas_guard_vehicle(&watch, &parked);
-    avas_guard_block(&watch, avas_block_value(1, 1, 0), start + 3 * AVAS_GUARD_BLOCK_NS);
+    avas_guard_block(&watch, avas_block_with_required(avas_block_value(1, 1, 0)), start + 3 * AVAS_GUARD_BLOCK_NS);
     CHECK(watch.state == AVAS_BACKUP && watch.reason == AVAS_GUARD_STALE);
     parked.old = 0;
     avas_guard_vehicle(&watch, &parked);
@@ -52,6 +52,18 @@ static int watch_blocks(void)
     avas_guard_end(&watch);
     avas_guard_disconnect(&watch);
     CHECK(watch.state == AVAS_WAITING);
+
+    /* Above the profile's top speed the engine is silent on purpose. No backup. */
+    avas_vehicle_signals fast = { .ready = 1, .gear = AVAS_DRIVE, .speed_milli_kmh = 30000 };
+    avas_guard_begin(&watch, &fast, start);
+    avas_guard_block(&watch, avas_block_value(0, 0, 0), start + AVAS_GUARD_BLOCK_NS);
+    CHECK(watch.state == AVAS_TRACKING);
+    CHECK(!avas_block_required(avas_block_value(0, 0, 0)));
+    CHECK(avas_block_required(avas_block_with_required(avas_block_value(0, 0, 0))));
+    CHECK(avas_block_seq(avas_block_with_required(avas_block_value(7, 1, 1))) == 7);
+    CHECK(avas_block_old(avas_block_with_required(avas_block_value(7, 1, 1))));
+    CHECK(avas_block_audible(avas_block_with_required(avas_block_value(7, 1, 1))));
+    avas_guard_end(&watch);
     return 0;
 }
 
