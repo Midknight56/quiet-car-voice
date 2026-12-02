@@ -1,0 +1,8 @@
+x86_64/sndrv-ctrl-virtio_snd.so: OK
+x86_64/vsnd-info: OK
+aarch64le/sndrv-ctrl-virtio_snd.so: OK
+aarch64le/vsnd-info: OK
+io_snd_virtio.conf: OK
+Recording and raw results: /mnt/d/Projects/qnx-entries/_wt/quiet-car-voice-check-4-c1c2/probes/4-C2/out/take.TDvY0w
+cc1: fatal error: /mnt/d/Projects/qnx-entries/_wt/quiet-car-voice-check-4-c1c2/probes/4-C1/play-tone.c: No such file or directory
+compilation terminated.
