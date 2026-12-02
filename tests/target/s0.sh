@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+ROOT=$PWD
 running=0
 if [[ ${1:-} == --running ]]; then
     running=1
@@ -14,20 +15,20 @@ if (( ! running )); then
         test -x "build/x86_64/avas-$name" || { echo "S0 RED: missing avas-$name"; exit 1; }
     done
     while true; do
-        if reply=$(qvm up "$vm" 2>&1); then break; fi
+        if reply=$(bash "$ROOT/tools/qvm" up "$vm" 2>&1); then break; fi
         case "$reply" in
             *"limit reached:"*) echo 'Waiting for a free machine' >&2; sleep 60 ;;
-            *"did not answer ssh"*|*"stopped while booting"*) qvm down "$vm"; echo 'Machine did not become ready'; exit 1 ;;
+            *"did not answer ssh"*|*"stopped while booting"*) bash "$ROOT/tools/qvm" down "$vm"; echo 'Machine did not become ready'; exit 1 ;;
             *) echo "$reply" >&2; exit 1 ;;
         esac
     done
-    trap 'qvm down "$vm"' EXIT
+    trap 'bash "$ROOT/tools/qvm" down "$vm"' EXIT
     trap 'exit 130' INT TERM
     echo "fresh guest=$vm"
     bash scripts/deploy.sh "$vm"
 fi
-qvm put "$vm" tests/target/s0-guest.sh /tmp/qcv/
-output=$(qvm sudo "$vm" sh /tmp/qcv/s0-guest.sh) || { echo "$output"; exit 1; }
+bash "$ROOT/tools/qvm" put "$vm" tests/target/s0-guest.sh /tmp/qcv/
+output=$(bash "$ROOT/tools/qvm" sudo "$vm" sh /tmp/qcv/s0-guest.sh) || { echo "$output"; exit 1; }
 printf '%s\n' "$output"
 # Count from the independent guard. Compare with five seconds at 48 kHz / 256.
 awk '

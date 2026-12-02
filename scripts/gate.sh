@@ -2,6 +2,7 @@
 # Run each check on the same fresh guest. Keep each check's full output.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+ROOT=$PWD
 vm=${1:-qcv-gate}
 if [[ $# -gt 1 || ! $vm =~ ^qcv-[a-z0-9-]+$ ]]; then
     echo 'Usage: gate.sh [qcv-machine-name]' >&2
@@ -16,7 +17,7 @@ owns_guest=0
 
 cleanup() {
     if (( owns_guest )); then
-        qvm down "$vm" || return 1
+        bash "$ROOT/tools/qvm" down "$vm" || return 1
         owns_guest=0
     fi
 }
@@ -30,12 +31,12 @@ setup() {
     fi
     bash scripts/build.sh || return 1
     local guests reply
-    guests=$(qvm list) || return 1
+    guests=$(bash "$ROOT/tools/qvm" list) || return 1
     if awk -v name="$vm" '$1 == name && $2 == "active" { active=1 } END { exit !active }' <<<"$guests"; then
         echo "Guest $vm is already running. Choose a fresh name"
         return 1
     fi
-    while ! reply=$(qvm up "$vm" 2>&1); do
+    while ! reply=$(bash "$ROOT/tools/qvm" up "$vm" 2>&1); do
         case "$reply" in
             *"limit reached:"*) echo 'Waiting for a free machine'; sleep 60 ;;
             *"did not answer ssh"*|*"stopped while booting"*)
@@ -52,7 +53,7 @@ setup() {
 }
 
 guest_count() {
-    qvm list | awk '$2 == "active" { count++ } END { print count+0 }'
+    bash "$ROOT/tools/qvm" list | awk '$2 == "active" { count++ } END { print count+0 }'
 }
 
 t1() {

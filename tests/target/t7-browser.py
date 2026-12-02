@@ -7,6 +7,9 @@ import sys
 import time
 
 
+QVM = pathlib.Path(__file__).resolve().parents[2] / "tools" / "qvm"
+
+
 def read_message(fd, buffer, deadline):
     while b"\0" not in buffer:
         remaining = deadline - time.monotonic()
@@ -75,7 +78,7 @@ def run(browser, base, scratch, vm):
                     print(row, flush=True)
 
             def guest(action):
-                return subprocess.run(["qvm", "sudo", vm, "sh", "/tmp/qcv/studio/t7-guest.sh", action],
+                return subprocess.run(["bash", QVM, "sudo", vm, "sh", "/tmp/qcv/studio/t7-guest.sh", action],
                                       timeout=30).returncode
 
             stage("prepare")

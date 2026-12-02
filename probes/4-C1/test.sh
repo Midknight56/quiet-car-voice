@@ -3,6 +3,7 @@ set -eo pipefail
 
 mode=${1:-direct}
 probe_dir=$(cd -- "$(dirname -- "$0")" && pwd)
+ROOT=$(cd "$probe_dir/../.." && pwd)
 shared=/mnt/d/Projects/qnx-entries/_shared/sound
 validators=/mnt/d/Projects/qnx-entries/qnx-virtio-snd
 case "$mode" in
@@ -41,14 +42,14 @@ cp "$shared/io_snd_virtio.conf" "$shared/SOURCE-COMMIT.txt" "$shared/$manifest" 
 sed -nE 's/^(commit: )?([0-9a-f]{7,40})\r?$/Driver commit: \2/p' "$take/SOURCE-COMMIT.txt"
 
 guest_count() {
-    qvm list | awk '$2 == "active" { count++ } END { print count+0 }'
+    bash "$ROOT/tools/qvm" list | awk '$2 == "active" { count++ } END { print count+0 }'
 }
 
 owns_guest=0
 stop_guest() {
     if (( owns_guest )); then
-        qvm down "$guest"
-        qvm list | awk -v name="$guest" '
+        bash "$ROOT/tools/qvm" down "$guest"
+        bash "$ROOT/tools/qvm" list | awk -v name="$guest" '
             $1 == name { print $1, $2; stopped = ($2 == "inactive") }
             END { exit !stopped }
         '
@@ -58,7 +59,7 @@ stop_guest() {
 trap stop_guest EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-while ! boot=$(qvm up "$guest" --cpus 2 -- \
+while ! boot=$(bash "$ROOT/tools/qvm" up "$guest" --cpus 2 -- \
     -audiodev "wav,id=snd0,path=$take/out.wav,out.frequency=48000,out.channels=2,out.format=s16" \
     -device virtio-sound-pci,audiodev=snd0 2>&1); do
     case "$boot" in
@@ -74,18 +75,18 @@ while ! boot=$(qvm up "$guest" --cpus 2 -- \
 done
 owns_guest=1
 echo "Test guest ready"
-qvm put "$guest" "$take/x86_64/sndrv-ctrl-virtio_snd.so" "$take/io_snd_virtio.conf" "${inputs[@]}" /tmp
-qvm sudo "$guest" 'slay -f io-snd 2>/dev/null; cp /tmp/sndrv-ctrl-virtio_snd.so /usr/lib/ && chmod 755 /usr/lib/sndrv-ctrl-virtio_snd.so'
-qvm sudo "$guest" 'io-snd -c /tmp/io_snd_virtio.conf </dev/null >/tmp/vsnd-start.log 2>&1'
-qvm sudo "$guest" 'waitfor /dev/snd/controlC0 5'
+bash "$ROOT/tools/qvm" put "$guest" "$take/x86_64/sndrv-ctrl-virtio_snd.so" "$take/io_snd_virtio.conf" "${inputs[@]}" /tmp
+bash "$ROOT/tools/qvm" sudo "$guest" 'slay -f io-snd 2>/dev/null; cp /tmp/sndrv-ctrl-virtio_snd.so /usr/lib/ && chmod 755 /usr/lib/sndrv-ctrl-virtio_snd.so'
+bash "$ROOT/tools/qvm" sudo "$guest" 'io-snd -c /tmp/io_snd_virtio.conf </dev/null >/tmp/vsnd-start.log 2>&1'
+bash "$ROOT/tools/qvm" sudo "$guest" 'waitfor /dev/snd/controlC0 5'
 
 before=$(guest_count)
 playback_status=0
 if [[ $mode == direct ]]; then
-    QVM_TIMEOUT=35 qvm ssh "$guest" 'chmod 755 /tmp/play-tone && /tmp/play-tone' \
+    QVM_TIMEOUT=35 bash "$ROOT/tools/qvm" ssh "$guest" 'chmod 755 /tmp/play-tone && /tmp/play-tone' \
         > "$take/direct.txt" || playback_status=$?
 else
-    QVM_TIMEOUT=35 qvm ssh "$guest" '
+    QVM_TIMEOUT=35 bash "$ROOT/tools/qvm" ssh "$guest" '
         aplay -q --fatal-errors -D pcmPreferredp --period-size=768 --buffer-size=3072 /tmp/tone-440.wav & first=$!
         sleep 1
         aplay -q --fatal-errors -D pcmPreferredp --period-size=768 --buffer-size=3072 /tmp/tone-660.wav & second=$!

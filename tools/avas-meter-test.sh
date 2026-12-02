@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+ROOT=$PWD
 
 mkdir -p build
 scratch=$(mktemp -d build/avas-meter-test.XXXXXX)
@@ -8,7 +9,7 @@ guest=
 machine=${1:-}
 cleanup() {
     if [[ -n $guest ]]; then
-        qvm ssh "$machine" "rm -r '$guest'"
+        bash "$ROOT/tools/qvm" ssh "$machine" "rm -r '$guest'"
     fi
     rm -r -- "$scratch"
 }
@@ -54,12 +55,12 @@ refuses "$scratch/slow.pcm" 5 "$scratch/partial.pcm" 20
 
 if [[ -n $machine ]]; then
     guest_path="/tmp/$(basename "$scratch")"
-    qvm ssh "$machine" "mkdir '$guest_path'"
+    bash "$ROOT/tools/qvm" ssh "$machine" "mkdir '$guest_path'"
     guest=$guest_path
-    qvm put "$machine" build/x86_64/avas-meter "$scratch"/{slow,fast,silence}.pcm "$guest"
-    qvm ssh "$machine" "chmod +x '$guest/avas-meter' && '$guest/avas-meter' '$guest/slow.pcm' 5 '$guest/fast.pcm' 20" |
+    bash "$ROOT/tools/qvm" put "$machine" build/x86_64/avas-meter "$scratch"/{slow,fast,silence}.pcm "$guest"
+    bash "$ROOT/tools/qvm" ssh "$machine" "chmod +x '$guest/avas-meter' && '$guest/avas-meter' '$guest/slow.pcm' 5 '$guest/fast.pcm' 20" |
         tr -d '\r' > "$scratch/guest-tones.csv"
-    qvm ssh "$machine" "'$guest/avas-meter' '$guest/silence.pcm'" |
+    bash "$ROOT/tools/qvm" ssh "$machine" "'$guest/avas-meter' '$guest/silence.pcm'" |
         tr -d '\r' > "$scratch/guest-silence.csv"
 fi
 

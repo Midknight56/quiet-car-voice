@@ -3,6 +3,7 @@ set -e -o pipefail
 
 # Run from WSL with a named guest already up. Keep executables in WSL.
 probe_dir="$(cd "$(dirname "$0")" && pwd)"
+ROOT=$(cd "$probe_dir/../.." && pwd)
 guest="$1"
 build_dir="$2"
 mode="${3:-sleep}"
@@ -34,12 +35,12 @@ if [[ "$mode" == pulse ]]; then
     fi
 fi
 
-qvm ssh "$guest" "mkdir -p /tmp/check4c3"
-qvm put "$guest" "$build_dir/$render" "$build_dir/cpuhog" "$probe_dir/run-case.sh" /tmp/check4c3/
-qvm ssh "$guest" "chmod 755 /tmp/check4c3/$render /tmp/check4c3/cpuhog"
+bash "$ROOT/tools/qvm" ssh "$guest" "mkdir -p /tmp/check4c3"
+bash "$ROOT/tools/qvm" put "$guest" "$build_dir/$render" "$build_dir/cpuhog" "$probe_dir/run-case.sh" /tmp/check4c3/
+bash "$ROOT/tools/qvm" ssh "$guest" "chmod 755 /tmp/check4c3/$render /tmp/check4c3/cpuhog"
 
 for invalid in '-n 0' '-n -1' '-b 128' '-p 0' '-n 18446744073709551616'; do
-    if qvm sudo "$guest" "/tmp/check4c3/$render $invalid" > invalid.log 2>&1; then
+    if bash "$ROOT/tools/qvm" sudo "$guest" "/tmp/check4c3/$render $invalid" > invalid.log 2>&1; then
         echo "FAIL: accepted $invalid" >&2
         exit 1
     fi
@@ -52,7 +53,7 @@ done
 echo 'PASS: invalid block counts, sizes and priorities rejected'
 
 for size in 256 512; do
-    output="$(qvm sudo "$guest" "/tmp/check4c3/$render -n 80 -b $size -p 60" | tr -d '\r')"
+    output="$(bash "$ROOT/tools/qvm" sudo "$guest" "/tmp/check4c3/$render -n 80 -b $size -p 60" | tr -d '\r')"
     printf '%s\n' "$output"
     awk -v want_size="$size" -v mode="$mode" '
         /^PULSE interval_ns=[0-9]+$/ { pulses++ }

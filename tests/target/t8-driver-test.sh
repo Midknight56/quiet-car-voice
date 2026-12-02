@@ -5,11 +5,14 @@ mkdir -p build
 scratch=$(mktemp -d "$PWD/build/t8-driver.XXXXXX")
 trap 'rm -rf -- "$scratch"' EXIT
 export T8_DRIVER_TEST_DIR=$scratch
-cat >"$scratch/qcc" <<'SH'
+mkdir -p "$scratch"/{bin,tools,tests/target,src/ai-designer}
+cp tests/target/t8.sh "$scratch/tests/target/"
+cp src/ai-designer/build.sh "$scratch/src/ai-designer/"
+cat >"$scratch/bin/qcc" <<'SH'
 #!/bin/sh
 exit 0
 SH
-cat >"$scratch/qvm" <<'SH'
+cat >"$scratch/tools/qvm" <<'SH'
 #!/bin/sh
 case "$1:$*" in
     sudo:*t8-guest.sh*) exit 255 ;;
@@ -23,8 +26,8 @@ case "$1:$*" in
         ;;
 esac
 SH
-chmod +x "$scratch/qvm" "$scratch/qcc"
-if ! result=$(PATH="$scratch:$PATH" QNX_TARGET=testing T8_SMOKE=1 bash tests/target/t8.sh test-guest); then
+chmod +x "$scratch/bin/qcc"
+if ! result=$(PATH="$scratch/bin:$PATH" QNX_TARGET=testing T8_SMOKE=1 bash "$scratch/tests/target/t8.sh" test-guest); then
     echo 'T8 driver RED: lost connection stopped the run'
     exit 1
 fi

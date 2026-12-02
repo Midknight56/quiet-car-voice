@@ -10,7 +10,7 @@ cd "$fixture"
 
 export GATE_CALLS="$fixture/calls" QNX_TARGET=/fixture
 export PATH="$fixture/bin:$PATH"
-cat >bin/qvm <<'SH'
+cat >tools/qvm <<'SH'
 #!/bin/bash
 echo "qvm $*" >>"$GATE_CALLS"
 if [[ $1 == list ]]; then
@@ -26,8 +26,8 @@ cat >bin/make <<'SH'
 #!/bin/bash
 echo "make $*" >>"$GATE_CALLS"
 SH
-chmod +x bin/{make,qvm}
-for script in scripts/{build,deploy}.sh tests/target/{s0,t3,t4,t5,t6,t7}.sh tools/avas-meter-test.sh; do
+chmod +x bin/make
+for script in scripts/{build,deploy}.sh tests/target/{s0,t3,t4,t5,t6,t7,t9,t10}.sh tools/avas-meter-test.sh; do
     cat >"$script" <<'SH'
 echo "${0##*/} $*" >>"$GATE_CALLS"
 echo 'engine worst_late_ns=12'
@@ -69,5 +69,5 @@ grep -Eq '\| T8 .* PASS ' gate.out
 unset BROKEN_CASE
 run_gate
 [[ $status == 0 ]]
-grep -Eq 'Red: 0 of 9' gate.out
+grep -Eq 'Red: 0 of 11' gate.out
 echo 'Gate check PASS: missing case, broken case, all pass, guest count and cleanup'

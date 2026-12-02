@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+ROOT=$(cd ../.. && pwd)
 
 model_path=${MODEL_PATH:-work/qwen2.5-0.5b-instruct-q4_k_m.gguf}
 model=${model_path##*/}
@@ -10,8 +11,8 @@ remote='$HOME/quiet-car-c4'
 mkdir -p "work/$target"
 
 if [[ $target != host ]]; then
-    qvm ssh "$target" "mkdir -p $remote"
-    qvm put "$target" "$model_path" prompt.txt design.gbnf quiet-car-c4
+    bash "$ROOT/tools/qvm" ssh "$target" "mkdir -p $remote"
+    bash "$ROOT/tools/qvm" put "$target" "$model_path" prompt.txt design.gbnf quiet-car-c4
 fi
 
 failed=0
@@ -32,7 +33,7 @@ for run in 1 2 3 4 5 low; do
     if [[ $target == host ]]; then
         command=("${priority[@]}" "$completion" -m "$model_path" "${args[@]}")
     else
-        command=(qvm ssh "$target" "cd $remote && OPENBLAS_NUM_THREADS=1 ${priority[*]} $completion -m $model ${args[*]}")
+        command=(bash "$ROOT/tools/qvm" ssh "$target" "cd $remote && OPENBLAS_NUM_THREADS=1 ${priority[*]} $completion -m $model ${args[*]}")
     fi
 
     status=0

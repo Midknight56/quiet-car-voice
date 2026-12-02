@@ -7,6 +7,9 @@ import sys
 import urllib.request
 
 
+QVM = Path(__file__).resolve().parents[2] / "tools" / "qvm"
+
+
 def sheet_rows(text):
     return list(csv.reader(text.splitlines()))
 
@@ -50,7 +53,7 @@ def check_sheet(base, market):
 
 def check_capture(vm, market, name, speed, gear, signal=None, switch=None, quiet_guard=False):
     seconds = 2 if switch else 1
-    command = ["timeout", "30s", "qvm", "sudo", vm, "sh", "/tmp/qcv/t6/t6-guest.sh",
+    command = ["timeout", "30s", "bash", QVM, "sudo", vm, "sh", "/tmp/qcv/t6/t6-guest.sh",
                "capture", str(speed), gear, str(seconds)]
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           text=True) as run:
@@ -58,7 +61,7 @@ def check_capture(vm, market, name, speed, gear, signal=None, switch=None, quiet
         running = start.removeprefix("T6 capture running ")
         if running.isdecimal() and switch:
             switch()
-            subprocess.run(["qvm", "sudo", vm, "kill", "-0", running], check=True, timeout=5)
+            subprocess.run(["bash", QVM, "sudo", vm, "kill", "-0", running], check=True, timeout=5)
             print("T6 studio switched to US during UN capture", flush=True)
         output, _ = run.communicate(timeout=20)
         assert running.isdecimal() and run.returncode == 0, start + "\n" + output

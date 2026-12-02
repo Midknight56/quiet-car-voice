@@ -13,8 +13,8 @@ class GuestRunTest(unittest.TestCase):
         probe = Path(__file__).resolve().parent
         with tempfile.TemporaryDirectory(dir=probe) as directory:
             scratch = Path(directory)
-            runner = scratch / "probe"
-            runner.mkdir()
+            runner = scratch / "probes" / "4-C4"
+            runner.mkdir(parents=True)
             for name in ("run.sh", "check_design.py", "prompt.txt", "design.gbnf"):
                 shutil.copyfile(probe / name, runner / name)
 
@@ -23,7 +23,8 @@ class GuestRunTest(unittest.TestCase):
             model = assets / "qwen2.5-0.5b-instruct-q4_k_m.gguf"
             model.touch()
             (scratch / "completion.txt").write_text(DESIGN + " [end of text]\n\n\n")
-            qvm = scratch / "qvm"
+            qvm = scratch / "tools" / "qvm"
+            qvm.parent.mkdir()
             qvm.write_text(r'''#!/usr/bin/env bash
 set -eu
 [[ $2 == guest ]]
@@ -42,9 +43,7 @@ case $1 in
     *) exit 1 ;;
 esac
 ''')
-            qvm.chmod(0o755)
             env = dict(os.environ, MODEL_PATH=str(model), TEST_DIR=str(scratch))
-            env["PATH"] = f"{scratch}:{env['PATH']}"
             result = subprocess.run(
                 ["bash", str(runner / "run.sh"), "guest"],
                 cwd=scratch, env=env, capture_output=True, text=True, timeout=20,

@@ -1,12 +1,14 @@
 #!/bin/bash
 set -euo pipefail
+cd "$(dirname "$0")/../.."
+ROOT=$PWD
 source ~/qnx800/qnxsdp-env.sh
 make -C tests/host test CASE=4-G
 bash scripts/build.sh
 vm=qcv-pkg-g
-trap 'qvm down "$vm"' EXIT
+trap 'bash "$ROOT/tools/qvm" down "$vm"' EXIT
 while true; do
-    if note=$(qvm up "$vm" 2>&1); then
+    if note=$(bash "$ROOT/tools/qvm" up "$vm" 2>&1); then
         echo "Guest ready: $vm"
         break
     fi

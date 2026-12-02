@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+ROOT=$PWD
 [[ $# == 1 ]] || { echo 'Usage: t10.sh MACHINE' >&2; exit 2; }
 vm=$1
 [[ -f scripts/run.sh ]] || { echo 'T10 RED: scripts/run.sh is missing'; exit 1; }
@@ -8,7 +9,7 @@ run=$(bash scripts/run.sh "$vm")
 printf '%s\n' "$run"
 base=$(sed -n 's/^Studio: //p' <<<"$run")
 scratch=$(mktemp)
-guest() { qvm sudo "$vm" sh /tmp/qcv/run/run-guest.sh "$@"; }
+guest() { bash "$ROOT/tools/qvm" sudo "$vm" sh /tmp/qcv/run/run-guest.sh "$@"; }
 cleanup() {
     local result=$?
     if [[ -s $scratch ]]; then approve "$scratch" >/dev/null || result=1; fi
@@ -27,9 +28,9 @@ request "$base/approved" >"$scratch"
 approve presets/un.design
 [[ $(read_market) == 20 ]]
 guest restart-engine
-qvm put "$vm" tests/target/t10-guest.sh /tmp/qcv/run/
-probe() { qvm sudo "$vm" sh /tmp/qcv/run/t10-guest.sh "$@"; }
-qvm list | awk '$2 == "active" {count++} END {print "T10 active guests:", count+0}'
+bash "$ROOT/tools/qvm" put "$vm" tests/target/t10-guest.sh /tmp/qcv/run/
+probe() { bash "$ROOT/tools/qvm" sudo "$vm" sh /tmp/qcv/run/t10-guest.sh "$@"; }
+bash "$ROOT/tools/qvm" list | awk '$2 == "active" {count++} END {print "T10 active guests:", count+0}'
 probe running
 sed 's/$/\r/' presets/us.design | approve -
 [[ $(read_market) == 30 ]]
