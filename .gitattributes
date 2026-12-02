@@ -9,3 +9,4 @@ Makefile text eol=lf
 *.design text eol=lf
 *.profile text eol=lf
 *.cycle text eol=lf
+tools/qvm text eol=lf
