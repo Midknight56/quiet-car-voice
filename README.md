@@ -1,42 +1,44 @@
-﻿# Quiet Car Voice
-
-__ONE_LINE__
+# Quiet Car Voice
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** __PROOF__ (files: __FILES__)
+**Technological Implementation**. QNX plays the warning through a shared sound driver. A separate guard plays a backup tone if the sound engine stops while a warning is needed. The recording run logged `overruns=0 underruns=0` for each. Check it: [Playback and takeover](tests/target/t9-guest-after.txt)
 
-**Design.** __PROOF__
+**Design**. The studio lets you change the car's speed, see which pitches the warning contains and export a sheet of checked and open rules. The market test passed with 12 captures and 2 studio sheets. Check it: [Market and studio checks](evidence/t6-t7-lead-main.txt)
 
-**Potential Impact.** __PROOF__ (sources: __SOURCES__)
+**Potential Impact**. A low speed warning helps people hear a quiet electric car approach. The guard follows the active market profile. At 25 km/h it stayed quiet with the UN profile and played a backup tone with the US profile. Check it: [Profile switch test](tests/target/t10-guest-pass.txt)
 
-**Innovation & AI Creativity.** __PROOF__
+**Innovation & AI Creativity**. Describe a sound in words to get a draft. The same checks apply to drafts and hand edited designs. A rejected draft leaves the current design in place. A guest test accepted a draft and logged `blocks=375` while the model kept running. Check it: [Draft and refusal check](tests/target/t8-host-after.txt) and [guest run](evidence/4-H2.md)
 
 ## In short
 
-__WHO__ has __PROBLEM__. This project __WHAT__, on QNX 8.0. __KEY_NUMBER__.
+A quiet electric car must make a warning sound at low speed so people nearby can hear it. Quiet Car Voice turns vehicle speed and gear into a warning that changes as the car moves. The market profiles apply checked rules from [UN R138, 01 series](profiles/un_r138_01.profile) and [US FMVSS 141](profiles/us_fmvss_141.profile).
 
-## Run it
+## Try it
 
-QNX SDP 8.0, the QNX 8.0 quick start image for QEMU (x86_64), the qcc toolchain. Full steps: [BUILD.md](BUILD.md).
+Install the build kit and guest image, then set `QVM_IMG` as described in [Build and run](BUILD.md). From the project folder, build the entry and run the first check from the full test suite.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-./scripts/build.sh
-./scripts/run-qemu.sh /path/to/quickstart/output
-./scripts/gate.sh
+bash scripts/build.sh
+bash tests/target/s0.sh qcv-first-check
 ```
+
+Look for `S0 PASS`. The check starts and stops its own guest, writes the sound to a file and checks that the guard received every block notice.
+
+To run the full suite, use `bash scripts/gate.sh`. It starts its own guests. The model and shared sound driver tests currently need local files outside the project.
 
 ## Check it
 
-| Claim | Where to look |
-| --- | --- |
-| __CLAIM__ | `__PATH__` |
+- [T9 sound recording checks](tests/target/t9-guest-after.txt) measured the engine pitches through the shared driver and found the backup tone on both channels after the engine stopped.
+- [T10 profile checks](tests/target/t10-guest-pass.txt) show the guard following the profile in use after a market change in the studio.
+- [T5 takeover check](tests/target/t5-after.txt) logged `completed=1000` forced engine stops. The final timing check is pending.
+- [Designer checks](tests/target/t8-host-after.txt) show an accepted draft rendered and the active design preserved on refusal.
 
-## Honest limits
+## Limits
 
-__LIMITS__
+Testing used QEMU guests with signal replay. No car or physical speaker was tested. Digital captures do not measure the sound level around a car. Some market rules still need source checks. No legal certification is claimed.
 
-## Licence
+The final T5 takeover timing check and the T8 target of zero late blocks are pending a quiet test window.
 
-__LICENCE__. See [LICENSE](LICENSE).
+[Design](docs/DESIGN-FILE.md) · [Build](BUILD.md) · [Licence](LICENSE)
