@@ -49,6 +49,13 @@ static int check_proposals(const char *draft, const char *active)
     CHECK(same_file(active, expected));
     CHECK(avas_design_read(active, &checked, why, sizeof why) == 0);
     CHECK(checked.layers[2].high_hz == 2000 && checked.pitch_pct_per_kmh == 1.5);
+    const avas_vehicle_signals vehicle = { .speed_milli_kmh = 5000, .gear = AVAS_DRIVE, .ready = 1 };
+    avas_render_state render = {0};
+    int16_t samples[AVAS_BLOCK_SAMPLES];
+    avas_render(&checked, &vehicle, &render, samples);
+    size_t audible = 0;
+    for (size_t i = 0; i < AVAS_BLOCK_SAMPLES; ++i) audible += samples[i] != 0;
+    CHECK(audible > 0);
     CHECK(avas_designer_apply("unknown", draft, profile, active, why, sizeof why) != 0);
     CHECK(same_file(active, expected));
 
@@ -70,7 +77,7 @@ static int check_proposals(const char *draft, const char *active)
         "pitch_per_kmh = 1.5 %\r\n") == 0);
     CHECK(avas_designer_apply("host", draft, profile, active, why, sizeof why) == 0);
     CHECK(same_file(active, expected));
-    puts("4-H checked host and guest proposals and preserved the active file on refusal");
+    puts("4-H checked and rendered a proposal and preserved the active file on refusal");
     return 0;
 }
 

@@ -14,7 +14,7 @@ T8_SMOKE=1 bash tests/target/t8.sh qcv-pkg-h
 bash tests/target/t8.sh qcv-pkg-h
 ```
 
-The host check covers draft translation, source labels, an unknown source, extra text, the raw model footer and Windows line endings. It also checks that an invalid pitch rise leaves the active design alone. The target uses a valid host draft, refuses a weak pitch rise and compares the active file byte for byte. It then generates a fresh draft on the guest and checks it before passing it to the engine.
+The host check covers draft translation, source labels, an unknown source, extra text, the raw model footer and Windows line endings. It renders a block from the accepted design and checks for a signal. It also checks that an invalid pitch rise leaves the active design alone. The target uses a valid host draft, refuses a weak pitch rise and compares the active file byte for byte. It then generates a fresh draft on the guest and checks it before passing it to the engine.
 
 The CPU back end is used. The load is one model process with four threads. Its priority must read back as 8. For each session the test verifies that the model uses at least 3.5 processor shares in total. Three processors can supply at most three shares. This leaves at least half a share on every processor.
 
@@ -22,6 +22,22 @@ The engine takes a whole number of seconds per session. The test uses 104 sessio
 
 The first host and target checks are in `t8-host-before.txt` and `t8-target-before.txt`. The passing host check is in `t8-host-after.txt`. The target smoke check is in `t8-smoke-after.txt`. It reports 375 blocks, zero late blocks and model load across four processors.
 
-The first full attempt stopped after 104,819 blocks with a launcher error. The engine recorded 4,290 late blocks. Ten sessions verified model load and recorded 1,524 late blocks out of 80,630. The remaining three sessions had unverified load. See `t8-load-interrupted.txt`.
+The first full attempt recorded 104,819 complete blocks before a launcher error ended collection. The engine recorded 4,290 late blocks. Ten sessions verified model load and recorded 1,524 late blocks out of 80,630. The remaining three sessions had unverified load. See `t8-load-interrupted.txt`.
 
 The runner now writes the result on the guest and uses short connections to fetch it. The driver check in `t8-driver-test.sh` simulates one lost connection. Its saved failure and pass are in `t8-driver-before.txt` and `t8-driver-after.txt`.
+
+Check 4 C3 suggests trying 512 frames in the engine. Its probe counted a wake more than one block past the deadline. T8 uses the current 256 frame engine and counts each write that finishes past its deadline.
+
+## Measured result
+
+The retry used one guest boot with `--keep` to reuse the installed model and packages. It ran the engine from `c1d7760`. The model stayed active through all 125 sessions. The test verified the four processor load in 95 sessions.
+
+| Result | Sessions | Blocks | Late blocks |
+| --- | ---: | ---: | ---: |
+| Full run | 125 | 1,000,000 | 49,821 |
+| Load verified | 95 | 758,485 | 11,732 |
+| Load unverified | 30 | 241,515 | 38,089 |
+
+All 125 rows reconcile with the final result in `t8-load-after.txt`. The command returned 1. The target was zero late blocks. Verification of four processor load for the full million remains open. The guest was shut down and the launcher listed it as `inactive`.
+
+The checked design carries the source marker. Displaying that marker in the studio and changing engine timing belong to the studio and engine packages.
