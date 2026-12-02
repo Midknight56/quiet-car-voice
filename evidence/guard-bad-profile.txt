@@ -1,0 +1,6 @@
+engine exit=0
+engine bytes=384000
+guard ready
+guard profile unreadable, following blocks only: cannot open file: /tmp/qcv/no-such.design
+guard session market=unknown
+guard pulses=375 worst_gap_ns=6946979 sequence_errors=0

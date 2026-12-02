@@ -61,19 +61,23 @@ static int heartbeat(struct session *session, avas_guard_watch *watch,
         if (beat->blocks != 0) return EINVAL;
         if (profile->active_design) {
             char why[256];
+            /* Never refuse the engine over a profile: that would stop the main sound. Without a profile the
+             * guard falls back to the last block's "sound required" mark. */
             if (avas_guard_profile_read(profile->active_design, "profiles", &profile->loaded,
                                         why, sizeof why) != 0) {
-                fprintf(stderr, "guard profile refused: %s\n", why);
-                return EINVAL;
+                fprintf(stderr, "guard profile unreadable, following blocks only: %s\n", why);
+                watch->profile = NULL;
+            } else {
+                watch->profile = &profile->loaded;
             }
-            watch->profile = &profile->loaded;
-            printf("guard session market=%s\n", profile->loaded.market == AVAS_UN_01 ? "UN" : "US");
+            printf("guard session market=%s\n", !watch->profile ? "unknown" :
+                   profile->loaded.market == AVAS_UN_01 ? "UN" : "US");
             fflush(stdout);
             if (monotonic_ns(&now) != 0) return EIO;
         }
         *session = (struct session){ .owner = owner };
         avas_guard_begin(watch, &beat->vehicle, now);
-        if (profile->active_design) {
+        if (watch->profile) {
             avas_guard_watch initial = { .profile = watch->profile };
             avas_vehicle_signals sample = beat->vehicle;
             sample.old = 0; /* BEGIN carries the last accepted controls. */
