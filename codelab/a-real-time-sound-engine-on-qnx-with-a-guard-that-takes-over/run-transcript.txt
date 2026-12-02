@@ -1,0 +1,35 @@
+Fresh local clone of Quiet Car Voice. Stock QNX 8.0 quick start image.
+
+
+## Build the programs
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+x86_64 built avas-engine avas-guard avas-vehicle avas-meter avas-studio
+aarch64le built avas-engine avas-guard avas-vehicle avas-meter avas-studio
+Model downloaded and verified: build/model/qwen2.5-0.5b-instruct-q4_k_m.gguf
+
+## Start the guest, vehicle and guard
+Fresh guest ready
+Vehicle signals ready at /dev/vehicle
+guard ready
+
+## Capture the engine at two speeds
+Engine capture: 5 km/h, 375 blocks
+Engine capture: 20 km/h, 375 blocks
+pitch_Hz,439.999978,506.000172
+pitch_slope_pct_per_kmh,1.00000297,
+
+## Stop the engine and check the backup
+[active guests at start=9 end=9] Guard backup: disconnect, stop to first backup write=725287 ns, limit=10666666 ns
+band_500_Hz_dBFS,-18.0617322
+band_1000_Hz_dBFS,-18.062196
+
+## Read the priorities and block pulse
+#define AVAS_ENGINE_PRIORITY 60
+#define AVAS_GUARD_PRIORITY 62
+#define AVAS_BLOCK_PULSE 1
+Lab guest: inactive
+qcv-lab-backup.pcm 32768 bytes
+qcv-lab-fast.pcm 384000 bytes
+qcv-lab-slow.pcm 384000 bytes

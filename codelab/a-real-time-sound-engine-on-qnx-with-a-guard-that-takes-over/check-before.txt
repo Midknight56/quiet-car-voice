@@ -1,0 +1,2 @@
+FAIL: status must be 'Published', found 'Draft'
+Exit status: 1
