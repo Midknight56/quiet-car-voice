@@ -14,7 +14,7 @@ T8_SMOKE=1 bash tests/target/t8.sh qcv-pkg-h
 bash tests/target/t8.sh qcv-pkg-h
 ```
 
-The host check covers draft translation, source labels, an unknown source, extra text and the raw model footer. It also checks that an invalid pitch rise leaves the active design alone. The target uses a valid host draft, refuses a weak pitch rise and compares the active file byte for byte. It then generates a fresh draft on the guest and checks it before passing it to the engine.
+The host check covers draft translation, source labels, an unknown source, extra text, the raw model footer and Windows line endings. It also checks that an invalid pitch rise leaves the active design alone. The target uses a valid host draft, refuses a weak pitch rise and compares the active file byte for byte. It then generates a fresh draft on the guest and checks it before passing it to the engine.
 
 The CPU back end is used. The load is one model process with four threads. Its priority must read back as 8. For each session the test verifies that the model uses at least 3.5 processor shares in total. Three processors can supply at most three shares. This leaves at least half a share on every processor.
 

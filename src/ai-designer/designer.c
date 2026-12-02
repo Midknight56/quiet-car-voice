@@ -109,6 +109,12 @@ static int read_draft(const char *path, struct draft *draft, char *why, size_t c
     if (read_error) return file_error(why, capacity, "read draft", read_error);
     if (used == sizeof text || memchr(text, '\0', used))
         return refuse(why, capacity, "invalid draft text");
+    size_t length = 0;
+    for (size_t i = 0; i < used; ++i) {
+        if (text[i] == '\r' && i + 1 < used && text[i + 1] == '\n') continue;
+        text[length++] = text[i];
+    }
+    used = length;
     static const char footer[] = " [end of text]\n\n\n";
     const size_t tail = sizeof footer - 1;
     if (used >= tail && memcmp(text + used - tail, footer, tail) == 0) used -= tail;

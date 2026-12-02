@@ -9,7 +9,7 @@ source ~/qnx800/qnxsdp-env.sh
 bash src/ai-designer/build.sh qnx build/x86_64/avas-designer
 ```
 
-Pass the five lines of a completed model draft. The caller supplies `host` when the model ran on the host and `guest` when it ran on the guest. Pass the profile for the selected market.
+Pass the five lines of a completed model draft. The draft can use Unix or Windows line endings. The caller supplies `host` when the model ran on the host and `guest` when it ran on the guest. Pass the profile for the selected market.
 
 ```sh
 avas-designer guest draft.txt profiles/un_r138_01.profile active.design

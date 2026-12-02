@@ -62,6 +62,14 @@ static int check_proposals(const char *draft, const char *active)
     CHECK(avas_designer_apply("guest", draft, profile, active, why, sizeof why) == 0);
     snprintf(text, sizeof text, "# proposal_source=guest%s", strchr(expected, '\n'));
     CHECK(same_file(active, text));
+
+    CHECK(write_input(draft, "name = warm low hum\r\n"
+        "tone1 = 220 Hz, level -5 dB\r\n"
+        "tone2 = 880 Hz, level -10 dB\r\n"
+        "noise_band = 1000 to 2000 Hz, level -20 dB\r\n"
+        "pitch_per_kmh = 1.5 %\r\n") == 0);
+    CHECK(avas_designer_apply("host", draft, profile, active, why, sizeof why) == 0);
+    CHECK(same_file(active, expected));
     puts("4-H checked host and guest proposals and preserved the active file on refusal");
     return 0;
 }
