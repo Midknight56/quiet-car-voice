@@ -1,0 +1,7 @@
+mkdir -p ../../build/host
+gcc -I../../include -I../../src/dsp -I../../src/engine -std=c11 -Wall -Wextra -Werror -O2 runner.c package_A.c package_B.c package_C.c package_D.c package_E.c package_F.c package_G.c package_H.c package_I.c ../../src/dsp/law.c ../../src/dsp/osc.c ../../src/dsp/silence.c -lm -o ../../build/host/host-tests
+package_D.c:2:10: fatal error: ../../src/vehicle/sample.h: No such file or directory
+    2 | #include "../../src/vehicle/sample.h"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make: *** [Makefile:18: ../../build/host/host-tests] Error 1
