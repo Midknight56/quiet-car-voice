@@ -2,21 +2,27 @@
 #include <fcntl.h>
 #include <inttypes.h>
 #include <sched.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
 #include <sys/dispatch.h>
+#include <sys/mman.h>
 #include <sys/neutrino.h>
+#include "session.h"
 #include "sink.h"
 
-#define SECOND UINT64_C(1000000000)
+struct session_report {
+    uint64_t elapsed_ns, worst_late_ns;
+    uint32_t late_blocks;
+};
 
 static uint64_t now_ns(void)
 {
     struct timespec ts;
     if (clock_gettime(CLOCK_MONOTONIC, &ts) == -1) { perror("engine clock"); exit(1); }
-    return (uint64_t)ts.tv_sec * SECOND + ts.tv_nsec;
+    return (uint64_t)ts.tv_sec * AVAS_SECOND_NS + ts.tv_nsec;
 }
 
 static int read_vehicle(int fd, avas_vehicle_signals *vehicle)
@@ -28,40 +34,90 @@ static int read_vehicle(int fd, avas_vehicle_signals *vehicle)
     return -1;
 }
 
-static int render_session(int vehicle_fd, int coid, avas_sink *sink, unsigned seconds,
-                          avas_heartbeat *beat, uint64_t *elapsed)
+static int report_error(const char *where)
 {
-    if (read_vehicle(vehicle_fd, &beat->vehicle) == -1) return -1;
+    perror(where);
+    return -1;
+}
+
+static int load_design(const char *path, const char *profile_path,
+                       avas_design *design, avas_profile *profile)
+{
+    char why[256];
+    if (avas_design_read(path, design, why, sizeof why) != 0) {
+        fprintf(stderr, "design refused: %s\n", why);
+        return -1;
+    }
+    if (!profile_path)
+        profile_path = design->market == AVAS_UN_01
+            ? "profiles/un_r138_01.profile" : "profiles/us_fmvss_141.profile";
+    if (avas_profile_read(profile_path, profile, why, sizeof why) != 0 ||
+        avas_check(design, profile, why, sizeof why) != 0) {
+        fprintf(stderr, "design refused: %s\n", why);
+        return -1;
+    }
+    return 0;
+}
+
+static int render_session(int vehicle_fd, int coid, avas_sink *sink, unsigned seconds,
+                          const avas_design *design, const avas_profile *profile,
+                          avas_heartbeat *beat, struct session_report *report)
+{
+    if (read_vehicle(vehicle_fd, &beat->vehicle) == -1) return report_error("read vehicle");
     beat->sent_ns = now_ns();
-    if (MsgSend(coid, beat, sizeof *beat, NULL, 0) == -1) return -1;
+    if (MsgSend(coid, beat, sizeof *beat, NULL, 0) == -1) return report_error("begin session");
     const uint64_t start = now_ns();
-    const uint64_t stop = start + seconds * SECOND;
+    const uint64_t stop = start + seconds * AVAS_SECOND_NS;
+    const uint32_t blocks = (seconds * AVAS_RATE + AVAS_FRAMES - 1) / AVAS_FRAMES;
+    avas_audio_session audio = {0};
+    if (!beat->vehicle.old)
+        audio.last_fresh = beat->vehicle;
     int16_t block[AVAS_BLOCK_SAMPLES];
-    do {
-        if (read_vehicle(vehicle_fd, &beat->vehicle) == -1) return -1;
-        avas_silence(block);
-        if (sink->write(sink, block) == -1) return -1;
-        uint32_t value = avas_block_value(beat->blocks, beat->vehicle.old, 0);
-        if (MsgSendPulse(coid, AVAS_GUARD_PRIORITY, AVAS_BLOCK_PULSE, value) == -1) return -1;
+    while (beat->blocks < blocks) {
+        const uint64_t deadline = avas_block_deadline(start, beat->blocks + 1);
+        if (read_vehicle(vehicle_fd, &beat->vehicle) == -1) return report_error("read vehicle");
+        const bool audible = avas_session_block(&audio, design, profile, &beat->vehicle, block);
+        if (sink->write(sink, block) == -1) return report_error("write capture");
+        const uint64_t late = avas_block_lateness(now_ns(), deadline);
+        if (late) ++report->late_blocks;
+        if (late > report->worst_late_ns) report->worst_late_ns = late;
+
+        const uint32_t value = avas_block_value(beat->blocks, beat->vehicle.old, audible);
         ++beat->blocks;
-        uint64_t deadline = start + (uint64_t)beat->blocks * AVAS_FRAMES * SECOND / AVAS_RATE;
-        if (deadline > stop) deadline = stop;
-        struct timespec wake = { .tv_sec = deadline / SECOND, .tv_nsec = deadline % SECOND };
+        if (MsgSendPulse(coid, AVAS_GUARD_PRIORITY, AVAS_BLOCK_PULSE, value) == -1)
+            return report_error("send block pulse");
+
+        const uint64_t wake_ns = deadline < stop ? deadline : stop;
+        const struct timespec wake = {
+            .tv_sec = wake_ns / AVAS_SECOND_NS, .tv_nsec = wake_ns % AVAS_SECOND_NS
+        };
         int rc;
         do rc = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &wake, NULL); while (rc == EINTR);
-        if (rc) { errno = rc; return -1; }
-        beat->sent_ns = now_ns();
-    } while (beat->sent_ns < stop);
-    *elapsed = beat->sent_ns - start;
+        if (rc) { errno = rc; return report_error("wait for block"); }
+    }
+    beat->sent_ns = now_ns();
+    report->elapsed_ns = beat->sent_ns - start;
     return 0;
 }
 
 int main(int argc, char **argv)
 {
-    if (argc != 3) { fprintf(stderr, "usage: avas-engine OUTPUT.pcm SECONDS\n"); return 2; }
+    if (argc < 3 || argc > 5) {
+        fprintf(stderr, "usage: avas-engine OUTPUT.pcm SECONDS [DESIGN [PROFILE]]\n");
+        return 2;
+    }
     char *end;
     long seconds = strtol(argv[2], &end, 10);
     if (*end || seconds < 1 || seconds > 3600) return 2;
+    avas_design design;
+    avas_profile profile;
+    if (argc >= 4 && load_design(argv[3], argc == 5 ? argv[4] : NULL, &design, &profile))
+        return 1;
+
+    struct sigaction ignore_pipe = { .sa_handler = SIG_IGN };
+    sigemptyset(&ignore_pipe.sa_mask);
+    if (sigaction(SIGPIPE, &ignore_pipe, NULL) == -1) { perror("capture signal"); return 1; }
+    if (mlockall(MCL_CURRENT | MCL_FUTURE) == -1) { perror("engine memory lock"); return 1; }
     struct sched_param param = { .sched_priority = AVAS_ENGINE_PRIORITY };
     if (sched_setscheduler(0, SCHED_FIFO, &param) == -1) { perror("engine priority"); return 1; }
     int fd = open(AVAS_VEHICLE_PATH, O_RDONLY);
@@ -72,9 +128,9 @@ int main(int argc, char **argv)
     if (!sink) { perror("open capture"); name_close(coid); close(fd); return 1; }
 
     avas_heartbeat beat = { .type = AVAS_BEGIN, .version = AVAS_PROTOCOL };
-    uint64_t elapsed = 0;
-    int rc = render_session(fd, coid, sink, (unsigned)seconds, &beat, &elapsed);
-    if (rc) perror("engine session");
+    struct session_report report = {0};
+    int rc = render_session(fd, coid, sink, (unsigned)seconds,
+                            argc >= 4 ? &design : NULL, &profile, &beat, &report);
     if (sink->close(sink)) { perror("close capture"); rc = -1; }
     if (!rc) {
         beat.type = AVAS_END;
@@ -83,7 +139,9 @@ int main(int argc, char **argv)
     name_close(coid);
     close(fd);
     if (rc) return 1;
-    printf("engine blocks=%" PRIu32 " speed_milli_kmh=%" PRIu32 " elapsed_ns=%" PRIu64 "\n",
-           beat.blocks, beat.vehicle.speed_milli_kmh, elapsed);
+    printf("engine blocks=%" PRIu32 " speed_milli_kmh=%" PRIu32 " elapsed_ns=%" PRIu64
+           " late_blocks=%" PRIu32 " worst_late_ns=%" PRIu64 "\n",
+           beat.blocks, beat.vehicle.speed_milli_kmh, report.elapsed_ns,
+           report.late_blocks, report.worst_late_ns);
     return 0;
 }
