@@ -212,7 +212,7 @@ static name_attach_t *attach_guard(void)
 
 int main(int argc, char **argv)
 {
-    if (argc > 3) { fprintf(stderr, "usage: avas-guard [OUTPUT.pcm [PROFILE]]\n"); return 2; }
+    if (argc > 3) { fprintf(stderr, "usage: avas-guard [OUTPUT.pcm|pcm:DEVICE [PROFILE]]\n"); return 2; }
     avas_profile profile;
     if (argc == 3) {
         char why[256];
@@ -223,7 +223,7 @@ int main(int argc, char **argv)
     }
     struct sched_param param = { .sched_priority = AVAS_GUARD_PRIORITY };
     if (sched_setscheduler(0, SCHED_FIFO, &param) == -1) { perror("guard priority"); return 1; }
-    avas_sink *sink = avas_file_sink_open(argc >= 2 ? argv[1] : "avas-backup.pcm");
+    avas_sink *sink = avas_sink_open_output(argc >= 2 ? argv[1] : "avas-backup.pcm");
     if (!sink) { perror("open backup"); return 1; }
     name_attach_t *name = attach_guard();
     if (!name) {

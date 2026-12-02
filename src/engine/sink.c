@@ -1,6 +1,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include "sink.h"
 
@@ -47,9 +48,18 @@ avas_sink *avas_file_sink_open(const char *path)
     return &file->ops;
 }
 
+avas_sink *avas_sink_open_output(const char *output)
+{
+    if (strncmp(output, "pcm:", 4) == 0) return avas_sound_sink_open(output + 4);
+    return avas_file_sink_open(output);
+}
+
+#ifndef AVAS_ENABLE_SOUND
+/* File sink probes link this file without the sound library. */
 avas_sink *avas_sound_sink_open(const char *device)
 {
     (void)device;
     errno = ENOTSUP;
     return NULL;
 }
+#endif

@@ -1,0 +1,11 @@
+make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/quiet-car-voice-4-K/tests/host'
+mkdir -p ../../build/host
+gcc -I../../include -I../../src/dsp -I../../src/engine -DAVAS_ENABLE_SOUND -std=c11 -Wall -Wextra -Werror -O2 -pthread runner.c package_A.c package_B.c package_C.c package_D.c package_E.c package_F.c package_G.c package_H.c package_I.c package_K.c ../../src/dsp/check.c ../../src/dsp/design.c ../../src/dsp/law.c ../../src/dsp/meter.c ../../src/dsp/osc.c ../../src/dsp/silence.c ../../src/engine/sink.c ../../src/engine/sound_sink.c -lm -o ../../build/host/host-tests
+../../build/host/host-tests 4-K
+sound sink overruns=0 underruns=0
+sound sink overruns=1 underruns=1
+sound sink overruns=1 underruns=1
+4 K queue order, full queue, short writes, underrun recovery and drain
+4-K PASS
+cases=1 red=0
+make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/quiet-car-voice-4-K/tests/host'

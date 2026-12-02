@@ -105,7 +105,7 @@ static int render_session(int vehicle_fd, int coid, avas_sink *sink, unsigned se
 int main(int argc, char **argv)
 {
     if (argc < 3 || argc > 5) {
-        fprintf(stderr, "usage: avas-engine OUTPUT.pcm SECONDS [DESIGN [PROFILE]]\n");
+        fprintf(stderr, "usage: avas-engine OUTPUT.pcm|pcm:DEVICE SECONDS [DESIGN [PROFILE]]\n");
         return 2;
     }
     char *end;
@@ -126,7 +126,7 @@ int main(int argc, char **argv)
     if (fd == -1) { perror("open vehicle"); return 1; }
     int coid = name_open(AVAS_GUARD_NAME, 0);
     if (coid == -1) { perror("open guard"); close(fd); return 1; }
-    avas_sink *sink = avas_file_sink_open(argv[1]);
+    avas_sink *sink = avas_sink_open_output(argv[1]);
     if (!sink) { perror("open capture"); name_close(coid); close(fd); return 1; }
 
     avas_heartbeat beat = { .type = AVAS_BEGIN, .version = AVAS_PROTOCOL };
