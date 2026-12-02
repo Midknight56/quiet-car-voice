@@ -17,6 +17,7 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
+fail() { echo "T8 RED: $*" >&2; exit 1; }
 
 ./avas-designer host t8-valid.draft un_r138_01.profile active.design
 grep -qx '# proposal_source=host' active.design
@@ -60,13 +61,13 @@ blocks=0 late=0 round=0 load_misses=0
 run_session() {
     seconds=$1
     round=$((round + 1))
-    ./t8-cpu "$model_pid" >cpu.before
+    ./t8-cpu "$model_pid" >cpu.before || fail "could not sample the model before session $round"
     ../avas-engine load.pcm "$seconds" active.design un_r138_01.profile >engine.log 2>&1 &
     engine=$!
-    wait "$engine" || { cat engine.log >&2; exit 1; }
+    wait "$engine" || fail "engine did not finish session $round"
     engine=
-    ./t8-cpu "$model_pid" >cpu.after
-    kill -0 "$writer"
+    ./t8-cpu "$model_pid" >cpu.after || fail "could not sample the model after session $round"
+    kill -0 "$writer" || fail "vehicle sample writer stopped during session $round"
     expected=$(((seconds * 48000 + 255) / 256))
     counts=$(awk -v blocks="$expected" '
         /^engine blocks=[0-9]+ speed_milli_kmh=5000 elapsed_ns=[0-9]+ late_blocks=[0-9]+ worst_late_ns=[0-9]+$/ {
@@ -76,9 +77,10 @@ run_session() {
             }
         }
         END { if (reports != 1 || NR != 1) exit 1 }
-    ' engine.log)
-    tail -n 1 guard.log | grep -Eq "^guard pulses=$expected worst_gap_ns=[0-9]+ sequence_errors=0$"
-    test "$(wc -c <load.pcm)" -eq "$((expected * 1024))"
+    ' engine.log) || fail "unexpected engine report for session $round"
+    tail -n 1 guard.log | grep -Eq "^guard pulses=$expected worst_gap_ns=[0-9]+ sequence_errors=0$" ||
+        fail "guard pulse count did not match session $round"
+    test "$(wc -c <load.pcm)" -eq "$((expected * 1024))" || fail "capture size did not match session $round"
     blocks=$((blocks + ${counts% *}))
     late=$((late + ${counts#* }))
     # A total of 3.5 CPU shares requires at least half of each of the four CPUs.

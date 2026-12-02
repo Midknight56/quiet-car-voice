@@ -1,0 +1,19 @@
+proposal accepted source=host
+T8 PASS: host source, checker refusal and active file preserved
+proposal accepted source=guest
+T8 PASS: guest model proposal checked. The CPU back end is used.
+T8 session=1 blocks=8063 late_blocks=287 total_blocks=8063 total_late=287 model_busy_cpus=4
+T8 session=2 blocks=8063 late_blocks=6 total_blocks=16126 total_late=293 model_busy_cpus=4
+T8 session=3 blocks=8063 late_blocks=6 total_blocks=24189 total_late=299 model_busy_cpus=4
+T8 session=4 blocks=8063 late_blocks=75 total_blocks=32252 total_late=374 model_busy_cpus=4
+T8 session=5 blocks=8063 late_blocks=714 total_blocks=40315 total_late=1088 model_busy_cpus=unverified
+T8 session=6 blocks=8063 late_blocks=7 total_blocks=48378 total_late=1095 model_busy_cpus=4
+T8 session=7 blocks=8063 late_blocks=174 total_blocks=56441 total_late=1269 model_busy_cpus=4
+T8 session=8 blocks=8063 late_blocks=361 total_blocks=64504 total_late=1630 model_busy_cpus=4
+T8 session=9 blocks=8063 late_blocks=309 total_blocks=72567 total_late=1939 model_busy_cpus=4
+T8 session=10 blocks=8063 late_blocks=275 total_blocks=80630 total_late=2214 model_busy_cpus=4
+T8 session=11 blocks=8063 late_blocks=1127 total_blocks=88693 total_late=3341 model_busy_cpus=unverified
+T8 session=12 blocks=8063 late_blocks=925 total_blocks=96756 total_late=4266 model_busy_cpus=unverified
+T8 session=13 blocks=8063 late_blocks=24 total_blocks=104819 total_late=4290 model_busy_cpus=4
+/usr/local/bin/qvm: line 159: syntax error near unexpected token `sys.argv[1]'
+/usr/local/bin/qvm: line 159: `e.open(sys.argv[1]).convert('RGB').save(sys.argv[2])" /tmp/qvm-shot-$name.bmp "$outp" && echo "saved $outp"'

@@ -1,0 +1,1 @@
+T8 driver PASS: result recovered after a lost connection
