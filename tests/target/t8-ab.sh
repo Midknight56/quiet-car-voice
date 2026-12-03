@@ -70,7 +70,7 @@ awk -v expected_sessions="$rounds" -v expected_blocks="$session_blocks" '
         if (value["blocks"] != expected_blocks || value["session"] != ++sessions[setup]) { bad=1; exit }
         late[setup] += value["late_blocks"]
         blocks[setup] += value["blocks"]
-        if (value["worst_wake_ns"] > wake[setup]) wake[setup] = value["worst_wake_ns"]
+        if (value["worst_late_ns"] > finish[setup]) finish[setup] = value["worst_late_ns"]
         if (value["model_busy_cpus"] == "unverified") unverified[setup]++
         split(value["late_by_cpu"], cpu, ",")
         for (i = 1; i <= 4; i++) by_cpu[setup,i] += cpu[i]
@@ -81,8 +81,8 @@ awk -v expected_sessions="$rounds" -v expected_blocks="$session_blocks" '
         for (i = 1; i <= 4; i++) if (sessions[cases[i]] != expected_sessions) exit 1
         for (i = 1; i <= 4; i++) {
             c = cases[i]
-            printf "T8-AB total case=%s sessions=%d blocks=%d late_blocks=%d worst_wake_ns=%.0f late_by_cpu=%d,%d,%d,%d unverified_load_sessions=%d\n",
-                c, sessions[c], blocks[c], late[c], wake[c], by_cpu[c,1], by_cpu[c,2], by_cpu[c,3], by_cpu[c,4], unverified[c]
+            printf "T8-AB total case=%s sessions=%d blocks=%d late_blocks=%d worst_late_ns=%.0f late_by_cpu=%d,%d,%d,%d unverified_load_sessions=%d\n",
+                c, sessions[c], blocks[c], late[c], finish[c], by_cpu[c,1], by_cpu[c,2], by_cpu[c,3], by_cpu[c,4], unverified[c]
         }
     }
 ' "$out" | tee -a "$out"

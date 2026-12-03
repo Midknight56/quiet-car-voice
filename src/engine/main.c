@@ -17,7 +17,7 @@
 #include "sink.h"
 
 struct session_report {
-    uint64_t elapsed_ns, worst_late_ns, worst_wake_ns;
+    uint64_t elapsed_ns, worst_late_ns;
     uint32_t late_blocks;
     struct avas_late_block *records;
 };
@@ -77,7 +77,6 @@ static int render_session(int vehicle_fd, int coid, avas_sink *sink, unsigned se
     if (!beat->vehicle.old)
         audio.last_fresh = beat->vehicle;
     int16_t block[AVAS_BLOCK_SAMPLES];
-    uint64_t woke = start, wake_due = start;
     unsigned cpu = report->records ? SchedGetCpuNum() : 0;
     while (beat->blocks < blocks) {
         const uint64_t deadline = avas_block_deadline(start, beat->blocks + 1);
@@ -88,8 +87,7 @@ static int render_session(int vehicle_fd, int coid, avas_sink *sink, unsigned se
         const uint64_t late = avas_block_lateness(completed, deadline);
         if (late) {
             if (report->records)
-                report->records[report->late_blocks] = avas_block_record(beat->blocks + 1, cpu,
-                                                                          woke, wake_due, completed, deadline);
+                report->records[report->late_blocks] = (struct avas_late_block){ beat->blocks + 1, cpu, late };
             ++report->late_blocks;
         }
         if (late > report->worst_late_ns) report->worst_late_ns = late;
@@ -108,13 +106,8 @@ static int render_session(int vehicle_fd, int coid, avas_sink *sink, unsigned se
         int rc;
         do rc = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &wake, NULL); while (rc == EINTR);
         if (rc) { errno = rc; return report_error("wait for block"); }
-        if (report->records && beat->blocks < blocks) {
-            woke = now_ns();
+        if (report->records && beat->blocks < blocks)
             cpu = SchedGetCpuNum();
-            wake_due = wake_ns;
-            const uint64_t delay = avas_block_lateness(woke, wake_due);
-            if (delay > report->worst_wake_ns) report->worst_wake_ns = delay;
-        }
     }
     beat->sent_ns = now_ns();
     report->elapsed_ns = beat->sent_ns - start;
@@ -177,7 +170,6 @@ int main(int argc, char **argv)
         if (fclose(file) == EOF) rc = -1;
         free(report.records);
         if (rc) { perror("write block report"); return 1; }
-        printf("engine worst_wake_ns=%" PRIu64 "\n", report.worst_wake_ns);
     }
     printf("engine blocks=%" PRIu32 " speed_milli_kmh=%" PRIu32 " elapsed_ns=%" PRIu64
            " late_blocks=%" PRIu32 " worst_late_ns=%" PRIu64 "\n",

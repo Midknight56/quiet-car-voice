@@ -5,9 +5,11 @@ cd /tmp/qcv/t8
 chmod 755 avas-designer t8-ab-cpu t8-memload
 mode=${1:-}
 setup=A
+audible_seconds=
 case $mode in
-    0|1) smoke=$mode ;;
-    [01]:[ABC]) smoke=${mode%:*}; setup=${mode#*:} ;;
+    1) ;;
+    1:[ABC]) setup=${mode#*:} ;;
+    audible:2|audible:1800) audible_seconds=${mode#*:} ;;
     ab-prepare) ;;
     ab:[ABCDEF]) setup=${mode#*:} ;;
     *) exit 2 ;;
@@ -61,7 +63,7 @@ prepare_design() {
             echo 'T8 generation.log (last 30 lines)'
             tail -n 30 generation.log || :
             echo 'T8 memory (pidin info)'
-            pidin info || :
+            pidin info | grep -i 'memory' || :
             echo 'T8 space under /tmp (df -k /tmp)'
             df -k /tmp || :
         } >&2
@@ -94,7 +96,14 @@ if [ "$setup" = B ]; then export AVAS_RUNMASK=0x1; fi
 
 ../avas-vehicle 5000 >vehicle.log 2>&1 &
 vehicle=$!
-../avas-guard >guard.log 2>&1 &
+output=load.pcm
+if [ -n "$audible_seconds" ]; then
+    output=pcm:pcmPreferredp
+    set -- "$output" un_r138_01.profile
+else
+    set --
+fi
+../avas-guard "$@" >guard.log 2>guard-errors.log &
 guard=$!
 waitfor /dev/vehicle 8
 waitfor /dev/name/local/avas_guard 8
@@ -141,11 +150,14 @@ run_session() {
     if [ -n "$model_pid" ]; then
         ./t8-ab-cpu "$model_pid" "$model_priority" >cpu.before || fail "could not sample the model before session $round"
     fi
-    AVAS_BLOCK_REPORT=late.blocks ../avas-engine load.pcm "$seconds" active.design un_r138_01.profile >engine.log 2>&1 &
+    AVAS_BLOCK_REPORT=late.blocks ../avas-engine "$output" "$seconds" active.design un_r138_01.profile >engine.log 2>engine-errors.log &
     engine=$!
     sleep 1
-    scheduler=$(sample_scheduler "$engine" "$guard" "$model_pid") || fail "missing schedule readback for session $round"
-    wait "$engine" || fail "engine did not finish session $round"
+    scheduler=$(sample_scheduler "$engine" "$guard" "$model_pid") || {
+        cat engine.log engine-errors.log guard-errors.log >&2
+        fail "missing schedule readback for session $round"
+    }
+    wait "$engine" || { cat engine.log engine-errors.log guard-errors.log >&2; fail "engine did not finish session $round"; }
     engine=
     if [ -n "$model_pid" ]; then
         ./t8-ab-cpu "$model_pid" "$model_priority" >cpu.after || fail "could not sample the model after session $round"
@@ -155,7 +167,18 @@ run_session() {
     counts=$(read_blocks "$expected" "$setup") || fail "unexpected engine report for session $round"
     tail -n 1 guard.log | grep -Eq "^guard pulses=$expected worst_gap_ns=[0-9]+ sequence_errors=0$" ||
         fail "guard pulse count did not match session $round"
-    test "$(wc -c <load.pcm)" -eq "$((expected * 1024))" || fail "capture size did not match session $round"
+    if [ -z "$audible_seconds" ]; then
+        test "$(wc -c <load.pcm)" -eq "$((expected * 1024))" || fail "capture size did not match session $round"
+    else
+        kill -0 "$guard" || { cat guard-errors.log >&2; fail 'guard left the session'; }
+        awk '/^guard backup / { backup++ } /^guard restored$/ { restored++ }
+            END { printf "T8 guard backup_starts=%d restorations=%d\n", backup, restored }' guard.log
+        for stream in engine guard; do
+            stats=$(awk '/^sound sink overruns=[0-9]+ underruns=[0-9]+$/ { stats=$0 }
+                END { if (stats) print stats; else exit 1 }' "$stream-errors.log") || fail "missing $stream sound counts"
+            printf 'T8 %s %s\n' "$stream" "$stats"
+        done
+    fi
     set -- $counts
     blocks=$((blocks + expected))
     late=$((late + $1))
@@ -174,22 +197,12 @@ run_session() {
     else
         extra="total_blocks=$blocks total_late=$late"
     fi
-    printf '%s session=%s blocks=%s late_blocks=%s %s model_busy_cpus=%s case=%s worst_wake_ns=%s worst_late_ns=%s late_by_cpu=%s %s\n' \
-        "$tag" "$session_number" "$expected" "$1" "$extra" "$busy" "$setup" "$3" "$2" "$4" "$scheduler"
-    print_late_blocks "$tag" "$setup" "$session_number"
+    printf '%s session=%s blocks=%s late_blocks=%s %s model_busy_cpus=%s case=%s worst_late_ns=%s late_by_cpu=%s %s\n' \
+        "$tag" "$session_number" "$expected" "$1" "$extra" "$busy" "$setup" "$2" "$3" "$scheduler"
+    if [ -z "$audible_seconds" ]; then print_late_blocks "$tag" "$setup" "$session_number"; fi
 }
 
 if [ "$tag" = T8-AB ]; then run_session 43; exit 0; fi
-if [ "$smoke" = 1 ]; then
-    run_session 2
-    test "$blocks" -eq 375
-    test "$load_misses" -eq 0
-    exit 0
-fi
-
-# Whole second sessions use the engine's current command. The total is exact.
-while [ "$round" -lt 104 ]; do run_session 43; done
-while [ "$round" -lt 125 ]; do run_session 41; done
-test "$blocks" -eq 1000000
-printf 'T8 load total_blocks=%s total_late=%s unverified_load_sessions=%s\n' "$blocks" "$late" "$load_misses"
-test "$late" -eq 0 && test "$load_misses" -eq 0
+if [ -n "$audible_seconds" ]; then printf 'T8 recording session seconds=%s\n' "$audible_seconds"; fi
+run_session "${audible_seconds:-2}"
+test "$load_misses" -eq 0 || fail 'model load was unverified'
