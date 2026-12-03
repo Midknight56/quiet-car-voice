@@ -7,3 +7,7 @@
 
 ## 3:20 AM, 3 Dec
 - Driver pin back to a42d7f7: 8a26a7c has a rare prepare error with the mixer off (found by another project; fix 5-V2 running). a42d7f7 passed the 4de1274 gate. Saved demo run done (evidence/demo-run.txt). Whole gate on this commit running next.
+
+## 3:20 AM, 3 Dec: READY FOR JUDGING (reported to the lead)
+- Whole gate on 8674dfe: 11 of 11 PASS, 8 to 13 guests (evidence/gate-8674dfe.md). Receipts, Devpost check and presubmit 4 PASS. HEAD b15d5a7.
+- Open for this entry: only what round 3 judges return.
