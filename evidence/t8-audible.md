@@ -97,3 +97,30 @@ T8 RED: seconds=1800 blocks=337500 gaps=2 longest_silent_frames=2811
 ```
 
 The recording is `build/t8/audible.QGxwFz/out.wav`. The full runner output, exact gap positions, all 77 overrun times, and the active guest samples are in `build/t8/queue-quiet-car-voice-g73/`.
+
+## 2 second gate check: recording setup change after failures
+
+The 30 minute run above used the session sound server. Later on 3 Dec that server refused connections, so T8 now
+starts a private sound server (`tools/local-sound-server.sh`). With it, the 2 second gate check failed three times:
+
+| Time (PC clock) | Active guests | Result |
+| --- | ---: | --- |
+| 5:40 AM | 10 | RED: model load was unverified (the load check needs 3.5 of 4 guest processors busy by the guest clock) |
+| 5:44 AM | 12 | RED: gaps=1 longest_silent_frames=86192 |
+| 6:41 AM gate | 8 | RED: gaps=1 longest_silent_frames=86194 |
+
+The guest reported 375 blocks and 0 late blocks in each of the two silence runs. The recording held 9,749 sound frames
+of the 96,000 a 2 second warning makes. So the sound was lost after the guest, in the recording setup.
+
+Host test with no guest: play 96,000 frames of a 440 Hz tone into a null sink (a sound output that goes nowhere) that
+was loaded while the server ran, and record its monitor. The server reported that sink at "configured 2000000 usec"
+latency.
+
+| Recorder | Tone frames kept of 96,000 |
+| --- | ---: |
+| `parec` as T8 used it | 48,191 to 50,452 over 11 tries, with server options changed between tries |
+| `parec --latency-msec=20` | 94,882 |
+| Control: sink loaded at server start, as the driver capture test does | 95,420 to 95,499 |
+
+T8 now records with `parec --latency-msec=20`. The gap limit (2 blocks of 256 frames) did not change. The red runs
+above stay in the record; results with the new recorder follow below when they finish.
