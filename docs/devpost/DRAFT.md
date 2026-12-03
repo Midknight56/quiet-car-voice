@@ -9,7 +9,7 @@ A warning sound engine for quiet electric cars on QNX, with a guard that takes o
 
 **Design.** A studio page lets a sound designer change the car's speed, hear the warning, see which pitches it holds and export a sheet of checked and open rules. The market test passed with 12 captures. [Check it](../../evidence/t6-t7-lead-main.txt)
 
-**Potential Impact.** A quiet electric car must warn people walking nearby at low speed. The guard follows the market profile in use: at 25 km/h it stays quiet under the UN profile and plays the backup tone under the US profile. [Check it](../../tests/target/t10-guest-pass.txt)
+**Potential Impact.** The people who need this sound most are blind and visually impaired pedestrians. US regulators found quiet hybrids 1.18 times as likely as combustion engine cars to hit a pedestrian, mostly because people cannot hear them. The guard follows the market profile in use, so the backup tone plays only where a market requires sound. [Check it](../../evidence/problem-size.md)
 
 **Innovation & AI Creativity.** Describe a sound in words and a small language model on the QNX guest writes a draft design. Plain code checks every draft against the market rules before it can play, and a refused draft leaves the current sound in place. A guest test accepted a model draft, then played 375 blocks while the model kept running. [Check it](../../evidence/4-H2.md)
 
