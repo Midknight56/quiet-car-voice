@@ -11,7 +11,7 @@ A warning sound engine for quiet electric cars on QNX, with a guard that takes o
 
 **Potential Impact.** The people who need this sound most are blind and visually impaired pedestrians. US regulators expect 2,464 injuries to pedestrians and cyclists over the life of one model year's fleet of quiet hybrid and electric cars when they cannot be heard, and their rule asks for sound in reverse, when stopped and at low speed. The guard covers a stopped engine so that sound does not drop out. [Check it](../../evidence/problem-size.md)
 
-**Innovation & AI Creativity.** Describe a sound in words and a small language model on the QNX guest writes a draft design. Plain code checks every draft against the market rules before it can play, and a refused draft leaves the current sound in place. A guest test accepted a model draft, then played 375 blocks while the model kept running. [Check it](../../evidence/4-H2.md)
+**Innovation & AI Creativity.** Describe a sound in words and a small language model on the QNX guest writes a draft design. Plain code checks every draft against the market rules before it can play, and a refused draft leaves the current sound in place. In a fixed request test the model wrote 35 different drafts; the checker refused the unsafe ones and none of them reached the engine. [Check it](../../evidence/t8-pass-rate.md)
 
 ## In short
 
