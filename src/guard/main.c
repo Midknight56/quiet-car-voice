@@ -9,6 +9,7 @@
 #include <sys/dispatch.h>
 #include <sys/iomsg.h>
 #include <sys/neutrino.h>
+#include "../engine/runmask.h"
 #include "../engine/sink.h"
 #include "watch.h"
 
@@ -249,7 +250,8 @@ int main(int argc, char **argv)
 {
     if (argc > 4 || (argc == 4 && strcmp(argv[2], "--design")) ||
         (argc == 3 && !strcmp(argv[2], "--design"))) {
-        fprintf(stderr, "usage: avas-guard [OUTPUT.pcm|pcm:DEVICE [PROFILE | --design ACTIVE_DESIGN]]\n");
+        fprintf(stderr, "usage: avas-guard [OUTPUT.pcm|pcm:DEVICE [PROFILE | --design ACTIVE_DESIGN]]\n"
+                        "       AVAS_RUNMASK=MASK (decimal or 0x hex)\n");
         return 2;
     }
     struct profile_source profile = { .active_design = argc == 4 ? argv[3] : NULL };
@@ -260,6 +262,9 @@ int main(int argc, char **argv)
             fprintf(stderr, "guard profile refused: %s\n", why);
             return 1;
         }
+    }
+    if (avas_set_runmask(getenv("AVAS_RUNMASK"), avas_apply_runmask) == -1) {
+        perror("guard AVAS_RUNMASK"); return 1;
     }
     struct sched_param param = { .sched_priority = AVAS_GUARD_PRIORITY };
     if (sched_setscheduler(0, SCHED_FIFO, &param) == -1) { perror("guard priority"); return 1; }

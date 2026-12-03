@@ -20,7 +20,7 @@ static int foundation(void)
     return 0;
 }
 
-#define CASES(X) X(A) X(B) X(C) X(D) X(E) X(F) X(G) X(H) X(I) X(K) X(W)
+#define CASES(X) X(A) X(B) X(C) X(D) X(E) X(F) X(G) X(H) X(I) X(K) X(M) X(W)
 #define DECLARE(id) int package_##id(void);
 CASES(DECLARE)
 #define ROW(id) {"4-" #id, package_##id},

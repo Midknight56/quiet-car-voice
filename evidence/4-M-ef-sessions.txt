@@ -1,0 +1,30 @@
+T8-AB session=1 blocks=8063 late_blocks=38 active_guests=1 model_busy_cpus=4 case=E worst_wake_ns=99848720 worst_late_ns=99837958 late_by_cpu=18,3,15,2 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB session=1 blocks=8063 late_blocks=24 active_guests=1 model_busy_cpus=4 case=F worst_wake_ns=56023140 worst_late_ns=56002428 late_by_cpu=21,0,3,0 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB session=1 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=none case=D worst_wake_ns=3878348 worst_late_ns=2757273 late_by_cpu=1,0,1,2 engine_sched=1:60f guard_sched=1:62f model_threads=0 model_sched=none
+T8-AB session=1 blocks=8063 late_blocks=3 active_guests=1 model_busy_cpus=4 case=A worst_wake_ns=4656433 worst_late_ns=4646463 late_by_cpu=1,2,0,0 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB session=2 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=4 case=E worst_wake_ns=5928046 worst_late_ns=5914683 late_by_cpu=2,1,1,0 engine_sched=1:60f guard_sched=1:62f model_threads=5 model_sched=1:8r,2:8r,3:8r,4:8r,7:8r
+T8-AB session=2 blocks=8063 late_blocks=3 active_guests=1 model_busy_cpus=4 case=F worst_wake_ns=2960271 worst_late_ns=2949252 late_by_cpu=0,1,1,1 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB session=2 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=none case=D worst_wake_ns=4706176 worst_late_ns=4662374 late_by_cpu=0,0,3,1 engine_sched=1:60f guard_sched=1:62f model_threads=0 model_sched=none
+T8-AB session=2 blocks=8063 late_blocks=3 active_guests=1 model_busy_cpus=4 case=A worst_wake_ns=3349284 worst_late_ns=3330007 late_by_cpu=2,1,0,0 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB session=3 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=4 case=E worst_wake_ns=9703738 worst_late_ns=9698546 late_by_cpu=0,1,1,2 engine_sched=1:60f guard_sched=1:62f model_threads=5 model_sched=1:8r,2:8r,3:8r,4:8r,7:8r
+T8-AB session=3 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=4 case=F worst_wake_ns=7021698 worst_late_ns=7007495 late_by_cpu=3,0,1,0 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB session=3 blocks=8063 late_blocks=3 active_guests=1 model_busy_cpus=none case=D worst_wake_ns=3624679 worst_late_ns=3615164 late_by_cpu=2,0,0,1 engine_sched=1:60f guard_sched=1:62f model_threads=0 model_sched=none
+T8-AB session=3 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=4 case=A worst_wake_ns=4103755 worst_late_ns=4092598 late_by_cpu=0,3,0,1 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB total case=E sessions=3 blocks=24189 late_blocks=46 worst_wake_ns=99848720 late_by_cpu=20,5,17,4 unverified_load_sessions=0
+T8-AB total case=F sessions=3 blocks=24189 late_blocks=31 worst_wake_ns=56023140 late_by_cpu=24,1,5,1 unverified_load_sessions=0
+T8-AB total case=D sessions=3 blocks=24189 late_blocks=11 worst_wake_ns=4706176 late_by_cpu=3,0,4,4 unverified_load_sessions=0
+T8-AB total case=A sessions=3 blocks=24189 late_blocks=10 worst_wake_ns=4656433 late_by_cpu=3,6,0,1 unverified_load_sessions=0
+
+Host load per session (Windows CPU percent and free memory, sampled every 10 s):
+1 E 1 38 99.8487 host_cpu_mean=19 host_cpu_max=34 min_free_gb=61.7
+2 F 1 24 56.0231 host_cpu_mean=25 host_cpu_max=56 min_free_gb=62.2
+3 D 1 4 3.87835 host_cpu_mean=6 host_cpu_max=23 min_free_gb=62.2
+4 A 1 3 4.65643 host_cpu_mean=27 host_cpu_max=87 min_free_gb=62
+5 E 2 4 5.92805 host_cpu_mean=43 host_cpu_max=73 min_free_gb=61.8
+6 F 2 3 2.96027 host_cpu_mean=28 host_cpu_max=65 min_free_gb=61.4
+7 D 2 4 4.70618 host_cpu_mean=5 host_cpu_max=9 min_free_gb=55.9
+8 A 2 3 3.34928 host_cpu_mean=21 host_cpu_max=76 min_free_gb=56
+9 E 3 4 9.70374 host_cpu_mean=34 host_cpu_max=76 min_free_gb=56.3
+10 F 3 4 7.0217 host_cpu_mean=25 host_cpu_max=63 min_free_gb=61.9
+11 D 3 3 3.62468 host_cpu_mean=3 host_cpu_max=7 min_free_gb=61.8
+12 A 3 4 4.10375 host_cpu_mean=21 host_cpu_max=45 min_free_gb=61.7

@@ -4,7 +4,10 @@ cd "$(dirname "$0")/../.."
 ROOT=$PWD
 fresh=0
 if [[ ${1:-} == --fresh ]]; then fresh=1; shift; fi
-[[ $# == 1 && $1 =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo 'Usage: t8.sh [--fresh] MACHINE' >&2; exit 2; }
+setup=${T8_SETUP:-A}
+[[ $# == 1 && $1 =~ ^[a-z0-9][a-z0-9-]*$ && $setup =~ ^[ABC]$ ]] || {
+    echo 'Usage: T8_SETUP=A|B|C t8.sh [--fresh] MACHINE' >&2; exit 2;
+}
 : "${QNX_TARGET:?source ~/qnx800/qnxsdp-env.sh first}"
 vm=$1
 model_name=qwen2.5-0.5b-instruct-q4_k_m.gguf
@@ -20,7 +23,8 @@ if (( fresh )) || [[ -n ${QCV_MODEL:-} ]]; then need_model; fi
 out=build/t8
 mkdir -p "$out"
 bash src/ai-designer/build.sh qnx "$out/avas-designer"
-qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 tests/target/t8-cpu.c -o "$out/t8-cpu"
+qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 tests/target/t8-ab-cpu.c -o "$out/t8-ab-cpu"
+qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 tests/target/t8-memload.c -o "$out/t8-memload"
 
 owns_guest=0
 guest_count() {
@@ -30,6 +34,8 @@ stop_guest() {
     if (( owns_guest )); then bash "$ROOT/tools/qvm" down "$vm" >/dev/null || exit 1; fi
 }
 if (( fresh )); then
+    boot_options=()
+    if [[ $setup == B ]]; then boot_options=(-- -append '-c model:0xe -- --'); fi
     guests=$(bash "$ROOT/tools/qvm" list)
     if awk -v name="$vm" '$1 == name && $2 == "active" { active=1 } END { exit !active }' <<<"$guests"; then
         echo "T8 needs a fresh guest. $vm is already active" >&2
@@ -38,7 +44,7 @@ if (( fresh )); then
     trap stop_guest EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
-    while ! reply=$(bash "$ROOT/tools/qvm" up "$vm" --mem 4G --cpus 4 2>&1); do
+    while ! reply=$(bash "$ROOT/tools/qvm" up "$vm" --mem 4G --cpus 4 "${boot_options[@]}" 2>&1); do
         case "$reply" in
             *'limit reached:'*|*' MB free '*|*'lock busy'*)
                 echo "Waiting for a free machine ($(guest_count) active)"
@@ -73,12 +79,13 @@ if [[ -n ${QCV_MODEL:-} ]] ||
         bash "$ROOT/tools/qvm" ssh "$vm" "touch $pinned_model"
     fi
 fi
-bash "$ROOT/tools/qvm" put "$vm" "$out/avas-designer" "$out/t8-cpu" probes/4-C4/design.gbnf probes/4-C4/prompt.txt \
+bash "$ROOT/tools/qvm" put "$vm" "$out/avas-designer" "$out/t8-ab-cpu" "$out/t8-memload" probes/4-C4/design.gbnf probes/4-C4/prompt.txt \
     profiles/un_r138_01.profile tests/target/t8-guest.sh tests/target/t8-valid.draft \
-    tests/target/t8-invalid.draft tests/target/t8-start.sh /tmp/qcv/t8/
+    tests/target/t8-invalid.draft tests/target/t8-start.sh tests/target/t8-ab-guest.sh /tmp/qcv/t8/
+if [[ ${T8_PREPARE_ONLY:-0} == 1 ]]; then exit 0; fi
 smoke=${T8_SMOKE:-0}
 if (( fresh )); then before=$(guest_count); fi
-bash "$ROOT/tools/qvm" sudo "$vm" sh /tmp/qcv/t8/t8-start.sh "$smoke"
+bash "$ROOT/tools/qvm" sudo "$vm" sh /tmp/qcv/t8/t8-start.sh "$smoke:$setup"
 interval=45
 if [[ $smoke == 1 ]]; then interval=2; fi
 seen=0 lost=0
