@@ -15,8 +15,8 @@ if [[ $# == 1 && $1 == --plan ]]; then session_plan; exit 0; fi
 [[ $# == 1 && $1 =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || { echo 'Usage: t8-ab.sh GUEST' >&2; exit 2; }
 : "${QNX_TARGET:?source ~/qnx800/qnxsdp-env.sh first}"
 vm=$1
-qvm() { bash tools/qvm "$@"; }
-guests=$(qvm list)
+run_qvm() { bash tools/qvm "$@"; }
+guests=$(run_qvm list)
 if awk -v guest="$vm" '$1 == guest && $2 == "active" { active=1 } END { exit !active }' <<<"$guests"; then
     echo "T8 AB needs a fresh guest. $vm is already active" >&2
     exit 1
@@ -33,8 +33,8 @@ bash scripts/build.sh
 owns_guest=0
 stop_guest() {
     if (( owns_guest )); then
-        qvm down "$vm" >/dev/null
-        if ! qvm list | awk -v guest="$vm" '$1 == guest && $2 == "active" { active=1 } END { exit active }'; then
+        run_qvm down "$vm" >/dev/null
+        if ! run_qvm list | awk -v guest="$vm" '$1 == guest && $2 == "active" { active=1 } END { exit active }'; then
             echo "T8 AB guest still active: $vm" >&2
             exit 1
         fi
@@ -43,7 +43,7 @@ stop_guest() {
 trap stop_guest EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-if reply=$(qvm up "$vm" --mem 4G --cpus 4 -- -append '-c model:0xe -- --' 2>&1); then
+if reply=$(run_qvm up "$vm" --mem 4G --cpus 4 -- -append '-c model:0xe -- --' 2>&1); then
     owns_guest=1
 else
     case $reply in *'did not answer ssh'*|*'stopped while booting'*) owns_guest=1 ;; esac
@@ -53,14 +53,14 @@ fi
 echo "T8 AB fresh guest: $vm (4 GB, 4 processors)"
 bash scripts/deploy.sh "$vm"
 T8_SETUP=A T8_PREPARE_ONLY=1 bash tests/target/t8.sh "$vm"
-qvm sudo "$vm" sh /tmp/qcv/t8/t8-guest.sh ab-prepare
+run_qvm sudo "$vm" sh /tmp/qcv/t8/t8-guest.sh ab-prepare
 
 mkdir -p build/t8
 out=build/t8/ab-sessions.txt
 : >"$out"
 while read -r round setup _blocks; do
-    active=$(qvm list | awk '$2 == "active" { count++ } END { print count+0 }')
-    qvm sudo "$vm" sh /tmp/qcv/t8/t8-guest.sh "ab:$setup" "$round" "$active" | tee -a "$out"
+    active=$(run_qvm list | awk '$2 == "active" { count++ } END { print count+0 }')
+    run_qvm sudo "$vm" sh /tmp/qcv/t8/t8-guest.sh "ab:$setup" "$round" "$active" | tee -a "$out"
 done < <(session_plan)
 
 awk -v expected_sessions="$rounds" -v expected_blocks="$session_blocks" '
