@@ -132,6 +132,7 @@ export T8_SMOKE="${T8_SMOKE:-1}"
 run_case T8 'Design from words under load (short session)' target tests/target/t8.sh --fresh "$vm-t8"
 run_case T9 'Sound device pitches and guard takeover' target tests/target/t9.sh "$vm-t9"
 run_case T10 'Guard follows the active engine profile' target tests/target/t10.sh "$vm"
+run_case T12 'Service start order at boot' target tests/target/t12.sh "$vm-t12"
 
 {
     echo '# Quiet Car Voice gate'

@@ -2,7 +2,7 @@
 
 ## Judging criteria at a glance
 
-**Technological Implementation**. QNX plays the warning through a shared sound driver. A separate guard plays a backup tone if the sound engine stops while a warning is needed. The recording run logged `overruns=0 underruns=0` for each. Check it: [Playback and takeover](tests/target/t9-guest-after.txt)
+**Technological Implementation**. QNX plays the warning through a shared sound driver. A separate guard plays a backup tone if the sound engine stops while a warning is needed. The recording run logged `overruns=0 underruns=0` for each. Check it: [Playback and takeover](tests/target/t9-guest-after.txt). At boot, a script starts the vehicle service, then the guard, then the engine, each only after the one before is ready; a restart on the same disk showed that order with the guard at priority 62 and the engine at 60 ([boot order test](evidence/t12-boot-order.md)).
 
 **Design**. The studio lets you change the car's speed, see which pitches the warning contains and export a sheet of checked and open rules. The market test passed with 12 captures and 2 studio sheets. Check it: [Market and studio checks](evidence/t6-t7-run.txt)
 
