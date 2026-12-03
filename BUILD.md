@@ -23,7 +23,7 @@ fails, T8 stops at once with one line that says what to do.
 Set `QCV_MODEL` to the full path of a model file to use it instead.
 
 For sound, the tests use the Virtio Sound Driver from https://github.com/Midknight56/qnx-virtio-snd at the pinned
-commit 8a26a7c (`8a26a7c5f98f810628e154af8ab4de3fbf8dfb95`). Deploy fetches and builds it the first time into
+commit a42d7f7 (`a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096`). Deploy fetches and builds it the first time into
 `build/sound/build` with `bash scripts/fetch-sound-driver.sh`, which checks the commit. You can also run it yourself
 first, after `source ~/qnx800/qnxsdp-env.sh`. To use another driver build, run
 `export QCV_SOUND_DIR=/path/to/sound/build`. That folder, or the `conf` folder next to it, must contain

@@ -4,3 +4,6 @@
   byte equal to _shared/sound). The gate at 4de1274 ran on a42d7f7, so a whole gate on 8a26a7c is OWED.
 - NOT STARTED, waiting for a machine: saved demo run (evidence/demo-run.txt, README "Try it" link), then the whole
   gate on a fresh boot, then "entry 4 ready for judging" to the lead.
+
+## 3:20 AM, 3 Dec
+- Driver pin back to a42d7f7: 8a26a7c has a rare prepare error with the mixer off (found by another project; fix 5-V2 running). a42d7f7 passed the 4de1274 gate. Saved demo run done (evidence/demo-run.txt). Whole gate on this commit running next.
