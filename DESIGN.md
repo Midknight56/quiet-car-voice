@@ -27,4 +27,4 @@ The planned engine and guard each keep a stream open through the `io-snd` softwa
 
 The public interface for sound calculations is `src/dsp/dsp.h`. Design files and market limits are specified in `docs/DESIGN-FILE.md`. The meter can check a digital signal. Acoustic approval also requires a calibrated speaker and a physical test.
 
-Build and test commands are in `docs/HANDOFF-foundation.md`.
+Build and test commands are in [Build and run](BUILD.md).
