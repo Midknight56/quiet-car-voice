@@ -1,7 +1,7 @@
 # Guard priority under processor load
 
 Two runs, each in one fresh emulator guest on a shared desktop PC. Run 1 did not record the PC guest count; run 2
-did (13 active before boot, 14 after; 3 Dec 3:53 AM to 3:55 AM guest clock).
+did (13 active before boot, 14 after; 3 Dec 3:53 AM to 3:55 AM PC clock).
 
 | Run | Guard | Takeovers within 10.67 ms | Longest captured gap (ms) | Distance at 25 km/h (cm) |
 | --- | --- | ---: | ---: | ---: |
