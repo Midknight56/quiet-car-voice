@@ -101,11 +101,22 @@ run_case() {
         '{print test, context, $0}' "$raw" >"$details" || exit 1
     cat "$details"
     last=$(awk 'NF {line=$0} END {print line}' "$raw" | tr '|' '/')
+    # Rows with a headline number carry it in the table, not only in the full output.
+    local key=${KEY_LINES[$id]:-}
+    if [[ -n $key ]]; then
+        local found
+        found=$(grep -E "$key" "$raw" | sed -E 's/^\[[^]]*\] //' | paste -sd ';' - | sed 's/;/; /g' | tr '|' '/')
+        [[ -n $found ]] && last=$found
+    fi
     rm -f "$raw"
-    rows+=("| $id | $label | $result | $start to $end | ${last:0:160} |")
+    rows+=("| $id | $label | $result | $start to $end | ${last:0:300} |")
     if [[ $result == RED ]]; then red=$((red + 1)); fi
 }
 
+declare -A KEY_LINES=(
+    [T5]='T5 kills: '
+    [T9]='sound sink overruns=|Longest handover silence'
+)
 if ! setup; then setup_problem='Gate setup incomplete. See the setup output above'; fi
 run_case S0 'Vehicle, engine, capture and guard' target tests/target/s0.sh --running "$vm"
 run_case T1 'Pitch, levels, design and rules' t1
@@ -125,7 +136,7 @@ run_case T10 'Guard follows the active engine profile' target tests/target/t10.s
 {
     echo '# Quiet Car Voice gate'
     echo
-    echo '| Test | Checks | Result | Active guests before and after | Last line |'
+    echo '| Test | Checks | Result | Active guests before and after | Key line |'
     echo '| --- | --- | --- | --- | --- |'
     printf '%s\n' "${rows[@]}"
     echo
