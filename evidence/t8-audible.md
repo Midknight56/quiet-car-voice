@@ -123,4 +123,19 @@ latency.
 | Control: sink loaded at server start, as the driver capture test does | 95,420 to 95,499 |
 
 T8 now records with `parec --latency-msec=20`. The gap limit (2 blocks of 256 frames) did not change. The red runs
-above stay in the record; results with the new recorder follow below when they finish.
+above stay in the record; results with the new recorder follow below.
+
+## Results with the new recorder, 3 Dec 2026
+
+Three T8 runs in a row on guest quiet-car-voice-g76, inside the shared timing lock, from 11:37 AM. The lock started
+with 7 active guests on the PC and 38 GB free.
+
+| Run | Active guests at the end | Late blocks in the guest | Guard backup starts / restorations | Gaps | Longest silent frames | Result |
+| --- | ---: | ---: | --- | ---: | ---: | --- |
+| 1 | 6 | 0 | 1 / 0 | 0 | 180 | PASS ([run-1.txt](t8-fix/run-1.txt)) |
+| 2 | 7 | 2 (worst 6.009 ms late) | 2 / 1 | 1 | 636 | RED ([run-2.txt](t8-fix/run-2.txt)) |
+| 3 | 7 | 0 | 1 / 0 | 0 | 180 | PASS ([run-3.txt](t8-fix/run-3.txt)) |
+
+2 of 3 passed. The red run stays counted. Its 636 silent frames are over the 512 frame limit. In that run the guest
+itself logged 2 late blocks and one guard restoration, so the gap came from the product side, not from the recorder.
+
