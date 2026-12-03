@@ -1,0 +1,14 @@
+test_export_has_no_error_status (test_check.FilmOpeningTest.test_export_has_no_error_status) ... ERROR
+test_opening_has_engine_sound (test_check.FilmOpeningTest.test_opening_has_engine_sound) ... ERROR
+test_opening_has_waveform_motion (test_check.FilmOpeningTest.test_opening_has_waveform_motion) ... ERROR
+test_opening_shows_the_studio (test_check.FilmOpeningTest.test_opening_shows_the_studio) ... ok
+test_status_visible_for_one_frame_fails (test_check.FilmOpeningTest.test_status_visible_for_one_frame_fails) ... ok
+test_banned_word_in_second_sample_fails (test_check.FilmWordsTest.test_banned_word_in_second_sample_fails) ... ok
+test_clean_frames_pass (test_check.FilmWordsTest.test_clean_frames_pass) ... ok
+test_final_caption_can_end_at_rounded_video_duration (test_check.FilmWordsTest.test_final_caption_can_end_at_rounded_video_duration) ... ok
+test_model_command_in_second_sample_fails (test_check.FilmWordsTest.test_model_command_in_second_sample_fails) ... ok
+ValueError: FAIL Error or unavailable status in frame 131
+ValueError: FAIL Opening sound is below the floor (-270.3 dBFS, floor -45 dBFS)
+ValueError: FAIL Opening waveform motion is below the floor (0.00, floor 0.50)
+Ran 9 tests in 17.947s
+FAILED (errors=3)

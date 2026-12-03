@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+import check
 from check import check_captions, check_opening
 
 
@@ -17,6 +18,29 @@ class FilmOpeningTest(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("QCV_TEST_FILM"), "Set QCV_TEST_FILM to a finished film")
     def test_opening_shows_the_studio(self):
         check_opening(Path(os.environ["QCV_TEST_FILM"]))
+
+    @unittest.skipUnless(os.environ.get("QCV_TEST_FILM"), "Set QCV_TEST_FILM to a finished film")
+    def test_opening_has_engine_sound(self):
+        check.check_opening_sound(Path(os.environ["QCV_TEST_FILM"]))
+
+    @unittest.skipUnless(os.environ.get("QCV_TEST_FILM"), "Set QCV_TEST_FILM to a finished film")
+    def test_opening_has_waveform_motion(self):
+        check.check_waveform_motion(Path(os.environ["QCV_TEST_FILM"]))
+
+    @unittest.skipUnless(os.environ.get("QCV_TEST_FILM"), "Set QCV_TEST_FILM to a finished film")
+    def test_export_has_no_error_status(self):
+        check.check_status(Path(os.environ["QCV_TEST_FILM"]))
+
+    def test_status_visible_for_one_frame_fails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sample.mp4"
+            check.media("ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                        "color=black:s=960x540:r=24:d=1", "-vf",
+                        "drawtext=text='Matching file capture unavailable':fontsize=40:"
+                        "fontcolor=white:x=30:y=100:enable='eq(n,13)'",
+                        "-c:v", "libx264", "-threads", 1, path)
+            with self.assertRaisesRegex(ValueError, "FAIL Error or unavailable status"):
+                check.check_status(path)
 
 
 class FilmWordsTest(unittest.TestCase):

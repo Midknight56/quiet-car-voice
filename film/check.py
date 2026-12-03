@@ -1,12 +1,17 @@
 """Check the finished film and read the visible text every two seconds."""
 
 import argparse
+from array import array
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+from itertools import islice
 import json
 import math
 import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 
@@ -17,6 +22,10 @@ BANNED = re.compile(
 )
 DASH = re.compile(r"[^\W\d_]\s*[-\u2010-\u2015\u2212]\s*[^\W\d_]")
 TIME_LINE = re.compile(r"(\d\d:\d\d:\d\d,\d{3}) --> (\d\d:\d\d:\d\d,\d{3})")
+ERROR_STATUS = re.compile(
+    r"\b(?:unavailable|error|failed|failure|not available|not connected)\b"
+    r"|(?<!guard )\bdisconnected\b", re.I
+)
 
 
 def media(program, *args):
@@ -25,13 +34,90 @@ def media(program, *args):
     )
 
 
-def read_text(image):
+def read_text(image, pixels=None):
     result = subprocess.run(
         ["tesseract", str(image), "stdout", "-l", "eng", "--psm", "11"],
-        check=True, capture_output=True, text=True, timeout=30,
+        check=True, capture_output=True, input=pixels, timeout=30,
         env={**os.environ, "OMP_THREAD_LIMIT": "1"},
     )
-    return " ".join(result.stdout.split())
+    return " ".join(result.stdout.decode("utf-8").split())
+
+
+def check_status(path):
+    dimensions = media("ffprobe", "-v", "error", "-select_streams", "v:0",
+                       "-show_entries", "stream=width,height", "-of", "json", path)
+    video, = json.loads(dimensions.stdout)["streams"]
+    width, height = video["width"], video["height"]
+    header = f"P5\n{width} {height}\n255\n".encode("ascii")
+    size = width * height
+    command = ["ffmpeg", "-v", "error", "-threads", "2", "-i", str(path),
+               "-map", "0:v:0", "-fps_mode", "passthrough", "-pix_fmt", "gray",
+               "-threads", "1", "-f", "rawvideo", "-"]
+    count = 0
+    seen = set()
+
+    def distinct_frames(stdout):
+        nonlocal count
+        for pixels in iter(lambda: stdout.read(size), b""):
+            count += 1
+            if len(pixels) != size:
+                raise ValueError("Could not read a complete film frame")
+            digest = sha256(pixels).digest()
+            if digest not in seen:
+                seen.add(digest)
+                yield count, pixels
+
+    def inspect(frame):
+        number, pixels = frame
+        if ERROR_STATUS.search(read_text("stdin", header + pixels)):
+            raise ValueError(f"FAIL Error or unavailable status in frame {number}")
+
+    with subprocess.Popen(command, stdout=subprocess.PIPE) as decoder:
+        try:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                frames = distinct_frames(decoder.stdout)
+                while batch := list(islice(frames, 16)):
+                    for _ in pool.map(inspect, batch):
+                        pass
+            if decoder.wait() or not count:
+                raise ValueError("Could not check all film frames")
+        finally:
+            if decoder.poll() is None:
+                decoder.kill()
+    print(f"PASS No error or unavailable status in {count} frames.")
+
+
+def check_opening_sound(path):
+    rate = 48000
+    raw = media("ffmpeg", "-v", "error", "-i", path, "-t", 2,
+                "-map", "0:a:0", "-ar", rate, "-ac", 2, "-f", "s16le", "-").stdout
+    samples = array("h", raw)
+    if sys.byteorder != "little":
+        samples.byteswap()
+    if len(samples) != 4 * rate:
+        raise ValueError("FAIL Opening has less than 2 s of stereo sound")
+    window = rate // 2
+    rms = min(math.sqrt(sum(sample * sample for sample in samples[i:i + window]) / window)
+              for i in range(0, len(samples), window))
+    db = 20 * math.log10(max(rms, 1e-9) / 32768)
+    if db < -45:
+        raise ValueError(f"FAIL Opening sound is below the floor ({db:.1f} dBFS, floor -45 dBFS)")
+    print(f"PASS Opening sound in every quarter second ({db:.1f} dBFS minimum).")
+
+
+def check_waveform_motion(path):
+    result = media("ffmpeg", "-v", "error", "-i", path, "-t", 2, "-an",
+                   "-vf", "crop=640:154:1196:797,tblend=all_mode=difference,"
+                   "signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-",
+                   "-f", "null", "-")
+    changes = [float(value) for value in re.findall(rb"YAVG=([\d.]+)", result.stdout)]
+    if len(changes) < 47:
+        raise ValueError("FAIL Waveform has fewer than 48 frames in the first 2 s")
+    # A quarter second of the waveform must move beyond compression noise.
+    motion = min(max(changes[i:i + 6]) for i in range(0, 47, 6))
+    if motion < 0.5:
+        raise ValueError(f"FAIL Opening waveform motion is below the floor ({motion:.2f}, floor 0.50)")
+    print(f"PASS Opening waveform moves in every quarter second ({motion:.2f} minimum).")
 
 
 def check_opening(path):
@@ -137,6 +223,9 @@ def main():
             check_captions(args.evidence / "captions.srt", duration)
             check_audio(args.film, streams, duration)
             check_opening(args.film)
+            check_status(args.film)
+            check_opening_sound(args.film)
+            check_waveform_motion(args.film)
         report = args.evidence / "word-check.txt" if args.evidence else None
         check_words(args.film, duration, report)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:

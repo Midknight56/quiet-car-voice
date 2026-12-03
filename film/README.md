@@ -1,8 +1,8 @@
 # Quiet Car Voice film
 
-The film opens on the studio. Its title, drive controls and design preview fill the top of the picture for ten seconds. The guest terminal runs below while the vehicle signals, guard and engine start.
+The film opens on the studio at 5 km/h with the engine already playing. The drive controls and design preview fill the top of the picture for ten seconds. The guest terminal and sound waveform sit below. The pitch rises as City hum reaches 10 km/h.
 
-The waveform beside the terminal shows 25 ms of the left channel from the guest sound recording. It uses the same clock as the soundtrack. The line stays flat while the guest is quiet. The edit holds the first saved studio picture until its recorded time, then follows the saved studio frames.
+The waveform shows 25 ms of the left channel from the guest sound recording. It uses the same clock as the soundtrack. The edit leaves out the studio's separate file capture row. The export check reads every frame for error text and checks sound level and waveform movement throughout the first two seconds.
 
 The studio runs on guest port 8080. The browser records the forwarded page without a window or speaker output. It sets 5 km/h, selects City hum and checks that the studio saved it. The engine loads the saved design live. The browser then sets 10, 15 and 20 km/h through the same slider and waits for the vehicle record after each change. The spectrum on the page is the design preview. The soundtrack comes from the guest sound device.
 
