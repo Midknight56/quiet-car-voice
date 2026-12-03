@@ -6,7 +6,7 @@
 
 **Design**. The studio lets you change the car's speed, see which pitches the warning contains and export a sheet of checked and open rules. The market test passed with 12 captures and 2 studio sheets. Check it: [Market and studio checks](evidence/t6-t7-lead-main.txt)
 
-**Potential Impact**. A low speed warning helps people hear a quiet electric car approach. The guard follows the active market profile. At 25 km/h it stayed quiet with the UN profile and played a backup tone with the US profile. The guard runs at a higher real time priority than the engine, so a stopped engine is covered within two sound blocks: across 1000 forced engine stops the longest silence was 8.25 ms, under the 10.67 ms limit. Check it: [Profile switch test](tests/target/t10-guest-pass.txt) · [Takeover test](tests/target/t5-after.txt)
+**Potential Impact**. A low speed warning helps people hear a quiet electric car approach. The guard follows the active market profile. At 25 km/h it stayed quiet with the UN profile and played a backup tone with the US profile. The guard runs at a higher real time priority than the engine, so a stopped engine is covered within two sound blocks: across 1000 forced engine stops the longest silence was 6.00 ms (log: 6004253 ns), under the 10.67 ms limit (log: 10666666 ns). Check it: [Profile switch test](tests/target/t10-guest-pass.txt) · [Takeover test](evidence/t5-quiet.txt)
 
 **Innovation & AI Creativity**. Describe a sound in words to get a draft. The same checks apply to drafts and hand edited designs. A rejected draft leaves the current design in place. A guest test accepted a draft and logged `blocks=375` while the model kept running. Check it: [Draft and refusal check](tests/target/t8-host-after.txt) and [guest run](evidence/4-H2.md)
 
@@ -32,7 +32,7 @@ To run the full suite, use `bash scripts/gate.sh`. It starts its own guests. The
 
 - [T9 sound recording checks](tests/target/t9-guest-after.txt) measured the engine pitches through the shared driver and found the backup tone on both channels after the engine stopped.
 - [T10 profile checks](tests/target/t10-guest-pass.txt) show the guard following the profile in use after a market change in the studio.
-- [T5 takeover check](tests/target/t5-after.txt) logged `completed=1000` forced engine stops. The final timing check is pending.
+- [T5 takeover check](evidence/t5-quiet.txt) logged `completed=1000` forced engine stops with 1 guest running, none over the limit.
 - [Designer checks](tests/target/t8-host-after.txt) show an accepted draft rendered and the active design preserved on refusal.
 
 ## Limits
