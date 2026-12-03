@@ -9,6 +9,7 @@ machine=$1
 work=$(mktemp -d)
 owned=0
 guest() { bash "$root/tools/qvm" "$@"; }
+active_guests() { guest list 2>/dev/null | awk '$2 == "active" { count++ } END { print count+0 }'; }
 cleanup() {
     if ((owned)); then guest down "$machine"; fi
     rm -rf -- "$work"
@@ -25,6 +26,7 @@ guard=(-D_QNX_SOURCE -DAVAS_ENABLE_SOUND src/guard/*.c src/engine/sound_sink.c
 "${cc[@]}" tests/target/t11-priority-probe.c -o "$work/probe"
 "${cc[@]}" probes/4-C3/cpuhog.c -o "$work/cpuhog"
 
+echo "T11 active guests on the PC before boot: $(active_guests)"
 if guest up "$machine" --cpus 2 >"$work/start" 2>&1; then
     owned=1
 else
@@ -44,6 +46,7 @@ guest sudo "$machine" sh "$remote/t11-priority-guest.sh" "$remote" >"$work/run" 
     exit 1
 }
 cat "$work/run"
+echo "T11 active guests on the PC after the run: $(active_guests)"
 awk -F, '
     $1 == "STOP" {
         mode = $2

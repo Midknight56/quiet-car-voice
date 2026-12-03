@@ -1,9 +1,17 @@
 # Guard priority under processor load
 
-| Guard | Takeovers within 10.67 ms | Longest captured gap (ms) | Distance at 25 km/h (cm) |
-| --- | ---: | ---: | ---: |
-| Shipped FIFO priority 62 | 998 of 1,000 | 12.322 | 8.56 |
-| Normal priority 10 | 611 of 1,000 | 143.333 | 99.54 |
+Two runs, each in one fresh emulator guest on a shared desktop PC. Run 1 did not record the PC guest count; run 2
+did (13 active before boot, 14 after; 3 Dec 3:53 AM to 3:55 AM guest clock).
+
+| Run | Guard | Takeovers within 10.67 ms | Longest captured gap (ms) | Distance at 25 km/h (cm) |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Shipped FIFO priority 62 | 998 of 1,000 | 12.322 | 8.56 |
+| 1 | Normal priority 10 | 611 of 1,000 | 143.333 | 99.54 |
+| 2 | Shipped FIFO priority 62 | 1,000 of 1,000 | 6.011 | 4.17 |
+| 2 | Normal priority 10 | 617 of 1,000 | 27.118 | 18.83 |
+
+Run 2 output: [t11-priority-run2.txt](t11-priority-run2.txt), raw gaps: [t11-priority-run2.csv](t11-priority-run2.csv).
+The rest of this file describes the method and holds run 1's output and raw gaps.
 
 Both cases ran in one fresh emulator guest on a shared host. The normal case ran first. One load thread ran on each of the two virtual processors at priority 11. Work occupied 16 ms of each 20 ms period. The threads used the same clock to align their work periods.
 

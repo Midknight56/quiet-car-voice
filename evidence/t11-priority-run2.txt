@@ -1,0 +1,12 @@
+T11 active guests on the PC before boot: 13
+T11 load processor 0 priority 11, 16 ms busy and 4 ms available
+T11 load processor 1 priority 11, 16 ms busy and 4 ms available
+T11 guard normal priority 10 verified
+T11 guard normal complete writes bounded by their start: 2
+T11 guard fifo priority 62 verified
+T11 guard fifo complete writes bounded by their start: 3
+T11 active guests on the PC after the run: 14
+SUMMARY,guard,within_limit,stops,longest_gap_ns
+SUMMARY,fifo,1000,1000,6010957
+SUMMARY,normal,617,1000,27117531
+T11 PASS: both cases recorded all 1000 stops
