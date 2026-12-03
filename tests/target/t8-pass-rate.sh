@@ -4,9 +4,11 @@ cd "$(dirname "$0")/../.."
 
 prompts=tests/target/t8-prompts.txt
 result=tests/target/t8-pass-rate.txt
+scorer=tests/target/t8-follow.py
 columns=$'seed\trequest\tdecision\treason\tactive design\tengine\tgeneration ms\tdraft'
 
 verify() {
+    local expected actual
     if [[ ! -s $1 ]]; then
         echo 'FAIL: missing 50 prompt results' >&2
         return 1
@@ -45,6 +47,8 @@ verify() {
             ++totals
             next
         }
+        FNR >= 56 && /^distinct designs ignoring name: / { scoring = 1 }
+        scoring { next }
         FNR >= 56 && NF == 2 && $1 in reasons && $2 == reasons[$1] && !reported[$1]++ { next }
         { fail("invalid total at result line " FNR) }
         END {
@@ -54,7 +58,13 @@ verify() {
             if (changed) fail("a refused draft changed the active design")
         }
     ' "$prompts" "$1"
-    echo 'PASS: 50 prompt results, engine loads and refusal checks verified'
+    expected=$(python3 "$scorer" "$1")
+    actual=$(sed -n -e 's/\r$//' -e '/^distinct designs ignoring name: /,$p' "$1")
+    if [[ $actual != "$expected" ]]; then
+        echo 'FAIL: cue scores do not match the draft rows' >&2
+        return 1
+    fi
+    echo 'PASS: 50 prompt results, engine loads, refusal checks and cue scores verified'
 }
 
 if [[ ${1:-} == --verify && $# == 1 ]]; then
@@ -139,6 +149,8 @@ report=$out/report.txt
     awk -F '\t' '$3 == "refused" { ++reasons[$4] }
         END { for (reason in reasons) printf "%s\t%d\n", reason, reasons[reason] }' "$rows" | LC_ALL=C sort
 } >"$report"
-tail -n +53 "$report"
+python3 "$scorer" "$report" >>"$report"
+sed -n '53,/^distinct designs ignoring name: /p' "$report"
+tail -n 1 "$report"
 verify "$report"
 cp "$report" "$result"

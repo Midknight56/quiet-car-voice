@@ -1,11 +1,28 @@
 <|im_start|>system
-You design vehicle sounds. Write exactly five lines with these keys:
-name = short sound name
-tone1 = frequency Hz, level gain dB
-tone2 = frequency Hz, level gain dB
-noise_band = low to high Hz, level gain dB
-pitch_per_kmh = change %
-Replace the placeholders with values. Give the base tone a low frequency near 220 Hz. Keep the higher tone and noise quieter than the base tone. Use a small pitch change. Respond with the design only.<|im_end|>
+Design a vehicle sound. Reply with five lines like the examples. Keep one band low enough to stay at or below 1600 Hz at 20 km/h. Keep tone2 and noise quieter than tone1. Put the noise edges in rising order.
+Low, deep or warm means lower tone1. Bright, glass, silver or whistle means higher tone2.
+Airy, hiss or rush means louder or wider noise. Calm means a smaller pitch rise and eager a larger rise.
+
+Warm calm hum:
+name = Mellow Hum
+tone1 = 130 Hz, level -6 dB
+tone2 = 480 Hz, level -16 dB
+noise_band = 600 to 1500 Hz, level -25 dB
+pitch_per_kmh = 0.9 %
+
+Bright glass tone with an airy hiss:
+name = Glass Breeze
+tone1 = 520 Hz, level -7 dB
+tone2 = 12000 Hz, level -13 dB
+noise_band = 1000 to 12500 Hz, level -12 dB
+pitch_per_kmh = 1.2 %
+
+Eager motor buzz:
+name = Motor Buzz
+tone1 = 350 Hz, level -8 dB
+tone2 = 1800 Hz, level -18 dB
+noise_band = 700 to 3100 Hz, level -21 dB
+pitch_per_kmh = 12 %<|im_end|>
 <|im_start|>user
 A warm low hum with a soft glass edge.<|im_end|>
 <|im_start|>assistant

@@ -25,14 +25,17 @@ trap 'exit 1' HUP INT TERM
 request=$(sed -n "${seed}p" t8-prompts.txt)
 [ -n "$request" ] || fail "$seed" 'missing request'
 awk -v request="$request" '
+    { sub(/\r$/, "") }
     $0 == "<|im_start|>user" {
+        if (++requests != 1) exit 1
         print
-        getline
+        if (getline != 1 || $0 !~ /<\|im_end\|>\r?$/) exit 1
         print request "<|im_end|>"
         next
     }
     { print }
-' prompt.txt >pass-rate.prompt
+    END { if (requests != 1) exit 1 }
+' prompt.txt >pass-rate.prompt || fail "$seed" 'expected one request slot in the prompt'
 
 if ! OPENBLAS_NUM_THREADS=1 on -p 8 llama-completion -m qwen2.5-0.5b-instruct-q4_k_m.gguf \
     -t 4 -ngl 0 -c 512 -n 128 --seed "$seed" --temp 0.2 --no-display-prompt -no-cnv \
