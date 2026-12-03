@@ -109,7 +109,8 @@ if (( fresh )); then
         sink=t8_${take##*.}
         audio_module=$(pactl load-module module-null-sink "sink_name=$sink" rate=48000 channels=2 format=s16le)
         echo "T8 recording: $take/out.wav"
-        boot_options=(-- -audiodev "pa,id=snd0,server=$server,timer-period=1000,out.name=$sink,out.frequency=48000,out.channels=2,out.format=s16"
+        # The guest device already mixes both programs into one stereo stream.
+        boot_options=(-- -audiodev "pa,id=snd0,server=$server,timer-period=5000,out.name=$sink,out.mixing-engine=off,out.fixed-settings=off,out.latency=64000"
             -device virtio-sound-pci,audiodev=snd0)
         deploy_options=(--sound)
     fi
