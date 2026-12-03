@@ -101,6 +101,11 @@ if (( fresh )); then
         source scripts/deploy.sh
         qcv_sound_files
         take=$(mktemp -d "$ROOT/$out/audible.XXXXXX")
+        # Use the session's sound server if it answers; otherwise start the private one in the user's cache.
+        if ! LC_ALL=C pactl info >/dev/null 2>&1; then
+            PULSE_SERVER=$(bash tools/local-sound-server.sh) || { echo 'T8 could not start a local sound server' >&2; exit 1; }
+            export PULSE_SERVER
+        fi
         server=${PULSE_SERVER:-$(LC_ALL=C pactl info | sed -n 's/^Server String: //p')}
         if [[ -z $server ]]; then
             echo 'T8 needs a local sound server for file capture' >&2
