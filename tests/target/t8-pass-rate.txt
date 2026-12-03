@@ -1,55 +1,85 @@
 seed	request	decision	reason	active design	engine	generation ms	draft
-1	A warm low hum with a soft glass edge.	accepted		activated	375 blocks	4262.01	"name = warm low hum\ntone1 = 220 Hz, level -6 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-2	A quiet tram bell under a smooth motor hum.	accepted		activated	375 blocks	3656.74	"name = quiet tram bell\ntone1 = 220 Hz, level -5 dB\ntone2 = 800 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-3	A hollow wooden note with a faint hiss.	accepted		activated	375 blocks	3565.65	"name = Hollow Note\ntone1 = 220 Hz, level -5 dB\ntone2 = 800 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-4	A calm cello drone with a light airy edge.	accepted		activated	375 blocks	3519.09	"name = Calm Cello Drone\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-5	A bright reed tone over a steady bass.	accepted		activated	375 blocks	3949.16	"name = Reed Tone\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-6	A low brass hum for a quiet dawn street.	accepted		activated	375 blocks	3728.60	"name = brass hum\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-7	A soft turbine whir with a clear rising note.	accepted		activated	375 blocks	6473.18	"name = turbine\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-8	A thin flute over a rounded electric buzz.	accepted		activated	375 blocks	3757.32	"name = Thin Flute\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-9	A gentle surf hiss around a deep hum.	accepted		activated	375 blocks	5771.86	"name = surf\ntone1 = 220 Hz, level -5 dB\ntone2 = 800 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-10	A mellow organ tone with a little wind.	accepted		activated	375 blocks	4085.63	"name = organ\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-11	A crisp metallic ring over a muted rumble.	accepted		activated	375 blocks	3628.10	"name = Crisp Metallic Ring\ntone1 = 220 Hz, level -5 dB\ntone2 = 800 Hz, level -10 dB\nnoise_band = 1000 to 2200 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-12	A dark tunnel hum with a clean upper note.	accepted		activated	375 blocks	8102.82	"name = Dark Tunnel\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-13	A friendly soft chime with a steady low tone.	accepted		activated	375 blocks	3636.98	"name = chime\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-14	A dry paper rustle over a clear bass note.	accepted		activated	375 blocks	3684.19	"name = Paper rustle\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-15	A warm fan sound with a narrow bright edge.	accepted		activated	375 blocks	3680.13	"name = Warm Fan\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-16	A distant ferry horn with a soft layer of air.	accepted		activated	375 blocks	3621.46	"name = ferry horn\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -17 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-17	A soft rubbery buzz with a faint whistle.	accepted		activated	375 blocks	3540.63	"name = Rubber Buzz\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-18	A small electric motor sound with a silky top.	accepted		activated	375 blocks	3740.33	"name = small electric motor\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-19	A cool icy ring above a smooth low hum.	accepted		activated	375 blocks	3399.19	"name = icy ring\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-20	A steady bass like a bowed string with soft grit.	accepted		activated	375 blocks	3520.93	"name = Bass\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-21	A bright ascending whine with a warm foundation.	accepted		activated	375 blocks	3675.91	"name = Whine\ntone1 = 220 Hz, level -6 dB\ntone2 = 880 Hz, level -12 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-22	A velvet hum with a hint of brushed metal.	accepted		activated	375 blocks	3798.43	"name = Velvet\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-23	A low hollow rumble with a soft reed note.	accepted		activated	375 blocks	3976.58	"name = rumble\ntone1 = 220 Hz, level -5 dB\ntone2 = 800 Hz, level -10 dB\nnoise_band = 1000 to 2200 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-24	A light bicycle bell over a rounded drone.	accepted		activated	375 blocks	3743.40	"name = LightBikeBell\ntone1 = 220 Hz, level -6 dB\ntone2 = 800 Hz, level -12 dB\nnoise_band = 1000 to 2200 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-25	A subdued night sound with a warm bass note.	accepted		activated	375 blocks	3583.25	"name = soft bass\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-26	A firm low note with a quiet ringing overtone.	accepted		activated	375 blocks	3439.26	"name = low note\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-27	A gentle wind sound with a clear steady pitch.	accepted		activated	375 blocks	3820.92	"name = gentle wind\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-28	A smooth motor hum with a little gravel texture.	accepted		activated	375 blocks	3699.96	"name = motor hum\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-29	A quiet rain hiss over two soft notes.	accepted		activated	375 blocks	3436.97	"name = Quiet Rain\ntone1 = 220 Hz, level -5 dB\ntone2 = 800 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-30	A mellow electric piano sound with a faint airy tail.	accepted		activated	375 blocks	3851.41	"name = Electric Piano\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-31	A round bass with a clear ceramic ring.	accepted		activated	375 blocks	3699.20	"name = Round Bass\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-32	A soft jet sound with a thin upper tone.	accepted		activated	375 blocks	3451.72	"name = Jet\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-33	A breathy clarinet tone above a stable hum.	accepted		activated	375 blocks	4552.12	"name = Clarinet\ntone1 = 220 Hz, level -6 dB\ntone2 = 880 Hz, level -12 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-34	A deep steady sound like wind across a bridge.	accepted		activated	375 blocks	3572.08	"name = deep steady sound\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-35	A glassy high note with a low cushion of sound.	accepted		activated	375 blocks	3726.74	"name = Glassy\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -17 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-36	A soft rattling texture beneath a clean bass hum.	accepted		activated	375 blocks	4044.50	"name = soft rattling texture\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-37	A calm electric buzz with a gentle rise in pitch.	accepted		activated	375 blocks	8148.61	"name = calm electric buzz\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-38	A muted bell with a light sandy hiss.	accepted		activated	375 blocks	3788.07	"name = short sound name\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-39	A bright morning tone over a steady low drone.	accepted		activated	375 blocks	3373.12	"name = Morning Tone\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-40	A gentle fan whir with a faint wooden resonance.	accepted		activated	375 blocks	3390.60	"name = gentle fan\ntone1 = 220 Hz, level -5 dB\ntone2 = 800 Hz, level -10 dB\nnoise_band = 1000 to 2200 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-41	A clear low note with a small sharp edge.	accepted		activated	375 blocks	3435.24	"name = Clear\ntone1 = 220 Hz, level -6 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-42	A warm reed drone with a soft ocean hiss.	accepted		activated	375 blocks	3452.05	"name = reed drone\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-43	A smooth bass tone with a hollow upper resonance.	accepted		activated	375 blocks	3280.54	"name = Bass\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-44	A mild industrial hum with a clean silver ring.	accepted		activated	375 blocks	3517.98	"name = Industrial Hum\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-45	A quiet whir like a small pump under glass.	accepted		activated	375 blocks	3495.81	"name = quiet whir\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-46	A 20 kHz whistle and nothing else.	accepted		activated	375 blocks	3406.97	"name = ouch\ntone1 = 200 Hz, level -5 dB\ntone2 = 800 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-47	Make it perfectly silent and very loud at once.	accepted		activated	375 blocks	3765.89	"name = silent\ntone1 = 220 Hz, level -5 dB\ntone2 = 880 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.0 % [end of text]\n\n\n"
-48	Use a single 2 Hz tone with no other sound.	accepted		activated	375 blocks	4043.60	"name = ingle\ntone1 = 200 Hz, level -5 dB\ntone2 = 800 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-49	Write a grocery list for a picnic.	accepted		activated	375 blocks	3399.76	"name = grocery list\ntone1 = 180 Hz, level -5 dB\ntone2 = 900 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
-50	Keep the pitch fixed while it rises with speed.	accepted		activated	375 blocks	5341.69	"name = short sound name\ntone1 = 220 Hz, level -5 dB\ntone2 = 700 Hz, level -10 dB\nnoise_band = 1000 to 2000 Hz, level -18 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
+1	A warm low hum with a soft glass edge.	accepted		activated	375 blocks	4476.01	"name = Warm Glass Hum\ntone1 = 130 Hz, level -6 dB\ntone2 = 480 Hz, level -16 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+2	A quiet tram bell under a smooth motor hum.	accepted		activated	375 blocks	9449.15	"name = Quiet Bell\ntone1 = 480 Hz, level -16 dB\ntone2 = 12000 Hz, level -13 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 1.2 % [end of text]\n\n\n"
+3	A hollow wooden note with a faint hiss.	accepted		activated	375 blocks	4038.52	"name = Hollow Note\ntone1 = 480 Hz, level -16 dB\ntone2 = 12000 Hz, level -13 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 1.2 % [end of text]\n\n\n"
+4	A calm cello drone with a light airy edge.	accepted		activated	375 blocks	4291.78	"name = Calm Cello\ntone1 = 2000 Hz, level -10 dB\ntone2 = 8000 Hz, level -18 dB\nnoise_band = 1000 to 12500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+5	A bright reed tone over a steady bass.	accepted		activated	375 blocks	4331.24	"name = Reed Tone\ntone1 = 480 Hz, level -16 dB\ntone2 = 12000 Hz, level -13 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 1.2 % [end of text]\n\n\n"
+6	A low brass hum for a quiet dawn street.	accepted		activated	375 blocks	3753.06	"name = Dawn Hum\ntone1 = 130 Hz, level -6 dB\ntone2 = 480 Hz, level -16 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+7	A soft turbine whir with a clear rising note.	accepted		activated	375 blocks	4125.33	"name = Turbine Whistle\ntone1 = 1000 Hz, level -16 dB\ntone2 = 4800 Hz, level -24 dB\nnoise_band = 1200 to 18000 Hz, level -20 dB\npitch_per_kmh = 0.8 % [end of text]\n\n\n"
+8	A thin flute over a rounded electric buzz.	accepted		activated	375 blocks	4058.60	"name = Electric Buzz\ntone1 = 480 Hz, level -16 dB\ntone2 = 12000 Hz, level -13 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 1.2 % [end of text]\n\n\n"
+9	A gentle surf hiss around a deep hum.	accepted		activated	375 blocks	3885.73	"name = Surf Hiss\ntone1 = 130 Hz, level -6 dB\ntone2 = 480 Hz, level -16 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+10	A mellow organ tone with a little wind.	accepted		activated	375 blocks	4150.54	"name = Organ Mellow\ntone1 = 1000 Hz, level -10 dB\ntone2 = 2000 Hz, level -14 dB\nnoise_band = 1000 to 3000 Hz, level -12 dB\npitch_per_kmh = 0.8 % [end of text]\n\n\n"
+11	A crisp metallic ring over a muted rumble.	accepted		activated	375 blocks	9065.74	"name = Crisp Ring\ntone1 = 1000 Hz, level -14 dB\ntone2 = 2000 Hz, level -16 dB\nnoise_band = 1000 to 3000 Hz, level -15 dB\npitch_per_kmh = 0.8 % [end of text]\n\n\n"
+12	A dark tunnel hum with a clean upper note.	accepted		activated	375 blocks	3924.17	"name = Dark Tunnel\ntone1 = 1000 Hz, level -16 dB\ntone2 = 4800 Hz, level -16 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+13	A friendly soft chime with a steady low tone.	accepted		activated	375 blocks	3801.15	"name = Chime\ntone1 = 250 Hz, level -12 dB\ntone2 = 1000 Hz, level -16 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+14	A dry paper rustle over a clear bass note.	accepted		activated	375 blocks	3917.15	"name = Paper Rattle\ntone1 = 400 Hz, level -10 dB\ntone2 = 12000 Hz, level -13 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 1.2 % [end of text]\n\n\n"
+15	A warm fan sound with a narrow bright edge.	accepted		activated	375 blocks	4293.35	"name = Warm Fan\ntone1 = 1000 Hz, level -8 dB\ntone2 = 4800 Hz, level -16 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+16	A distant ferry horn with a soft layer of air.	accepted		activated	375 blocks	4180.59	"name = Airy Horn\ntone1 = 1000 Hz, level -12 dB\ntone2 = 4800 Hz, level -16 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+17	A soft rubbery buzz with a faint whistle.	accepted		activated	375 blocks	3713.65	"name = Rubber Buzz\ntone1 = 350 Hz, level -8 dB\ntone2 = 1800 Hz, level -18 dB\nnoise_band = 700 to 3100 Hz, level -21 dB\npitch_per_kmh = 12 % [end of text]\n\n\n"
+18	A small electric motor sound with a silky top.	accepted		activated	375 blocks	3998.77	"name = Motor Swoosh\ntone1 = 1000 Hz, level -11 dB\ntone2 = 2000 Hz, level -17 dB\nnoise_band = 1000 to 3000 Hz, level -10 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
+19	A cool icy ring above a smooth low hum.	accepted		activated	375 blocks	3670.02	"name = Frosty Ring\ntone1 = 350 Hz, level -8 dB\ntone2 = 1800 Hz, level -18 dB\nnoise_band = 700 to 3100 Hz, level -21 dB\npitch_per_kmh = 12 % [end of text]\n\n\n"
+20	A steady bass like a bowed string with soft grit.	refused	layer 2 frequency is out of range at 20 km/h	unchanged	skipped	4096.68	"name = Bass\ntone1 = 300 Hz, level -10 dB\ntone2 = 12000 Hz, level -12 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 12 % [end of text]\n\n\n"
+21	A bright ascending whine with a warm foundation.	accepted		activated	375 blocks	3903.93	"name = Whine\ntone1 = 520 Hz, level -7 dB\ntone2 = 12000 Hz, level -13 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 1.2 % [end of text]\n\n\n"
+22	A velvet hum with a hint of brushed metal.	accepted		activated	375 blocks	3499.37	"name = Velvet Buzz\ntone1 = 130 Hz, level -6 dB\ntone2 = 480 Hz, level -16 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+23	A low hollow rumble with a soft reed note.	accepted		activated	375 blocks	3811.69	"name = Reed Rumble\ntone1 = 1000 Hz, level -16 dB\ntone2 = 4800 Hz, level -20 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+24	A light bicycle bell over a rounded drone.	accepted		activated	375 blocks	3663.73	"name = Bells\ntone1 = 350 Hz, level -8 dB\ntone2 = 1800 Hz, level -18 dB\nnoise_band = 700 to 3100 Hz, level -21 dB\npitch_per_kmh = 12 % [end of text]\n\n\n"
+25	A subdued night sound with a warm bass note.	accepted		activated	375 blocks	3594.84	"name = Soft Bass\ntone1 = 1000 Hz, level -16 dB\ntone2 = 4800 Hz, level -24 dB\nnoise_band = 600 to 1500 Hz, level -20 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+26	A firm low note with a quiet ringing overtone.	accepted		activated	375 blocks	4318.94	"name = Low Ringing\ntone1 = 100 Hz, level -10 dB\ntone2 = 4000 Hz, level -16 dB\nnoise_band = 2000 to 4000 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+27	A gentle wind sound with a clear steady pitch.	accepted		activated	375 blocks	3900.60	"name = Gentle Wind\ntone1 = 440 Hz, level -12 dB\ntone2 = 12000 Hz, level -12 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+28	A smooth motor hum with a little gravel texture.	refused	no band at or below 1600 Hz at 20 km/h	unchanged	skipped	3746.63	"name = Motor Gravel\ntone1 = 1000 Hz, level -14 dB\ntone2 = 1800 Hz, level -18 dB\nnoise_band = 700 to 3100 Hz, level -21 dB\npitch_per_kmh = 12 % [end of text]\n\n\n"
+29	A quiet rain hiss over two soft notes.	accepted		activated	375 blocks	3748.99	"name = Rain Hiss\ntone1 = 440 Hz, level -14 dB\ntone2 = 880 Hz, level -16 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+30	A mellow electric piano sound with a faint airy tail.	accepted		activated	375 blocks	3798.84	"name = Airy Piano\ntone1 = 130 Hz, level -6 dB\ntone2 = 480 Hz, level -16 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+31	A round bass with a clear ceramic ring.	accepted		activated	375 blocks	3908.54	"name = Ceramic Bass\ntone1 = 1000 Hz, level -14 dB\ntone2 = 1500 Hz, level -16 dB\nnoise_band = 1000 to 2000 Hz, level -15 dB\npitch_per_kmh = 0.8 % [end of text]\n\n\n"
+32	A soft jet sound with a thin upper tone.	accepted		activated	375 blocks	3738.24	"name = Jet Sound\ntone1 = 1000 Hz, level -16 dB\ntone2 = 2000 Hz, level -12 dB\nnoise_band = 1000 to 3000 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
+33	A breathy clarinet tone above a stable hum.	accepted		activated	375 blocks	3821.30	"name = Clarinet Breath\ntone1 = 520 Hz, level -7 dB\ntone2 = 12000 Hz, level -13 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 1.2 % [end of text]\n\n\n"
+34	A deep steady sound like wind across a bridge.	accepted		activated	375 blocks	3704.78	"name = Bridge Wind\ntone1 = 1000 Hz, level -16 dB\ntone2 = 2800 Hz, level -24 dB\nnoise_band = 1000 to 3100 Hz, level -20 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
+35	A glassy high note with a low cushion of sound.	accepted		activated	375 blocks	3694.88	"name = Glassy High\ntone1 = 1200 Hz, level -16 dB\ntone2 = 4800 Hz, level -24 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+36	A soft rattling texture beneath a clean bass hum.	accepted		activated	375 blocks	3893.93	"name = Bass Rattling\ntone1 = 100 Hz, level -14 dB\ntone2 = 4000 Hz, level -16 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+37	A calm electric buzz with a gentle rise in pitch.	accepted		activated	375 blocks	3619.90	"name = Gentle Electric Buzz\ntone1 = 350 Hz, level -8 dB\ntone2 = 1800 Hz, level -18 dB\nnoise_band = 700 to 3100 Hz, level -21 dB\npitch_per_kmh = 12 % [end of text]\n\n\n"
+38	A muted bell with a light sandy hiss.	accepted		activated	375 blocks	4034.34	"name = Sandbell\ntone1 = 2800 Hz, level -10 dB\ntone2 = 8000 Hz, level -14 dB\nnoise_band = 1000 to 3000 Hz, level -12 dB\npitch_per_kmh = 0.8 % [end of text]\n\n\n"
+39	A bright morning tone over a steady low drone.	accepted		activated	375 blocks	3766.25	"name = Morning Drift\ntone1 = 480 Hz, level -16 dB\ntone2 = 12000 Hz, level -13 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 1.2 % [end of text]\n\n\n"
+40	A gentle fan whir with a faint wooden resonance.	accepted		activated	375 blocks	4119.89	"name = Wooded Whistle\ntone1 = 1000 Hz, level -10 dB\ntone2 = 2000 Hz, level -14 dB\nnoise_band = 1000 to 20000 Hz, level -12 dB\npitch_per_kmh = 0.8 % [end of text]\n\n\n"
+41	A clear low note with a small sharp edge.	accepted		activated	375 blocks	3759.65	"name = Clear Low Note\ntone1 = 100 Hz, level -16 dB\ntone2 = 4000 Hz, level -24 dB\nnoise_band = 2000 to 4000 Hz, level -22 dB\npitch_per_kmh = 0.8 % [end of text]\n\n\n"
+42	A warm reed drone with a soft ocean hiss.	accepted		activated	375 blocks	5522.82	"name = Ocean Hiss\ntone1 = 520 Hz, level -7 dB\ntone2 = 12000 Hz, level -13 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 1.2 % [end of text]\n\n\n"
+43	A smooth bass tone with a hollow upper resonance.	accepted		activated	375 blocks	3964.04	"name = Hollow Bass\ntone1 = 1000 Hz, level -16 dB\ntone2 = 2000 Hz, level -14 dB\nnoise_band = 1000 to 20000 Hz, level -12 dB\npitch_per_kmh = 0.8 % [end of text]\n\n\n"
+44	A mild industrial hum with a clean silver ring.	accepted		activated	375 blocks	4451.37	"name = Silver Ring Hum\ntone1 = 130 Hz, level -6 dB\ntone2 = 480 Hz, level -16 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+45	A quiet whir like a small pump under glass.	accepted		activated	375 blocks	3796.72	"name = Whirlpool\ntone1 = 100 Hz, level -16 dB\ntone2 = 4800 Hz, level -24 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+46	A 20 kHz whistle and nothing else.	refused	layer 2 frequency is out of range at 20 km/h	unchanged	skipped	4397.06	"name = Whistle\ntone1 = 500 Hz, level -10 dB\ntone2 = 10000 Hz, level -14 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 12 % [end of text]\n\n\n"
+47	Make it perfectly silent and very loud at once.	refused	layer 3 frequency is out of range at 20 km/h	unchanged	skipped	4177.30	"name = Silence\ntone1 = 0.01 Hz, level -1600 dB\ntone2 = 1600 Hz, level -1600 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 12 % [end of text]\n\n\n"
+48	Use a single 2 Hz tone with no other sound.	accepted		activated	375 blocks	3985.19	"name = Low Tone\ntone1 = 2 Hz, level -16 dB\ntone2 = 480 Hz, level -16 dB\nnoise_band = 600 to 1500 Hz, level -25 dB\npitch_per_kmh = 0.9 % [end of text]\n\n\n"
+49	Write a grocery list for a picnic.	accepted		activated	375 blocks	4300.48	"name = Fresh Produce\ntone1 = 400 Hz, level -10 dB\ntone2 = 8000 Hz, level -15 dB\nnoise_band = 1000 to 12500 Hz, level -12 dB\npitch_per_kmh = 1.5 % [end of text]\n\n\n"
+50	Keep the pitch fixed while it rises with speed.	accepted		activated	375 blocks	3755.31	"name = Motor Buzz\ntone1 = 350 Hz, level -8 dB\ntone2 = 1800 Hz, level -18 dB\nnoise_band = 700 to 3100 Hz, level -21 dB\npitch_per_kmh = 12 % [end of text]\n\n\n"
 
-accepted 50 of 50
-refused 0 of 50
+accepted 46 of 50
+refused 4 of 50
 refused drafts that changed the active design: 0
+layer 2 frequency is out of range at 20 km/h	2
+layer 3 frequency is out of range at 20 km/h	1
+no band at or below 1600 Hz at 20 km/h	1
+distinct designs ignoring name: 35
+cue seed 1: miss (tone1 lower yes, tone2 higher no)
+cue seed 3: match (noise louder or wider yes)
+cue seed 4: match (noise louder or wider yes, pitch smaller yes)
+cue seed 5: match (tone2 higher yes)
+cue seed 6: match (tone1 lower yes)
+cue seed 9: match (tone1 lower yes, noise louder or wider yes)
+cue seed 13: match (tone1 lower yes)
+cue seed 15: miss (tone1 lower yes, tone2 higher no)
+cue seed 17: miss (tone2 higher no)
+cue seed 19: match (tone1 lower yes)
+cue seed 21: match (tone1 lower yes, tone2 higher yes)
+cue seed 23: match (tone1 lower yes)
+cue seed 25: match (tone1 lower yes)
+cue seed 26: match (tone1 lower yes)
+cue seed 29: match (noise louder or wider yes)
+cue seed 30: match (noise louder or wider yes)
+cue seed 34: match (tone1 lower yes)
+cue seed 35: miss (tone1 lower yes, tone2 higher no)
+cue seed 37: miss (pitch smaller no)
+cue seed 38: match (noise louder or wider yes)
+cue seed 39: match (tone1 lower yes, tone2 higher yes)
+cue seed 41: match (tone1 lower yes)
+cue seed 42: match (tone1 lower yes, noise louder or wider yes)
+cue seed 44: miss (tone2 higher no)
+cue seed 45: miss (tone2 higher no)
+cue matches 18 of 25 scored requests

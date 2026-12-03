@@ -1,6 +1,16 @@
 root ::= "name = " word (" " word){0,4} "\n" base "\n" edge "\n" noise "\n" pitch "\n"?
 word ::= [a-zA-Z]{1,16}
-base ::= "tone1 = " ("1" [89] | "2" [0-5]) [0-9] " Hz, level -" [5-9] " dB"
-edge ::= "tone2 = " [7-9] [0-9]{2} " Hz, level -1" [0-6] " dB"
-noise ::= "noise_band = 1" [0-4] [0-9]{2} " to 2" [0-7] [0-9]{2} " Hz, level -" ("1" [7-9] | "2" [0-4]) " dB"
-pitch ::= "pitch_per_kmh = " ("0." [5-9] | "1." [0-5]) " %"
+base ::= "tone1 = " frequency " Hz, level " level " dB"
+edge ::= "tone2 = " frequency " Hz, level " level " dB"
+noise ::= "noise_band = " frequency " to " frequency " Hz, level " level " dB"
+pitch ::= "pitch_per_kmh = " ("0." [89] digit? | ([1-9] | "1" digit) fraction? | "20" ("." "0" "0"?)?) " %"
+
+# Individual bounds. The checker enforces limits on combinations.
+# At 20 km/h, 0.80 percent pitch rise gives the smallest multiplier, 1.12.
+# 21428.57 Hz times 1.12 is below 24000 Hz. The next cent is above it.
+frequency ::= "0." ([1-9] digit? | "0" [1-9]) | smaller-hz fraction? | "21428" ("." ([0-4] digit? | "5" [0-7]?))?
+smaller-hz ::= [1-9] digit{0,3} | "1" digit{4} | "20" digit{3} | "21" ([0-3] digit{2} | "40" digit | "41" digit | "42" [0-7])
+# The level rises by 1.50 dB at 20 km/h and must stay at or below zero.
+level ::= "-" ("1." [5-9] digit? | ([2-9] | [1-9] digit{1,4}) fraction?)
+fraction ::= "." digit digit?
+digit ::= [0-9]
