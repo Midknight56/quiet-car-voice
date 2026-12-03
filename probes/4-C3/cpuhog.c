@@ -7,31 +7,75 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include <unistd.h>
 
-static void *spin(void *unused)
+struct duty_cycle {
+    uint64_t busy_ns;
+    uint64_t period_ns;
+};
+
+static uint64_t now_ns(void)
 {
-    (void)unused;
+    struct timespec now;
+    if (clock_gettime(CLOCK_MONOTONIC, &now) == -1) {
+        perror("read load clock");
+        exit(EXIT_FAILURE);
+    }
+    return (uint64_t)now.tv_sec * 1000000000 + now.tv_nsec;
+}
+
+static void sleep_until(uint64_t ns)
+{
+    const struct timespec until = { .tv_sec = ns / 1000000000, .tv_nsec = ns % 1000000000 };
+    int status;
+    do status = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &until, NULL); while (status == EINTR);
+    if (status != 0) {
+        errno = status;
+        perror("wait for next load period");
+        exit(EXIT_FAILURE);
+    }
+}
+
+static void *spin(void *options)
+{
+    const struct duty_cycle *cycle = options;
     volatile uint32_t value = 1;
+    if (cycle->period_ns == 0) {
+        for (;;) value = value * 1664525u + 1013904223u;
+    }
     for (;;) {
-        value = value * 1664525u + 1013904223u;
+        uint64_t now = now_ns();
+        uint64_t start = now - now % cycle->period_ns;
+        uint64_t end = start + cycle->busy_ns;
+        while (now < end) {
+            for (int i = 0; i < 128; ++i) value = value * 1664525u + 1013904223u;
+            now = now_ns();
+        }
+        sleep_until(start + cycle->period_ns);
     }
     return NULL;
 }
 
-int main(int argc, char **argv)
+static long positive_number(const char *text, long max)
 {
-    if (argc != 2 || argv[1][0] < '1' || argv[1][0] > '9') {
-        fputs("usage: cpuhog threads\n", stderr);
-        return EXIT_FAILURE;
-    }
+    if (*text < '1' || *text > '9') return 0;
     errno = 0;
     char *end;
-    long threads = strtol(argv[1], &end, 10);
-    if (errno != 0 || *end != '\0' || threads > 1024) {
-        fputs("usage: cpuhog threads\n", stderr);
+    long number = strtol(text, &end, 10);
+    return errno || *end || number > max ? 0 : number;
+}
+
+int main(int argc, char **argv)
+{
+    long threads = argc > 1 ? positive_number(argv[1], 1024) : 0;
+    long busy_ms = argc == 4 ? positive_number(argv[2], 1000) : 0;
+    long idle_ms = argc == 4 ? positive_number(argv[3], 1000) : 0;
+    if (!threads || (argc != 2 && (argc != 4 || !busy_ms || !idle_ms))) {
+        fputs("usage: cpuhog threads [busy_ms idle_ms]\n", stderr);
         return EXIT_FAILURE;
     }
+    struct duty_cycle cycle = { .busy_ns = busy_ms * 1000000, .period_ns = (busy_ms + idle_ms) * 1000000 };
 
     struct sched_param scheduling;
     int policy;
@@ -41,7 +85,7 @@ int main(int argc, char **argv)
     }
     for (long i = 0; i < threads; ++i) {
         pthread_t thread;
-        int status = pthread_create(&thread, NULL, spin, NULL);
+        int status = pthread_create(&thread, NULL, spin, &cycle);
         if (status != 0) {
             errno = status;
             perror("pthread_create");
