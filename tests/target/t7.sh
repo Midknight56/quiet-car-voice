@@ -26,5 +26,6 @@ curl --noproxy '*' --fail --silent --retry 10 --retry-connrefused "$base/" >/dev
 available=$(awk '/MemAvailable/{print $2}' /proc/meminfo)
 (( available >= 8388608 )) || { echo 'T7 RED: browser needs 8 GiB available'; exit 1; }
 echo "T7 browser memory available: ${available} KiB"
+if [[ -z ${T7_BROWSER:-} ]]; then bash scripts/fetch-browser.sh || { echo "T7 RED: no headless browser; run bash scripts/fetch-browser.sh or set T7_BROWSER"; exit 1; }; fi
 browser=${T7_BROWSER:-"$HOME/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell"}
 python3 tests/target/t7-browser.py "$browser" "$base" "$scratch" "$vm"

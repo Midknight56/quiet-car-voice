@@ -3,13 +3,13 @@
 | Item | Value |
 | --- | --- |
 | QNX version | QNX Software Development Platform 8.0 (free QNX Everywhere licence) |
-| Target | QEMU, x86_64, the QNX 8.0 quick start image __QSTI_VERSION__ __ALSO__ |
+| Target | QEMU, x86_64, the QNX 8.0 quick start image 0.5.0, stock QEMU 8.2.2 on Ubuntu 24.04 |
 | Toolchain | qcc (`ntox86_64`), from the SDP |
 | Host | Ubuntu 22.04 or 24.04 (WSL2 works) |
 
 ## Guest setup
 
-Install `qemu-system-x86 qemu-utils sshpass python3-pil` with your package manager.
+Install `qemu-system-x86 qemu-utils sshpass python3-pil build-essential curl unzip` with your package manager.
 Export `QVM_IMG` with the path to the QNX 8.0 quick start image output folder.
 This folder holds `ifs.bin` and `disk-qemu`.
 
@@ -26,6 +26,12 @@ For sound, build the driver in the project next to this one. The default folder 
 To use a different build folder, run `export QCV_SOUND_DIR=/path/to/sound/build`.
 That folder, or the `conf` folder next to it, must contain `io_snd_virtio.conf`. Put `sndrv-ctrl-virtio_snd.so` and `vsnd-info`
 in the same folder or in its `x86_64` subfolder.
+
+## Browser
+
+The studio test (T7) uses a pinned headless browser. T7 fetches it the first time with
+`bash scripts/fetch-browser.sh`, which checks its size and SHA256. Set `T7_BROWSER` to use another browser binary.
+T7 needs 8 GiB of free memory.
 
 ## Steps
 
