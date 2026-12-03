@@ -11,6 +11,14 @@ model_name=qwen2.5-0.5b-instruct-q4_k_m.gguf
 model=${QCV_MODEL:-build/model/$model_name}
 if [[ $model != /* ]]; then model=$ROOT/$model; fi
 need_model() {
+    # A fresh clone has no model yet: fetch the pinned file (size and SHA256 checked) unless the caller chose one.
+    if [[ -z ${QCV_MODEL:-} && ! -f $model ]]; then
+        echo 'T8 model not found. Fetching the pinned model file (491,400,032 bytes) once'
+        bash "$ROOT/scripts/fetch-model.sh" || {
+            echo 'Model fetch failed. Run bash scripts/fetch-model.sh, or set QCV_MODEL to a model file.' >&2
+            return 1
+        }
+    fi
     if [[ ! -f $model || ! -r $model ]]; then
         printf 'Model is missing or unreadable: %s. Run bash scripts/fetch-model.sh or set QCV_MODEL.\n' "$model" >&2
         return 1
