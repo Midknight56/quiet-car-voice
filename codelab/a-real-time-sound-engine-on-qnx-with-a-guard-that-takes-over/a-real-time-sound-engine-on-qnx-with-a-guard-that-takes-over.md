@@ -12,13 +12,14 @@ authors: Adrian Ferguson
 
 Duration: 04:00
 
-Start in a fresh clone of Quiet Car Voice. Run all the blocks in the same shell on the host. Set up the QNX kit, the stock QNX 8.0 quick start image, and the host tools from [Build and run](../../BUILD.md). Follow its [model and sound driver setup](../../BUILD.md#model-and-sound-driver). Set `QCV_SOUND_DIR` if your driver build is outside the default sibling folder.
+Start in a fresh clone of Quiet Car Voice. Run all the blocks in the same shell on the host. Set up the QNX kit, the stock QNX 8.0 quick start image, and the host tools from [Build and run](../../BUILD.md). Follow its [model and sound driver setup](../../BUILD.md#model-and-sound-driver). The sound driver comes from https://github.com/Midknight56/qnx-virtio-snd at commit a42d7f7; the fetch script below clones and builds it.
 
 ```bash
 set -euo pipefail
 source ~/qnx800/qnxsdp-env.sh
 bash scripts/build.sh
 bash scripts/fetch-model.sh
+bash scripts/fetch-sound-driver.sh
 
 lab=codelab/a-real-time-sound-engine-on-qnx-with-a-guard-that-takes-over
 mkdir -p build/codelab
@@ -29,6 +30,7 @@ qcc -Vgcc_ntox86_64 -Wall -Wextra -Werror "$lab/stop-engine.c" -o build/codelab/
 x86_64 built avas-engine avas-guard avas-vehicle avas-meter avas-studio
 aarch64le built avas-engine avas-guard avas-vehicle avas-meter avas-studio
 Model downloaded and verified: build/model/qwen2.5-0.5b-instruct-q4_k_m.gguf
+Sound driver ready: build/sound/build (commit a42d7f7)
 ```
 
 The build makes the engine, guard and meter for the guest. The model fetch checks the model used by the design workflow. The measurements in this lab use a preset design.

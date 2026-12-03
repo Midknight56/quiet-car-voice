@@ -22,10 +22,12 @@ pinned file in `build/model/` and checks its size and SHA256. You can also run i
 fails, T8 stops at once with one line that says what to do.
 Set `QCV_MODEL` to the full path of a model file to use it instead.
 
-For sound, build the driver in the project next to this one. The default folder is `../qnx-virtio-snd/build`.
-To use a different build folder, run `export QCV_SOUND_DIR=/path/to/sound/build`.
-That folder, or the `conf` folder next to it, must contain `io_snd_virtio.conf`. Put `sndrv-ctrl-virtio_snd.so` and `vsnd-info`
-in the same folder or in its `x86_64` subfolder.
+For sound, the tests use the Virtio Sound Driver from https://github.com/Midknight56/qnx-virtio-snd at the pinned
+commit a42d7f7 (`a42d7f78a230a43fbe0ce6e9efcf587e7c9cf096`). Deploy fetches and builds it the first time into
+`build/sound/build` with `bash scripts/fetch-sound-driver.sh`, which checks the commit. You can also run it yourself
+first, after `source ~/qnx800/qnxsdp-env.sh`. To use another driver build, run
+`export QCV_SOUND_DIR=/path/to/sound/build`. That folder, or the `conf` folder next to it, must contain
+`io_snd_virtio.conf`; `sndrv-ctrl-virtio_snd.so` and `vsnd-info` go in the same folder or its `x86_64` subfolder.
 
 ## Browser
 

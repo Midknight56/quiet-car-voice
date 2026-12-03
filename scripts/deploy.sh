@@ -1,7 +1,14 @@
 #!/bin/bash
 
 qcv_sound_files() {
-    local dir=${QCV_SOUND_DIR:-../qnx-virtio-snd/build}
+    # QCV_SOUND_DIR wins; then the pinned build from scripts/fetch-sound-driver.sh; then a sibling checkout.
+    local dir=${QCV_SOUND_DIR:-}
+    if [[ -z $dir ]]; then
+        if [[ -f build/sound/build/x86_64/sndrv-ctrl-virtio_snd.so ]]; then dir=build/sound/build
+        elif [[ -f ../qnx-virtio-snd/build/x86_64/sndrv-ctrl-virtio_snd.so ]]; then dir=../qnx-virtio-snd/build
+        else bash scripts/fetch-sound-driver.sh >&2 || return 1; dir=build/sound/build
+        fi
+    fi
     local binaries=$dir
     if [[ -d $dir/x86_64 ]]; then binaries=$dir/x86_64; fi
     # A sibling build keeps its config in the project's conf folder, next to build.
