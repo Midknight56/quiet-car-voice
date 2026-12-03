@@ -15,7 +15,8 @@ mkdir -p "$root/run"
 rm -f "$root/run/pulse/pid"
 modules=$(ls -d "$root"/usr/lib/pulse-*/modules | head -1)
 export LD_LIBRARY_PATH="$modules:$root/usr/lib/x86_64-linux-gnu:$root/usr/lib/x86_64-linux-gnu/pulseaudio${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-XDG_RUNTIME_DIR=$root/run "$root/usr/bin/pulseaudio" --daemonize=yes --exit-idle-time=-1 --use-pid-file=yes \
+# No D-Bus: a private server must not take the session name org.PulseAudio1 that other tests need.
+DBUS_SESSION_BUS_ADDRESS=unix:path=$root/run/no-bus XDG_RUNTIME_DIR=$root/run "$root/usr/bin/pulseaudio" --daemonize=yes --exit-idle-time=-1 --use-pid-file=yes \
     -n --dl-search-path="$modules" --load="module-native-protocol-unix socket=$socket auth-anonymous=1" \
     --load="module-null-sink sink_name=qcv_idle" --log-target="file:$root/run/server.log" >/dev/null 2>&1
 for _ in $(seq 1 50); do

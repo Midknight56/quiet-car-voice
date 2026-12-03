@@ -51,6 +51,7 @@ qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 tests/target/t8-memload.c
 owns_guest=0
 audio_module=
 recorder=
+own_server=0
 guest_count() {
     bash "$ROOT/tools/qvm" list | awk '$2 == "active" { count++ } END { print count+0 }'
 }
@@ -76,6 +77,11 @@ stop_recording() {
     if [[ -n $audio_module ]]; then
         pactl unload-module "$audio_module" || return 1
         audio_module=
+    fi
+    if (( own_server )); then
+        # Stop the private server T8 started, so no sound server outlives the test.
+        kill "$(cat "${QCV_AUDIO_HOME:-$HOME/.cache/qcv-audio}/run/pulse/pid")" 2>/dev/null || true
+        own_server=0
     fi
     return "$status"
 }
@@ -104,6 +110,7 @@ if (( fresh )); then
         # Use the session's sound server if it answers; otherwise start the private one in the user's cache.
         if ! LC_ALL=C pactl info >/dev/null 2>&1; then
             PULSE_SERVER=$(bash tools/local-sound-server.sh) || { echo 'T8 could not start a local sound server' >&2; exit 1; }
+            own_server=1
             export PULSE_SERVER
         fi
         server=${PULSE_SERVER:-$(LC_ALL=C pactl info | sed -n 's/^Server String: //p')}
