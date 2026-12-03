@@ -66,4 +66,9 @@ A real time sound engine on QNX with a guard that takes over [`codelab/a-real-ti
 - 0:15.042 Raise the speed and hear the pitch rise.
 - 0:27.500 Stop the engine while the warning sound is needed.
 - 0:28.667 The guard takes over with two backup tones.
-- 0:36.583 The sound and timing checks use this capture.
+- 0:36.583 Describe the sound in words.
+- 0:38.583 A small language model on the guest writes a five line draft.
+- 0:47.333 The checker accepts the draft and saves the active design.
+- 0:52.833 Hear the accepted design from the guest sound device.
+- 0:57.125 The checker refuses the incomplete draft. The active design stays the same.
+- 1:02.667 The sound and timing checks use this capture.
