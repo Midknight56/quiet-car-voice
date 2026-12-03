@@ -24,6 +24,7 @@ out=build/t8
 mkdir -p "$out"
 bash src/ai-designer/build.sh qnx "$out/avas-designer"
 qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 tests/target/t8-ab-cpu.c -o "$out/t8-ab-cpu"
+qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 tests/target/t8-memload.c -o "$out/t8-memload"
 
 owns_guest=0
 guest_count() {
@@ -78,7 +79,7 @@ if [[ -n ${QCV_MODEL:-} ]] ||
         bash "$ROOT/tools/qvm" ssh "$vm" "touch $pinned_model"
     fi
 fi
-bash "$ROOT/tools/qvm" put "$vm" "$out/avas-designer" "$out/t8-ab-cpu" probes/4-C4/design.gbnf probes/4-C4/prompt.txt \
+bash "$ROOT/tools/qvm" put "$vm" "$out/avas-designer" "$out/t8-ab-cpu" "$out/t8-memload" probes/4-C4/design.gbnf probes/4-C4/prompt.txt \
     profiles/un_r138_01.profile tests/target/t8-guest.sh tests/target/t8-valid.draft \
     tests/target/t8-invalid.draft tests/target/t8-start.sh tests/target/t8-ab-guest.sh /tmp/qcv/t8/
 if [[ ${T8_PREPARE_ONLY:-0} == 1 ]]; then exit 0; fi

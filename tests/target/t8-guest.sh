@@ -2,14 +2,14 @@
 set -eu
 cd /tmp/qcv/t8
 . ./t8-ab-guest.sh
-chmod 755 avas-designer t8-ab-cpu
+chmod 755 avas-designer t8-ab-cpu t8-memload
 mode=${1:-}
 setup=A
 case $mode in
     0|1) smoke=$mode ;;
     [01]:[ABC]) smoke=${mode%:*}; setup=${mode#*:} ;;
     ab-prepare) ;;
-    ab:[ABCD]) setup=${mode#*:} ;;
+    ab:[ABCDEF]) setup=${mode#*:} ;;
     *) exit 2 ;;
 esac
 plugin=/usr/lib/llama.cpp/libggml-vulkan.so
@@ -111,11 +111,21 @@ start_model() {
         C) model_priority=1 ;;
         D) sleep 15; return ;;
     esac
+    if [ "$setup" = F ]; then
+        rm -f model.pid
+        (exec on -p 8 sh -c 'echo "$$" >model.pid; exec ./t8-memload 4') </dev/null >model.log 2>&1 &
+        model_launcher=$!
+        sleep 15
+        model_pid=$(cat model.pid) || fail 'memory load did not start'
+        return
+    fi
+    mmap_flag=
+    if [ "$setup" = E ]; then mmap_flag='-mmp 0'; fi
     set -- -p "$model_priority"
     if [ "$setup" = B ]; then set -- "$@" -R 0xe; fi
     rm -f model.pid
     (unset AVAS_RUNMASK; exec on "$@" sh -c 'echo "$$" >model.pid; exec llama-bench "$@"' \
-        sh -m "$model" -t "$model_threads" -ngl 0 -p 512 -n 0 -r 100000 --poll 100) \
+        sh -m "$model" -t "$model_threads" -ngl 0 -p 512 -n 0 -r 100000 --poll 100 $mmap_flag) \
         </dev/null >model.log 2>&1 &
     model_launcher=$!
     sleep 15
