@@ -41,6 +41,59 @@ Both full attempts ended before 337,500 blocks. Our engine sound queue filled in
 
 The short check counted 14, 13 and 12 active guests. The test used one owned guest at a time. All five test guests were verified inactive at the end. The output file and run logs are under `build/t8/`. `playback-full.txt` and `playback-full-direct.txt` hold the full attempt logs.
 
-The sound queue returns `EAGAIN` when full. The engine ends the session on that error. The queue is in `src/engine/sound_sink.c`. The T8 runner now returns an error and closes its guest when the guest reports an error but leaves no final status.
+In those attempts, the sound queue returned `EAGAIN` when full. The engine ended the session on that error. The T8 runner returns an error and closes its guest when the guest reports an error but leaves no final status.
 
 The goal of zero late engine blocks in one million is left for real hardware.
+
+## Full queue regression
+
+The engine keeps eight blocks waiting, with one separate block in the writer. When the queue fills, the next block replaces the oldest waiting block. The writer can finish the block it holds even if the device stalls. Each replacement adds one overrun and one drop. The summary gives the highest queue depth and the producer and writer block counts. Each overrun gives its elapsed time from the first submitted block.
+
+A deeper queue would add delay before the warning reflects a speed change. Waiting for room would tie the warning loop and its guard pulses to the device. Replacing a waiting block keeps the queue bounded and lets the engine continue sending pulses.
+
+The host test holds the first device write and sends 12 numbered blocks. Before the fix, the session stopped at block 9 with `Resource temporarily unavailable`. After the fix, the session reached block 12 with three reported drops. The writer played blocks 1 and 5 through 12 in order. The test also checked short writes, underrun recovery, and drain. The full host suite passed all 13 cases.
+
+```text
+4-K RED
+cases=1 red=1
+4-K PASS
+cases=13 red=0
+```
+
+The first guest run in this round used binaries from before the fix. It stopped with one engine overrun and 940 engine underruns. The old engine did not replace any queued block. There were 10 active guests before boot, 11 before the test, 9 at the result, and 8 after cleanup. The queue depth and overrun time were unavailable in that build. Both sound programs were rebuilt before the next run.
+
+## Full run with the queue fix
+
+Setup A ran the full 30 minutes on `quiet-car-voice-g73`. The engine finished all 337,500 blocks, and the guest test returned 0. The recording check covered all 86,400,000 frames and found two gaps. Its target is zero. The runner returned 1 for the gap count.
+
+There were 8 active guests and 29,077 MiB of free PC memory before boot. There were 10 active guests before the test and 11 when it ended. The 35 PC samples during the run ranged from 6 to 13 active guests. This range applies to all times and rates below. The runner counted 11 active guests after it shut down the test guest. A later check found 8 active guests and confirmed that both guests used in this round were inactive.
+
+| Stream | Final blocks submitted | Writes completed | Highest queue depth | Drops | Overruns | Underruns |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Engine | 337,500 | 337,423 | 8 | 77 | 77 | 6,723 |
+| Guard | Unavailable at shutdown | Unavailable at shutdown | Unavailable at shutdown | 0 | 0 | 176 |
+
+The producer submitted 187.500 blocks per second. The writer completed 187.457 blocks per second. Each rate uses the interval between the first and last event of its own kind on the same guest clock. During the first burst, the engine submitted 54 more blocks while the writer completed 45 more. The rates in that interval were 199.428 and 166.190 blocks per second. During the last burst, the rates were 186.775 and 135.018. The queue filled when the writer fell behind in these bursts.
+
+| Overrun window in seconds from the first engine block | Dropped blocks |
+| --- | ---: |
+| 18.093 to 18.364 | 10 |
+| 822.017 to 822.299 | 6 |
+| 1042.004 to 1043.089 | 21 |
+| 1044.378 to 1044.490 | 2 |
+| 1374.156 to 1375.142 | 8 |
+| 1377.482 | 1 |
+| 1651.004 to 1651.284 | 5 |
+| 1652.583 to 1653.027 | 24 |
+
+| Gap start after the first recorded warning frame | Silent frames | Length |
+| --- | ---: | ---: |
+| 00:17.980 | 2,811 | 58.563 ms |
+| 27:33.005 | 1,086 | 22.625 ms |
+
+```text
+T8 remote exit=0
+T8 RED: seconds=1800 blocks=337500 gaps=2 longest_silent_frames=2811
+```
+
+The recording is `build/t8/audible.QGxwFz/out.wav`. The full runner output, exact gap positions, all 77 overrun times, and the active guest samples are in `build/t8/queue-quiet-car-voice-g73/`.
