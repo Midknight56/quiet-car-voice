@@ -1,0 +1,49 @@
+Saved run of: DEMO_SECONDS=75 bash scripts/demo.sh quiet-car-voice-g90
+Started 3 Dec 2026 3:02 AM on the QEMU emulator; other guests active on the PC at start: 9. Exit code 0.
+
+== demo output ==
+x86_64 built avas-engine avas-guard avas-vehicle avas-meter avas-studio
+aarch64le built avas-engine avas-guard avas-vehicle avas-meter avas-studio
+quiet-car-voice-g90 up: ssh port 22270 (15 s)
+Studio: http://127.0.0.1:22272
+Guest quiet-car-voice-g90 is running the vehicle signals, guard, engine and studio.
+Open the studio address above in a browser. The engine sound is written to the guest sound device.
+Press Ctrl+C to stop.
+
+Stopping the services and the guest.
+Stopped.
+
+== studio page fetched at http://127.0.0.1:22272 while the demo ran: HTTP 200, first lines ==
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Quiet Car Voice</title>
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/studio.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <p class="section-label">Vehicle sound studio</p>
+      <h1>Quiet Car Voice</h1>
+    </div>
+    <div class="health"><span id="connection" role="status">Connecting</span><a id="sheet" href="/sheet.csv">Export sheet</a></div>
+  </header>
+
+  <main>
+    <section class="panel drive" aria-labelledby="drive-title">
+      <h2 id="drive-title">Drive state</h2>
+      <label for="speed" class="speed-label">Speed <output id="speed-value" for="speed">0 km/h</output></label>
+      <input id="speed" type="range" min="0" max="60" step="1" value="0">
+      <div class="scale"><span>0</span><span>20</span><span>40</span><span>60 km/h</span></div>
+
+== guest processes while the demo ran ==
+     pid name                                                                             
+ 1064991 usr/bin/io-snd                                                                   
+ 1175584 ./avas-vehicle                                                                   
+ 1191969 ./avas-guard                                                                     
+ 1265698 ./avas-engine                                                                    
+ 1314851 ./avas-studio                                                                    
