@@ -1,99 +1,59 @@
-# Draft acceptance across 50 requests
+# Draft acceptance and sound on 50 requests
 
-Each run used a fresh guest in the emulator with 4 GB of memory and four processors. Both runs used the same pinned model file. Each request used its line number as its seed. The 50 requests were fixed before the first run. The last five include requests outside the sound range, conflicting directions, and a request for a grocery list.
+The two paths used the same 50 requests and the same first draft for each request. The line number set the seed. The first path gave each draft to the checker once. The second path checked the request first. When the checker refused a draft, its reason went back to the model once. The same checker reviewed the replacement.
 
-The checker used the UN R138 profile. After each refusal, the test compared the active design with its saved copy byte for byte. It skipped the engine for every refusal. After each acceptance, the engine loaded that design at 5 km/h. The test required 375 blocks, 375 guard pulses in order, and a capture file of 384,000 bytes. The sound went to a file.
+Both paths used one guest in the emulator with 4 GB of memory and four processors. The last five requests asked for an exclusive high whistle, silence and high volume together, a single very low tone, a grocery list, or a fixed pitch that rises. The request check looks for specific phrases.
 
-The result rows give each request, decision, reason, active file check, engine check, and draft. The time is the model command's reported total generation time in milliseconds. Draft text uses `\n` for line breaks. Acceptance measures whether the draft passed the checker and loaded in the engine. [Result rows](../tests/target/t8-pass-rate.txt)
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Accepted designs | 46 of 50 | 45 of 50 |
+| Accepted from the first 45 requests | 43 of 45 | 45 of 45 |
+| Refused requests | 4 of 50 | 5 of 50 |
+| Refused from the last 5 requests | 2 of 5 | 5 of 5 |
+| First refusals sent back to the model | 0 | 2 |
+| Designs accepted on retry | 0 | 2 |
+| Requests refused before generation | 0 | 5 |
+| Refusals that changed the active file | 0 | 0 |
+| Draft cue matches | 18 of 25 | 18 of 25 |
+| Measured cue matches | 10 of 25 | 10 of 25 |
+| Scored requests with a sound to measure | 25 of 25 | 25 of 25 |
 
-## Before
+Requests 20 and 28 passed after one retry. The first draft for request 20 had a second tone outside the allowed range at 20 km/h. The first draft for request 28 had no band at or below 1600 Hz at that speed. The request check refused all five boundary cases before asking the model for a draft on the second path. [Before rows](../tests/target/t8-pass-rate-before.txt) [After rows](../tests/target/t8-pass-rate-after.txt)
 
-| Measure | Count |
+The previous run, with one check per request, reported 46 acceptances, 35 distinct drafts and 18 draft cue matches. The paired rerun uses the same first draft on both paths and records sound readings for each accepted design. [Previous result](../tests/target/t8-pass-rate.txt)
+
+## Cue rules
+
+The scorer found whole cue words in the first 45 requests. It scored a request as a match when each cue it contained passed. Requests with a cue and no accepted sound count as misses in the measured column. The draft column uses the same numeric direction rules as the previous report, including complete drafts that the checker refused. [Scorer and tests](../tests/target/t8-follow.py)
+
+| Cue words | Rule for the sound capture |
+| --- | --- |
+| Low, deep, warm | The strongest clear pitch at 5 km/h is below 500 Hz. |
+| Bright, glass, glassy, silver, whistle | At least one band from 3150 to 20000 Hz reaches minus 35 dBFS at 5 km/h. |
+| Airy, hiss, rush | Three adjacent bands from 630 to 5000 Hz each reach minus 42 dBFS at 5 km/h. |
+| Calm | The strongest clear pitch rises by more than zero and less than 2 percent of its starting value per km/h. |
+| Eager | The strongest clear pitch rises by at least 4 percent of its starting value per km/h. |
+
+Hz is cycles per second. dBFS is decibels relative to a full scale sine wave. A band is a range of frequencies. The airy rule measures spread across bands, which can include tones. The pitch rise uses the readings at 5 and 20 km/h. It needs a clear pitch at both speeds. The scores describe the digital sound. Speaker output and listener preference require separate tests.
+
+## Capture and checks
+
+Each accepted design produced a two second stereo capture at each speed. Each capture held 375 audio blocks and 384,000 bytes. The guard recorded all 375 pulses in order. The meter read the closed files. When both paths accepted the same first draft, the paired check compared the approved design files byte for byte and reused the readings from that pair. A refused draft had to leave the active design byte for byte unchanged.
+
+The retry test covers a valid first draft, an out of range draft fixed on the second try, two refusals, the five unsupported requests, and a generator error. The scorer tests cue directions from sample meter readings and checks that draft scores still use whole words. [First test run](../tests/target/t8-pass-rate-red.txt) [Passing tests](../tests/target/t8-pass-rate-pass.txt)
+
+| Guest count | Active |
 | --- | ---: |
-| Accepted drafts | 50 of 50 |
-| Accepted drafts that loaded in the engine | 50 of 50 |
-| Refused drafts | 0 of 50 |
-| Refused drafts that changed the active design | 0 |
-| Distinct frequency and pitch settings | 7 |
-| Distinct drafts by all numeric fields | 13 |
-| Requests that matched their cues when scored again | 16 of 25 |
-| Active guests on the PC before | 11 |
-| Active guests on the PC after shutdown | 7 |
+| Before boot | 12 |
+| Before the paired run | 13 |
+| After the paired run | 12 |
+| After shutdown | 11 |
 
-In the first run, 37 drafts shared the same frequency and pitch settings when sound levels were ignored. Tone1 was 220 Hz in 47 drafts. Tone2 was 880 Hz in 38 drafts. All five hard requests yielded drafts within the checker limits. The 20 kHz whistle request yielded a draft with a 200 Hz base tone. The separate `make -C tests/host test CASE=4-H` check passed with a known bad draft and confirmed the active file stayed identical on refusal.
-
-## After
-
-| Measure | Count |
-| --- | ---: |
-| Accepted drafts | 46 of 50 |
-| Accepted drafts that loaded in the engine | 46 of 46 |
-| Refused drafts | 4 of 50 |
-| Refused drafts that changed the active design | 0 |
-| Distinct frequency and pitch settings | 29 |
-| Distinct drafts by all numeric fields | 35 |
-| Distinct accepted drafts by all numeric fields | 31 |
-| Requests that matched their cues | 18 of 25 |
-
-| Checker refusal at 20 km/h | Count |
-| --- | ---: |
-| Second tone frequency outside the range | 2 |
-| Noise band frequency outside the range | 1 |
-| No band at or below 1600 Hz | 1 |
-
-Two refusals came from the first 45 requests. The other two came from the 20 kHz whistle and the request for silence and high volume at once. The report check verified all 50 rows, engine loads, refusals and cue scores. The test machine was shut down after the run.
-
-The short T8 run accepted the new guest draft and passed with exit status 0. The engine produced all 375 blocks under model load and logged 2 late blocks. The test machine was shut down. The scorer test and all six probe tests passed.
-
-## How the new scores work
-
-The draft rules now let each frequency field range from 0.01 to 21428.57 Hz. At a pitch rise of 0.80 percent per km/h, the highest value stays below 24000 Hz at 20 km/h. The pitch rise can reach 20 percent per km/h because the profile excludes zero speed. Each sound level can reach minus 1.50 dB at 5 km/h, which rises to zero at 20 km/h. The draft number format can represent levels down to minus 99999.99 dB. The checker still tests how the values work together before a draft can replace the active design.
-
-The scorer counts distinct sets of numeric values across all complete drafts. It ignores the name and treats equivalent decimal values as equal. For the first 45 requests, it scores whole cue words without regard to case. Each direction must hold for the request to match. A cue on the midpoint or in an incomplete draft counts as a miss. For airy, hiss and rush, either a louder level or a wider band counts. The level midpoint is very quiet because the allowed range is wide. These scores measure numeric directions. Perceived sound fidelity remains unmeasured. [Scorer and test](../tests/target/t8-follow.py)
-
-## Scorer test
-
-The sample rows cover a match on several cues, a value on the midpoint, an incomplete draft, and a repeated design with a different name. The first run failed before the scorer existed.
-
-```text
-NameError: name 'score_rows' is not defined
-FAILED (errors=1)
-```
-
-The same test passed with the scorer in place.
-
-```text
-Ran 1 test
-OK
-```
-
-## Run
-
-Run these commands in Ubuntu from the project root.
+Run the saved result check from the project root. To repeat the paired run, source the installed kit, build the guest programs, and pass an unused test machine from the assigned range.
 
 ```bash
+bash tests/target/t8-pass-rate.sh --verify
 source ~/qnx800/qnxsdp-env.sh
 bash scripts/build.sh
-python3 tests/target/t8-follow.py --self-test
-bash tests/target/t8-pass-rate.sh quiet-car-voice-g41
-bash tests/target/t8-pass-rate.sh --verify
-T8_SMOKE=1 bash tests/target/t8.sh --fresh quiet-car-voice-g42
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s probes/4-C4
-```
-
-## Before run receipts
-
-The first report check ran before the results existed. It returned 1.
-
-```text
-FAIL: missing 50 prompt results
-```
-
-An edit to the report check during the run interrupted the report step after prompt 50. All 50 rows were saved. The report step ran again on those rows, and the guest was confirmed inactive.
-
-```text
-accepted 50 of 50
-refused 0 of 50
-refused drafts that changed the active design: 0
-PASS: 50 prompt results, engine loads and refusal checks verified
+bash tests/target/t8-pass-rate.sh "$test_guest"
 ```

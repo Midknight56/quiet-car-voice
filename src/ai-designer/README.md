@@ -20,3 +20,13 @@ The command translates the tones and noise to layers. It treats the levels in th
 The project reader and checker validate the staged file. A successful check replaces the active file in one step. A refusal gives a reason and leaves the active file in place. The engine can read the accepted file on its next session. This check is digital. Acoustic levels still require a calibrated speaker and a physical test.
 
 The first line is `# proposal_source=host` or `# proposal_source=guest`. The page can read that line to show **Model on host** or **Model on guest**. Use the same file for the label and the design so they refer to the same proposal.
+
+Use the request entry point when a generator is available.
+
+```sh
+sh src/ai-designer/retry.sh ./avas-designer guest profiles/un_r138_01.profile active.design "A warm hum" ./generate
+```
+
+The generator receives the request and the refusal reason as its last two arguments. The reason is empty on the first call. The generator writes only the five draft lines to its output. If the checker refuses the first draft, the generator gets one more call with the reason. The checker reviews the new draft before it can replace the active design.
+
+The request check can refuse a brief before generation. It looks for phrases that ask for silence, exclude other sounds, require a fixed pitch, or ask for a shopping list. The draft checker applies on both attempts. The request entry point returns 0 for acceptance, 1 for refusal, and 2 for a generator or command error.
