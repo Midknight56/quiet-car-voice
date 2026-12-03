@@ -1,0 +1,48 @@
+T8 fresh guest: qcv-l1-lead-t8 (4 GB, 4 processors)
+proposal accepted source=host
+T8 PASS: host source, checker refusal and active file preserved
+proposal accepted source=guest
+T8 PASS: guest model proposal checked. The CPU back end is used.
+T8 session=1 blocks=8063 late_blocks=43 total_blocks=8063 total_late=43 model_busy_cpus=4
+T8 session=2 blocks=8063 late_blocks=34 total_blocks=16126 total_late=77 model_busy_cpus=4
+T8 session=3 blocks=8063 late_blocks=5 total_blocks=24189 total_late=82 model_busy_cpus=4
+T8 session=4 blocks=8063 late_blocks=19 total_blocks=32252 total_late=101 model_busy_cpus=4
+T8 session=5 blocks=8063 late_blocks=5 total_blocks=40315 total_late=106 model_busy_cpus=4
+T8 session=6 blocks=8063 late_blocks=5 total_blocks=48378 total_late=111 model_busy_cpus=4
+T8 session=7 blocks=8063 late_blocks=25 total_blocks=56441 total_late=136 model_busy_cpus=4
+T8 session=8 blocks=8063 late_blocks=55 total_blocks=64504 total_late=191 model_busy_cpus=4
+T8 session=9 blocks=8063 late_blocks=36 total_blocks=72567 total_late=227 model_busy_cpus=4
+T8 session=10 blocks=8063 late_blocks=34 total_blocks=80630 total_late=261 model_busy_cpus=4
+T8 session=11 blocks=8063 late_blocks=38 total_blocks=88693 total_late=299 model_busy_cpus=4
+T8 session=12 blocks=8063 late_blocks=3 total_blocks=96756 total_late=302 model_busy_cpus=4
+T8 session=13 blocks=8063 late_blocks=4 total_blocks=104819 total_late=306 model_busy_cpus=4
+T8 session=14 blocks=8063 late_blocks=74 total_blocks=112882 total_late=380 model_busy_cpus=4
+T8 session=15 blocks=8063 late_blocks=39 total_blocks=120945 total_late=419 model_busy_cpus=4
+T8 session=16 blocks=8063 late_blocks=16 total_blocks=129008 total_late=435 model_busy_cpus=4
+T8 session=17 blocks=8063 late_blocks=44 total_blocks=137071 total_late=479 model_busy_cpus=4
+T8 session=18 blocks=8063 late_blocks=20 total_blocks=145134 total_late=499 model_busy_cpus=4
+T8 session=19 blocks=8063 late_blocks=16 total_blocks=153197 total_late=515 model_busy_cpus=4
+T8 session=20 blocks=8063 late_blocks=4 total_blocks=161260 total_late=519 model_busy_cpus=4
+T8 session=21 blocks=8063 late_blocks=28 total_blocks=169323 total_late=547 model_busy_cpus=4
+T8 session=22 blocks=8063 late_blocks=14 total_blocks=177386 total_late=561 model_busy_cpus=4
+T8 session=23 blocks=8063 late_blocks=27 total_blocks=185449 total_late=588 model_busy_cpus=4
+T8 session=24 blocks=8063 late_blocks=44 total_blocks=193512 total_late=632 model_busy_cpus=4
+T8 session=25 blocks=8063 late_blocks=7 total_blocks=201575 total_late=639 model_busy_cpus=4
+T8 session=26 blocks=8063 late_blocks=43 total_blocks=209638 total_late=682 model_busy_cpus=4
+T8 session=27 blocks=8063 late_blocks=4 total_blocks=217701 total_late=686 model_busy_cpus=4
+T8 session=28 blocks=8063 late_blocks=16 total_blocks=225764 total_late=702 model_busy_cpus=4
+T8 session=29 blocks=8063 late_blocks=20 total_blocks=233827 total_late=722 model_busy_cpus=4
+T8 session=30 blocks=8063 late_blocks=26 total_blocks=241890 total_late=748 model_busy_cpus=4
+T8 session=31 blocks=8063 late_blocks=5 total_blocks=249953 total_late=753 model_busy_cpus=4
+T8 session=32 blocks=8063 late_blocks=7 total_blocks=258016 total_late=760 model_busy_cpus=4
+T8 session=33 blocks=8063 late_blocks=4 total_blocks=266079 total_late=764 model_busy_cpus=4
+T8 session=34 blocks=8063 late_blocks=4 total_blocks=274142 total_late=768 model_busy_cpus=4
+T8 session=35 blocks=8063 late_blocks=6 total_blocks=282205 total_late=774 model_busy_cpus=4
+T8 session=36 blocks=8063 late_blocks=3 total_blocks=290268 total_late=777 model_busy_cpus=4
+T8 session=37 blocks=8063 late_blocks=3 total_blocks=298331 total_late=780 model_busy_cpus=4
+T8 session=38 blocks=8063 late_blocks=4 total_blocks=306394 total_late=784 model_busy_cpus=4
+T8 session=39 blocks=8063 late_blocks=4 total_blocks=314457 total_late=788 model_busy_cpus=4
+T8 session=40 blocks=8063 late_blocks=4 total_blocks=322520 total_late=792 model_busy_cpus=4
+T8 session=41 blocks=8063 late_blocks=4 total_blocks=330583 total_late=796 model_busy_cpus=4
+
+Run in the lead's quiet window, 2 Dec 7:30 PM to 8:01 PM, quiet-car-voice main c21d886; the only active guest was T8's own (4 GB, 4 processors). Stopped by the lead of lane 1 at session 41 of the planned 1,000,000 blocks: the result was already a fail (796 late blocks in 330,583).
