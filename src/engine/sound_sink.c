@@ -13,6 +13,27 @@
 #ifdef __QNXNTO__
 #include <alsa/asoundlib.h>
 
+static void avas_pcm_report_settings(snd_pcm_t *pcm)
+{
+    snd_pcm_sw_params_t *params;
+    snd_pcm_uframes_t period, buffer, threshold, avail_min;
+    int rc = snd_pcm_get_params(pcm, &buffer, &period);
+    if (rc < 0) goto report_error;
+    rc = snd_pcm_sw_params_malloc(&params);
+    if (rc < 0) goto report_error;
+    rc = snd_pcm_sw_params_current(pcm, params);
+    if (rc >= 0) rc = snd_pcm_sw_params_get_start_threshold(params, &threshold);
+    if (rc >= 0) rc = snd_pcm_sw_params_get_avail_min(params, &avail_min);
+    snd_pcm_sw_params_free(params);
+    if (rc < 0) goto report_error;
+    fprintf(stderr, "sound pcm start_threshold=%ju avail_min=%ju period=%ju buffer=%ju\n",
+            (uintmax_t)threshold, (uintmax_t)avail_min, (uintmax_t)period, (uintmax_t)buffer);
+    return;
+
+report_error:
+    fprintf(stderr, "sound pcm settings_errno=%d\n", -rc);
+}
+
 static int avas_pcm_open(const char *device, void **context)
 {
     snd_pcm_t *pcm;
@@ -37,13 +58,31 @@ static int avas_pcm_open(const char *device, void **context)
         snd_pcm_close(pcm);
         return rc;
     }
+    avas_pcm_report_settings(pcm);
     *context = pcm;
     return 0;
 }
 
+static void avas_pcm_report_underrun(snd_pcm_t *pcm, const char *operation)
+{
+    snd_pcm_status_t *status;
+    snd_pcm_status_alloca(&status);
+    const int rc = snd_pcm_status(pcm, status);
+    if (rc < 0) {
+        fprintf(stderr, "sound pcm underrun operation=%s status_errno=%d avail=%jd\n",
+                operation, -rc, (intmax_t)snd_pcm_avail(pcm));
+        return;
+    }
+    fprintf(stderr, "sound pcm underrun operation=%s avail=%ju delay=%jd\n",
+            operation, (uintmax_t)snd_pcm_status_get_avail(status),
+            (intmax_t)snd_pcm_status_get_delay(status));
+}
+
 static int avas_pcm_write(void *context, const int16_t *samples, unsigned frames)
 {
-    return (int)snd_pcm_writei(context, samples, frames);
+    const int rc = (int)snd_pcm_writei(context, samples, frames);
+    if (rc == -EPIPE) avas_pcm_report_underrun(context, "write");
+    return rc;
 }
 
 static int avas_pcm_prepare(void *context)
@@ -54,6 +93,7 @@ static int avas_pcm_prepare(void *context)
 static int avas_pcm_finish(void *context, int drain)
 {
     int rc = drain ? snd_pcm_drain(context) : 0;
+    if (rc == -EPIPE) avas_pcm_report_underrun(context, "drain");
     int closed = snd_pcm_close(context);
     return rc < 0 ? rc : closed;
 }
