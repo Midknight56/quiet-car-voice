@@ -26,7 +26,7 @@ bash tests/target/s0.sh qcv-first-check
 
 Look for `S0 PASS`. The check starts and stops its own guest, writes the sound to a file and checks that the guard received every block notice.
 
-To run the full suite, use `bash scripts/gate.sh`. It starts its own guests. Its T8 row checks a model draft and plays one short session under model load; `T8_SMOKE=0 bash scripts/gate.sh` runs the million block timing instead, which is not met inside the emulator (see Limits). The designer test needs a model file and the sound test needs the shared sound driver; [Build and run](BUILD.md) says where each comes from.
+To run the full suite, use `bash scripts/gate.sh`. It starts its own guests. The last full run from a fresh boot passed all 11 rows while 9 to 14 guests ran on the PC: [full test run](evidence/gate-4de1274.md). Its T8 row checks a model draft and plays one short session under model load; `T8_SMOKE=0 bash scripts/gate.sh` runs the million block timing instead, which is not met inside the emulator (see Limits). The designer test needs a model file and the sound test needs the shared sound driver; [Build and run](BUILD.md) says where each comes from.
 
 ## Check it
 
