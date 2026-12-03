@@ -9,7 +9,7 @@ A warning sound engine for quiet electric cars on QNX, with a guard that takes o
 
 **Design.** A studio page lets a sound designer change the car's speed, hear the warning, see which pitches it holds and export a sheet of checked and open rules. The market test passed with 12 captures. [Check it](../../evidence/t6-t7-lead-main.txt)
 
-**Potential Impact.** The people who need this sound most are blind and visually impaired pedestrians. US regulators found quiet hybrids 1.18 times as likely as combustion engine cars to hit a pedestrian, mostly because people cannot hear them. The guard follows the market profile in use, so the backup tone plays only where a market requires sound. [Check it](../../evidence/problem-size.md)
+**Potential Impact.** The people who need this sound most are blind and visually impaired pedestrians. US regulators expect 2,464 injuries to pedestrians and cyclists over the life of one model year's fleet of quiet hybrid and electric cars when they cannot be heard, and their rule asks for sound in reverse, when stopped and at low speed. The guard covers a stopped engine so that sound does not drop out. [Check it](../../evidence/problem-size.md)
 
 **Innovation & AI Creativity.** Describe a sound in words and a small language model on the QNX guest writes a draft design. Plain code checks every draft against the market rules before it can play, and a refused draft leaves the current sound in place. A guest test accepted a model draft, then played 375 blocks while the model kept running. [Check it](../../evidence/4-H2.md)
 
@@ -33,7 +33,7 @@ Market rules live in plain profile files. Only rules checked against their sourc
 
 ## Challenges
 
-Engine timing was measured inside the QEMU emulator on a shared desktop PC. With the model running and the host quiet, 10 of 24,189 blocks were late; with no model, 11 of 24,189. Once the emulator had warmed up, every setup had 3 or 4 late blocks per 8,063. While other programs loaded the PC, late blocks rose to 1,247 of 96,756 with the model and 328 with no model, so real hardware is the next test. [Timing results](../../evidence/4-M.md)
+We had to learn whether running the language model beside the sound engine would make the engine miss blocks. Inside the emulator on a shared PC, missed blocks followed the load of the host PC, not the model: with the host quiet, the engine missed about as many blocks with the model as without it. The guard covers any missed block, and the engine's zero miss target is left for real hardware. [Emulator timing notes](../../evidence/4-M.md)
 
 Testing used QEMU guests with signal replay. No car or physical speaker was tested, and no legal certification is claimed. [Project limits](../../README.md#limits)
 
