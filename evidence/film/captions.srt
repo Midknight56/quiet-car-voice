@@ -1,51 +1,51 @@
 1
-00:00:00,000 --> 00:00:06,458
-A fresh QNX guest starts the vehicle signals, guard and sound engine.
+00:00:00,000 --> 00:00:03,958
+Soft glass plays at 5 km/h.
 
 2
-00:00:06,458 --> 00:00:09,417
-The studio reads the speed and previews the Soft glass sound.
-
-3
-00:00:09,417 --> 00:00:11,458
+00:00:03,958 --> 00:00:06,000
 Pick City hum in the studio.
 
-4
-00:00:11,458 --> 00:00:15,042
+3
+00:00:06,000 --> 00:00:09,875
 The engine plays the saved design.
 
-5
-00:00:15,042 --> 00:00:27,500
+4
+00:00:09,875 --> 00:00:13,458
 Raise the speed and hear the pitch rise.
 
+5
+00:00:13,458 --> 00:00:22,042
+City hum keeps rising as the car speeds up.
+
 6
-00:00:27,500 --> 00:00:28,667
+00:00:22,042 --> 00:00:23,208
 Stop the engine while the warning sound is needed.
 
 7
-00:00:28,667 --> 00:00:36,583
+00:00:23,208 --> 00:00:31,125
 The guard takes over with two backup tones.
 
 8
-00:00:36,583 --> 00:00:38,583
+00:00:31,125 --> 00:00:33,125
 Describe the sound in words.
 
 9
-00:00:38,583 --> 00:00:47,333
+00:00:33,125 --> 00:00:41,875
 A small language model on the guest writes a five line draft.
 
 10
-00:00:47,333 --> 00:00:52,833
+00:00:41,875 --> 00:00:47,375
 The checker accepts the draft and saves the active design.
 
 11
-00:00:52,833 --> 00:00:57,125
+00:00:47,375 --> 00:00:51,667
 Hear the accepted design from the guest sound device.
 
 12
-00:00:57,125 --> 00:01:02,667
+00:00:51,667 --> 00:00:57,208
 The checker refuses the incomplete draft. The active design stays the same.
 
 13
-00:01:02,667 --> 00:01:09,667
+00:00:57,208 --> 00:01:04,208
 The sound and timing checks use this capture.

@@ -63,7 +63,6 @@ class Terminal:
         else:
             raise ValueError("The terminal recording is missing the engine stop")
         self.offset = stop_reply - time
-        self.start = output[0][0] + self.offset
         self.output = iter(output)
         self.next = next(self.output, None)
         self.screen = pyte.Screen(header["width"], header["height"])
@@ -96,9 +95,20 @@ def terminal_frame(state, title, guests, caption):
 
 
 @lru_cache(maxsize=4)
-def studio_frame(path, wide, caption):
+def studio_crop(path, box):
     with Image.open(path) as raw:
-        page = raw.crop((0, 0, raw.width - 26, 816 if wide else raw.height))
+        # Leave the studio's file capture row out of the edit. The film uses
+        # the separate device recording and its waveform.
+        draw = ImageDraw.Draw(raw)
+        draw.rectangle((125, 545, 681, 590), fill=raw.getpixel((110, 565)))
+        return raw.crop((0, 0, raw.width - 26, raw.height) if box is None else box)
+
+
+@lru_cache(maxsize=4)
+def studio_frame(path, wide, caption):
+    page = studio_crop(path, None)
+    if wide:
+        page = page.crop((0, 0, page.width, 816))
     box = (1800, 930) if wide else (1290, 945)
     page = ImageOps.contain(page, box, Image.Resampling.LANCZOS)
     frame = base()
@@ -117,8 +127,7 @@ def studio_frame(path, wide, caption):
 
 @lru_cache(maxsize=4)
 def opening_studio(path):
-    with Image.open(path) as raw:
-        page = raw.crop((76, 42, 1612, 708))
+    page = studio_crop(path, (76, 42, 1612, 708))
     return ImageOps.contain(page, (1824, 710), Image.Resampling.LANCZOS)
 
 
@@ -202,30 +211,32 @@ def render(take, evidence, output):
     measurements = audio.measure_tones(device, onsets)
     samples = audio.read_wave(device)
     terminal = Terminal(take / "guest.cast", events["stop_reply"])
-    origin = math.ceil(terminal.start * FPS) / FPS
+    # Open on the first stable tone, with a complete waveform window already
+    # recorded and the studio already showing 5 km/h.
+    origin = math.ceil(max(events["glass_5"], onsets["glass_5"] - offset + audio.STEP) * FPS) / FPS
     times = record["frames"]
 
     def cut(now):
         return math.ceil((now - origin) * FPS)
 
-    studio = cut(max(7, times[0]))
     preset = cut(events["preset"])
     city = cut(events["city_5"])
-    drive = cut(events["city_10"] - 0.3)
+    drive = cut(events["city_10"])
+    faster = cut(events["city_15"])
     takeover = cut(events["stop"] - 1.1)
     backup = cut(events["stop_reply"])
     live = cut(events["end"] - 0.2)
     end = live + 7 * FPS
-    if not 0 < studio < min(preset, OPENING_FRAMES) <= city < drive < takeover < backup < live < end < 180 * FPS:
+    if not 0 < preset < city < drive < OPENING_FRAMES < faster < takeover < backup < live < end < 180 * FPS:
         raise ValueError("The first ten seconds must run live and the full film must be under three minutes")
     if live <= end / 2:
         raise ValueError("Most of the film must be live")
     cues = {
-        0: "A fresh QNX guest starts the vehicle signals, guard and sound engine.",
-        studio: "The studio reads the speed and previews the Soft glass sound.",
+        0: "Soft glass plays at 5 km/h.",
         preset: "Pick City hum in the studio.",
         city: "The engine plays the saved design.",
         drive: "Raise the speed and hear the pitch rise.",
+        faster: "City hum keeps rising as the car speeds up.",
         takeover: "Stop the engine while the warning sound is needed.",
         backup: "The guard takes over with two backup tones.",
         live: "The sound and timing checks use this capture.",
@@ -258,13 +269,13 @@ def render(take, evidence, output):
                 "apad", f"atrim=end_sample={end * audio.RATE // FPS}"]
     with TemporaryDirectory(prefix="qcv-picture-") as folder:
         raw_video = Path(folder) / "picture.mp4"
-        render_picture(frames(), raw_video)
+        render_picture(frames(), raw_video, live)
         media("ffmpeg", "-nostdin", "-v", "error", "-y", "-i", raw_video, "-i", device,
               "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-af", ",".join(filters),
               "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", output)
     _, errors, peak = audio.check_mix(output, events, origin)
-    names = {"00-opening.png": 3 * FPS,
-             "01-startup.png": cut(events["engine_ready"] + 0.6),
+    names = {"00-opening.png": 0,
+             "08-waveform.png": 8 * FPS,
              "02-studio.png": cut(events["preset"] + 1.2),
              "03-backup.png": backup + 2 * FPS}
     for name, number in names.items():
@@ -284,10 +295,11 @@ def render(take, evidence, output):
     print("\n".join(rows))
 
 
-def render_picture(frames, path):
+def render_picture(frames, path, table_start):
     command = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                "-s", f"{SIZE[0]}x{SIZE[1]}", "-r", str(FPS), "-i", "-", "-an", "-c:v", "libx264",
-               "-preset", "veryfast", "-crf", "17", "-threads", "4", "-pix_fmt", "yuv420p", path]
+               "-preset", "veryfast", "-crf", "17", "-threads", "4", "-pix_fmt", "yuv420p",
+               "-force_key_frames", f"{table_start / FPS:.9f}", path]
     with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
         prior, encoded = None, b""
         for frame in frames:
