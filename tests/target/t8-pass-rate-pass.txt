@@ -1,0 +1,20 @@
+PASS: accepts a valid draft, retries once with the reason, keeps refusals and handles generator errors
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+4-H checked and rendered a proposal and preserved the active file on refusal
+4-H PASS
+cases=1 red=0
+before: accepted 46 of 50, refused 4 of 50
+before: retried 0, recovered 0, blocked 0 requests
+before: cue matches 18 of 25 scored requests
+before: measured cue matches 10 of 25 scored requests
+before: measured sounds for 25 of 25 scored requests
+after: accepted 45 of 50, refused 5 of 50
+after: retried 2, recovered 2, blocked 5 requests
+after: cue matches 18 of 25 scored requests
+after: measured cue matches 10 of 25 scored requests
+after: measured sounds for 25 of 25 scored requests
+PASS: verified 50 paired requests, capture readings and refusal checks

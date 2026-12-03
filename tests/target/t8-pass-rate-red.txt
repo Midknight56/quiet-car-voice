@@ -1,0 +1,18 @@
+sh: 0: cannot open src/ai-designer/retry.sh: No such file
+FAIL: expected exit 0, got 2 for Recover sound
+Retry test exit=1
+E.
+======================================================================
+ERROR: test_cue_directions_use_capture_readings (__main__.FollowTest.test_cue_directions_use_capture_readings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/quiet-car-voice-4-T/tests/target/t8-follow.py", line 92, in test_cue_directions_use_capture_readings
+    measured_directions(220, 1.2, bands),
+    ^^^^^^^^^^^^^^^^^^^
+NameError: name 'measured_directions' is not defined
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.005s
+
+FAILED (errors=1)
+Score test exit=1
