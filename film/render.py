@@ -174,6 +174,7 @@ def table_frame(measurements, record, caption):
     draw = ImageDraw.Draw(frame)
     text(draw, (136, 84), "Quiet Car Voice", 33, fill=GREEN, style="DejaVuSans-Bold")
     text(draw, (136, 143), "Measured in this run", 64, style="DejaVuSans-Bold")
+    text(draw, (140, 226), "QEMU test machine", 26, fill=MUTED)
     rows = [
         ("Soft glass at 5 km/h", pitch(measurements["glass_5"])),
         *((f"City hum at {speed} km/h", pitch(measurements[f"city_{speed}"])) for speed in (5, 10, 15, 20)),

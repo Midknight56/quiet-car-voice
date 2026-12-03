@@ -33,7 +33,7 @@ Market rules live in plain profile files. Only rules checked against their sourc
 
 ## Challenges
 
-We had to learn whether running the language model beside the sound engine would make the engine miss blocks. Inside the emulator on a shared PC, missed blocks followed the load of the host PC, not the model: with the host quiet, the engine missed about as many blocks with the model as without it. The guard covers any missed block, and the engine's zero miss target is left for real hardware. [Emulator timing notes](../../evidence/4-M.md)
+We had to learn whether running the language model beside the sound engine would make the engine miss blocks. Inside QEMU test machines on a shared PC, missed blocks followed the load of the host PC, not the model: with the host quiet, the engine missed about as many blocks with the model as without it. The guard covers any missed block, and the engine's zero miss target is left for real hardware. [Emulator timing notes](../../evidence/4-M.md)
 
 Testing used QEMU guests with signal replay. No car or physical speaker was tested, and no legal certification is claimed. [Project limits](../../README.md#limits)
 

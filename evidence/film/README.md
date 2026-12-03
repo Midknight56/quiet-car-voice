@@ -2,15 +2,16 @@
 
 | Cut | File | Length | Size | SHA256 |
 | --- | --- | --- | --- | --- |
-| Current | `quiet-car-voice-motion.mp4` | 64.21 seconds | 2,683,824 bytes | `4fb527e15aeba288a0927c5771f1d21166d90f4ea525c7b732918de7cf31fd3c` |
-| Previous | `quiet-car-voice-words.mp4` | 69.67 seconds | 2,410,851 bytes | `56306b2e57aa8f5f33e8e8156d060612a4aef5297c046648e8e58378c0c54fea` |
+| Current | `quiet-car-voice-motion.mp4` | 64.21 seconds | 2,685,882 bytes | `bf6031a2921e682df5d9bce3a9c21ac64f1b429364d7be804879fffbbc200b8b` |
+| Previous motion cut | `quiet-car-voice-motion-v1.mp4` | 64.21 seconds | 2,683,824 bytes | `4fb527e15aeba288a0927c5771f1d21166d90f4ea525c7b732918de7cf31fd3c` |
+| Earlier words cut | `quiet-car-voice-words.mp4` | 69.67 seconds | 2,410,851 bytes | `56306b2e57aa8f5f33e8e8156d060612a4aef5297c046648e8e58378c0c54fea` |
 | Earlier | `quiet-car-voice-words-v1.mp4` | | | |
 
 The media folder is `/mnt/d/Projects/qnx-entries/_data/quiet-car-voice/film`.
 
 [The first frame](00-opening.png) shows Soft glass at 5 km/h with the engine running. [At eight seconds](08-waveform.png), the waveform shows the recorded City hum tone. City hum rises from 330 Hz to 350 Hz as the speed reaches 10 km/h. The [startup still](01-startup.png) comes from the previous cut.
 
-The [export checks](words-export.txt) cover captions, peak sound level, opening layout and visible text. They also check every frame for error status and check sound and waveform motion throughout the first two seconds. The [capture check](capture-check.txt) and [words scene check](words-check.txt) cover the tones and their timing. The [captions](captions.srt) follow the new cut. The new tests have results from [before](motion-test-before.txt) and [after](motion-test-after.txt) the edit.
+The results card now says it was measured on a QEMU test machine. The current cut was rebuilt from the saved takes for that line only. The [export checks](words-export.txt) cover captions, peak sound level, opening layout and visible text. They also check every frame for error status and check sound and waveform motion throughout the first two seconds. The [capture check](capture-check.txt) and [words scene check](words-check.txt) cover the tones and their timing. The [captions](captions.srt) follow the new cut. The new tests have results from [before](motion-test-before.txt) and [after](motion-test-after.txt) the edit.
 
 ## Rebuild from the saved takes
 

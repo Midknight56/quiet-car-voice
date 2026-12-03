@@ -16,7 +16,7 @@ import tempfile
 
 
 BANNED = re.compile(
-    r"qemu|pulseaudio|co[d]ex|cl[a]ude|open[a]i|anthr[o]pic|gem[i]ni|chromium|"
+    r"pulseaudio|co[d]ex|cl[a]ude|open[a]i|anthr[o]pic|gem[i]ni|chromium|"
     r"ffmpeg|ffprobe|tesseract|asciinema|playwright|llama|qwen|hugging\s*face|"
     r"\b(?:pulse|g[p]t|ai|fake|sandbox|simulated|sshpass|qvm|sudo)\b", re.I
 )
