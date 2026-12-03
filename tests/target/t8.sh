@@ -4,12 +4,26 @@ cd "$(dirname "$0")/../.."
 ROOT=$PWD
 fresh=0
 if [[ ${1:-} == --fresh ]]; then fresh=1; shift; fi
+seconds=1800
+mode=audible
+case ${1:-} in
+    --smoke) mode=1; shift ;;
+    --audible-smoke) seconds=2; shift ;;
+esac
 setup=${T8_SETUP:-A}
 [[ $# == 1 && $1 =~ ^[a-z0-9][a-z0-9-]*$ && $setup =~ ^[ABC]$ ]] || {
-    echo 'Usage: T8_SETUP=A|B|C t8.sh [--fresh] MACHINE' >&2; exit 2;
+    echo 'Usage: t8.sh [--fresh] [--smoke|--audible-smoke] MACHINE' >&2; exit 2;
 }
 : "${QNX_TARGET:?source ~/qnx800/qnxsdp-env.sh first}"
 vm=$1
+record=0
+if [[ $mode == audible && ${T8_PREPARE_ONLY:-0} != 1 ]]; then
+    if (( ! fresh )) || [[ $setup != A ]]; then
+        echo 'T8 recording needs a fresh guest with setup A' >&2
+        exit 2
+    fi
+    record=1
+fi
 model_name=qwen2.5-0.5b-instruct-q4_k_m.gguf
 model=${QCV_MODEL:-build/model/$model_name}
 if [[ $model != /* ]]; then model=$ROOT/$model; fi
@@ -35,23 +49,70 @@ qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 tests/target/t8-ab-cpu.c 
 qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 tests/target/t8-memload.c -o "$out/t8-memload"
 
 owns_guest=0
+audio_module=
+recorder=
 guest_count() {
     bash "$ROOT/tools/qvm" list | awk '$2 == "active" { count++ } END { print count+0 }'
 }
 stop_guest() {
-    if (( owns_guest )); then bash "$ROOT/tools/qvm" down "$vm" >/dev/null || exit 1; fi
+    if (( owns_guest )); then
+        local guests
+        bash "$ROOT/tools/qvm" down "$vm" >/dev/null || return 1
+        guests=$(bash "$ROOT/tools/qvm" list) || return 1
+        if awk -v name="$vm" '$1 == name && $2 == "active" { active=1 } END { exit !active }' <<<"$guests"; then
+            echo 'T8 guest is still active' >&2
+            return 1
+        fi
+        owns_guest=0
+    fi
+}
+stop_recording() {
+    local status=0
+    if [[ -n $recorder ]]; then
+        kill -TERM "$recorder" 2>/dev/null || status=1
+        wait "$recorder" || status=1
+        recorder=
+    fi
+    if [[ -n $audio_module ]]; then
+        pactl unload-module "$audio_module" || return 1
+        audio_module=
+    fi
+    return "$status"
+}
+cleanup() {
+    local status=0
+    stop_guest || status=1
+    stop_recording || status=1
+    if (( status )); then exit "$status"; fi
 }
 if (( fresh )); then
     boot_options=()
+    deploy_options=()
     if [[ $setup == B ]]; then boot_options=(-- -append '-c model:0xe -- --'); fi
     guests=$(bash "$ROOT/tools/qvm" list)
     if awk -v name="$vm" '$1 == name && $2 == "active" { active=1 } END { exit !active }' <<<"$guests"; then
         echo "T8 needs a fresh guest. $vm is already active" >&2
         exit 1
     fi
-    trap stop_guest EXIT
+    trap cleanup EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
+    if (( record )); then
+        source scripts/deploy.sh
+        qcv_sound_files
+        take=$(mktemp -d "$ROOT/$out/audible.XXXXXX")
+        server=${PULSE_SERVER:-$(LC_ALL=C pactl info | sed -n 's/^Server String: //p')}
+        if [[ -z $server ]]; then
+            echo 'T8 needs a local sound server for file capture' >&2
+            exit 1
+        fi
+        sink=t8_${take##*.}
+        audio_module=$(pactl load-module module-null-sink "sink_name=$sink" rate=48000 channels=2 format=s16le)
+        echo "T8 recording: $take/out.wav"
+        boot_options=(-- -audiodev "pa,id=snd0,server=$server,timer-period=1000,out.name=$sink,out.frequency=48000,out.channels=2,out.format=s16"
+            -device virtio-sound-pci,audiodev=snd0)
+        deploy_options=(--sound)
+    fi
     while ! reply=$(bash "$ROOT/tools/qvm" up "$vm" --mem 4G --cpus 4 "${boot_options[@]}" 2>&1); do
         case "$reply" in
             *'limit reached:'*|*' MB free '*|*'lock busy'*)
@@ -68,7 +129,7 @@ if (( fresh )); then
     done
     owns_guest=1
     echo "T8 fresh guest: $vm (4 GB, 4 processors)"
-    bash scripts/deploy.sh "$vm"
+    bash scripts/deploy.sh "$vm" "${deploy_options[@]}"
 fi
 
 bash "$ROOT/tools/qvm" ssh "$vm" 'mkdir -p /tmp/qcv/t8'
@@ -91,13 +152,25 @@ bash "$ROOT/tools/qvm" put "$vm" "$out/avas-designer" "$out/t8-ab-cpu" "$out/t8-
     profiles/un_r138_01.profile tests/target/t8-guest.sh tests/target/t8-valid.draft \
     tests/target/t8-invalid.draft tests/target/t8-start.sh tests/target/t8-ab-guest.sh /tmp/qcv/t8/
 if [[ ${T8_PREPARE_ONLY:-0} == 1 ]]; then exit 0; fi
-smoke=${T8_SMOKE:-0}
 if (( fresh )); then before=$(guest_count); fi
-bash "$ROOT/tools/qvm" sudo "$vm" sh /tmp/qcv/t8/t8-start.sh "$smoke:$setup"
+if (( record )); then
+    mode="audible:$seconds"
+    parec --file-format=wav --device="$sink.monitor" --rate=48000 --channels=2 --format=s16le \
+        "$take/out.wav" 2>"$take/capture.log" &
+    recorder=$!
+else
+    mode="1:$setup"
+fi
+bash "$ROOT/tools/qvm" sudo "$vm" sh /tmp/qcv/t8/t8-start.sh "$mode"
 interval=45
-if [[ $smoke == 1 ]]; then interval=2; fi
+if [[ $mode == 1:* || $seconds == 2 ]]; then interval=2; fi
 seen=0 lost=0
 while true; do
+    if (( record )) && ! kill -0 "$recorder" 2>/dev/null; then
+        cat "$take/capture.log" >&2
+        echo 'T8 RED: recording stopped before the session ended' >&2
+        exit 1
+    fi
     if snapshot=$(timeout 15s bash "$ROOT/tools/qvm" ssh "$vm" 'cd /tmp/qcv/t8 &&
         code=; if [ -f t8-run.status ]; then code=$(cat t8-run.status); fi
         cat t8-run.log || exit 1
@@ -112,6 +185,15 @@ while true; do
                     echo "T8 active guests before and after test: $before and $after"
                 fi
                 printf '%s\n' "${lines[i]}"
+                if (( record )); then
+                    printf '%s\n' "$snapshot" >"$take/guest.txt"
+                    stop_guest || exit 1
+                    echo "T8 active guests after cleanup: $(guest_count)"
+                    stop_recording || { cat "$take/capture.log" >&2; exit 1; }
+                    if (( status == 0 )); then
+                        python3 tests/target/t8-audible.py "$take/out.wav" "$seconds"
+                    fi
+                fi
                 exit "$status"
             fi
             printf '%s\n' "${lines[i]}"

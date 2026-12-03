@@ -25,8 +25,8 @@ int package_M(void)
     CHECK(avas_set_runmask("2", set_mask) == -1 && errno == EBUSY && applied == 2);
 
     struct avas_late_block late[] = {
-        avas_block_record(2, 3, 140, 100, 151, 150),
-        avas_block_record(3, 0, 140, 150, 207, 200)
+        { .block = 2, .cpu = 3, .finish_late_ns = 1 },
+        { .block = 3, .cpu = 0, .finish_late_ns = 7 }
     };
     FILE *report = tmpfile();
     CHECK(report);
@@ -36,6 +36,6 @@ int package_M(void)
     size_t count = fread(output, 1, sizeof output - 1, report);
     fclose(report);
     CHECK(written == 0 && count > 0);
-    CHECK(strcmp(output, "2 3 40 1\n3 0 0 7\n") == 0);
+    CHECK(strcmp(output, "2 3 1\n3 0 7\n") == 0);
     return 0;
 }

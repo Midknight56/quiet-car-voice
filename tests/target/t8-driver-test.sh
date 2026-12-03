@@ -27,7 +27,7 @@ case "$1:$*" in
 esac
 SH
 chmod +x "$scratch/bin/qcc"
-if ! result=$(PATH="$scratch/bin:$PATH" QNX_TARGET=testing T8_SMOKE=1 bash "$scratch/tests/target/t8.sh" test-guest); then
+if ! result=$(PATH="$scratch/bin:$PATH" QNX_TARGET=testing bash "$scratch/tests/target/t8.sh" --smoke test-guest); then
     echo 'T8 driver RED: lost connection stopped the run'
     exit 1
 fi
