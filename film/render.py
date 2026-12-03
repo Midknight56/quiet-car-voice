@@ -7,6 +7,7 @@ import json
 import math
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 import pyte
@@ -17,6 +18,7 @@ from check import media
 
 SIZE = (1920, 1080)
 FPS = 24
+OPENING_FRAMES = 10 * FPS
 FONT = Path("/usr/share/fonts/truetype/dejavu")
 BG = "#10191e"
 INK = "#ebf2f1"
@@ -113,6 +115,46 @@ def studio_frame(path, wide, caption):
     return caption_frame(frame, caption)
 
 
+@lru_cache(maxsize=4)
+def opening_studio(path):
+    with Image.open(path) as raw:
+        page = raw.crop((76, 42, 1612, 708))
+    return ImageOps.contain(page, (1824, 710), Image.Resampling.LANCZOS)
+
+
+def opening_frame(path, state, samples, sample_end, caption):
+    frame = base()
+    page = opening_studio(path)
+    frame.paste(page, ((SIZE[0] - page.width) // 2, 12))
+    draw = ImageDraw.Draw(frame)
+    draw.rounded_rectangle((64, 736, 1158, 978), 12, fill="#0b1317", outline=LINE, width=2)
+    draw.rounded_rectangle((1174, 736, 1856, 978), 12, fill="#0b1317", outline=LINE, width=2)
+    text(draw, (86, 746), "Guest terminal", 22, fill=GREEN, style="DejaVuSans-Bold")
+    text(draw, (1196, 746), "Guest sound waveform", 22, fill=GREEN, style="DejaVuSans-Bold")
+
+    lines, cursor_x, cursor_y = state
+    first = max(0, cursor_y - 7)
+    for row, line in enumerate(lines[first:first + 8]):
+        text(draw, (86, 777 + 24 * row), line, 22, style="DejaVuSansMono")
+    cursor = 86 + round(cursor_x * font(22, "DejaVuSansMono").getlength("M"))
+    y = 802 + 24 * (cursor_y - first)
+    draw.line((cursor, y, cursor + 10, y), fill=GREEN, width=2)
+
+    left, right, middle = 1196, 1834, 874
+    draw.line((left, middle, right, middle), fill=LINE, width=2)
+    # Plot 25 ms from the left channel on the soundtrack's sample clock.
+    # The soundtrack is padded with silence outside the source recording.
+    window = audio.RATE // 40
+    points = []
+    for x in range(left, right + 1):
+        sample = 2 * (sample_end - window + (x - left) * window // (right - left + 1))
+        value = samples[sample] if 0 <= sample < len(samples) else 0
+        height = max(-76, min(76, round(76 * value / 16384)))
+        points.append((x, middle - height))
+    draw.line(points, fill=GREEN, width=2)
+    return caption_frame(frame, caption)
+
+
 def pitch(pairs):
     return " and ".join(f"{left} Hz" if left == right else f"{left} and {right} Hz"
                         for left, right in pairs)
@@ -158,6 +200,7 @@ def render(take, evidence, output):
     device = take / "device.wav"
     offset, onsets, source_peak = audio.align(device, events)
     measurements = audio.measure_tones(device, onsets)
+    samples = audio.read_wave(device)
     terminal = Terminal(take / "guest.cast", events["stop_reply"])
     origin = math.ceil(terminal.start * FPS) / FPS
     times = record["frames"]
@@ -173,7 +216,7 @@ def render(take, evidence, output):
     backup = cut(events["stop_reply"])
     live = cut(events["end"] - 0.2)
     end = live + 7 * FPS
-    if not 0 < studio < min(preset, 10 * FPS) <= city < drive < takeover < backup < live < end < 180 * FPS:
+    if not 0 < studio < min(preset, OPENING_FRAMES) <= city < drive < takeover < backup < live < end < 180 * FPS:
         raise ValueError("The first ten seconds must run live and the full film must be under three minutes")
     if live <= end / 2:
         raise ValueError("Most of the film must be live")
@@ -190,47 +233,46 @@ def render(take, evidence, output):
     starts = list(cues)
     (evidence / "captions.srt").write_text(captions(cues, end), encoding="utf-8")
     table = table_frame(measurements, record, cues[live])
-    raw_video = take / "picture.mp4"
-    command = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-               "-s", f"{SIZE[0]}x{SIZE[1]}", "-r", str(FPS), "-i", "-", "-an", "-c:v", "libx264",
-               "-preset", "veryfast", "-crf", "17", "-threads", "4", "-pix_fmt", "yuv420p", raw_video]
-    with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
-        prior, encoded = None, b""
+    source = round((origin + offset) * audio.RATE)
+
+    def studio_path(time):
+        index = max(1, bisect_right(times, time))
+        return take / "studio" / f"{index:04d}.jpg"
+
+    def frames():
         for i in range(end):
             time = origin + i / FPS
             caption = cues[starts[bisect_right(starts, i) - 1]]
-            if i < studio or takeover <= i < live:
-                frame = terminal_frame(terminal.advance(time), i < cut(3), record["guests"] if i >= takeover else 0,
-                                       caption)
+            if i < OPENING_FRAMES:
+                yield opening_frame(studio_path(time), terminal.advance(time),
+                                    samples, source + i * audio.RATE // FPS, caption)
+            elif takeover <= i < live:
+                yield terminal_frame(terminal.advance(time), False, record["guests"], caption)
             elif i < takeover:
-                index = max(1, bisect_right(times, time))
-                frame = studio_frame(take / "studio" / f"{index:04d}.jpg", i >= drive, caption)
+                yield studio_frame(studio_path(time), i >= drive, caption)
             else:
-                frame = table
-            if frame is not prior:
-                prior, encoded = frame, frame.tobytes()
-            encoder.stdin.write(encoded)
-        encoder.stdin.close()
-        if encoder.wait():
-            raise RuntimeError("Picture export did not finish")
+                yield table
 
-    source = round((origin + offset) * audio.RATE)
     filters = [f"atrim=start_sample={source}"] if source >= 0 else [f"adelay={-source}S:all=1"]
     filters += ["asetpts=PTS-STARTPTS", f"volume={min(0, -4 - source_peak)}dB",
                 "apad", f"atrim=end_sample={end * audio.RATE // FPS}"]
-    media("ffmpeg", "-v", "error", "-y", "-i", raw_video, "-i", device, "-map", "0:v:0",
-          "-map", "1:a:0", "-c:v", "copy", "-af", ",".join(filters), "-c:a", "aac",
-          "-b:a", "256k", "-movflags", "+faststart", output)
+    with TemporaryDirectory(prefix="qcv-picture-") as folder:
+        raw_video = Path(folder) / "picture.mp4"
+        render_picture(frames(), raw_video)
+        media("ffmpeg", "-nostdin", "-v", "error", "-y", "-i", raw_video, "-i", device,
+              "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-af", ",".join(filters),
+              "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", output)
     _, errors, peak = audio.check_mix(output, events, origin)
-    names = {"01-startup.png": cut(events["engine_ready"] + 0.6),
+    names = {"00-opening.png": 3 * FPS,
+             "01-startup.png": cut(events["engine_ready"] + 0.6),
              "02-studio.png": cut(events["preset"] + 1.2),
              "03-backup.png": backup + 2 * FPS}
     for name, number in names.items():
-        media("ffmpeg", "-v", "error", "-y", "-ss", f"{number / FPS:.6f}", "-i", output,
+        media("ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", f"{number / FPS:.6f}", "-i", output,
               "-frames:v", 1, "-threads", 1, evidence / name)
     rows = [
         f"PASS Live picture for {live / FPS:.2f} of {end / FPS:.2f} seconds.",
-        "PASS Three stills from the exported live scenes.",
+        "PASS Four stills from the exported live scenes.",
         *(f"PASS {label}: {pitch(value)} on the device recording." for label, value in measurements.items()),
         f"PASS Film peak {peak:.2f} dBFS.",
         f"PASS All six tones match their screen actions within {max(map(abs, errors.values())):.3f} s"
@@ -240,6 +282,21 @@ def render(take, evidence, output):
     ]
     (evidence / "capture-check.txt").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print("\n".join(rows))
+
+
+def render_picture(frames, path):
+    command = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+               "-s", f"{SIZE[0]}x{SIZE[1]}", "-r", str(FPS), "-i", "-", "-an", "-c:v", "libx264",
+               "-preset", "veryfast", "-crf", "17", "-threads", "4", "-pix_fmt", "yuv420p", path]
+    with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
+        prior, encoded = None, b""
+        for frame in frames:
+            if frame is not prior:
+                prior, encoded = frame, frame.tobytes()
+            encoder.stdin.write(encoded)
+        encoder.stdin.close()
+        if encoder.wait():
+            raise RuntimeError("Picture export did not finish")
 
 
 if __name__ == "__main__":

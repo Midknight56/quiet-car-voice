@@ -1,0 +1,15 @@
+test_opening_shows_the_studio (test_check.FilmOpeningTest.test_opening_shows_the_studio) ...
+  test_opening_shows_the_studio (test_check.FilmOpeningTest.test_opening_shows_the_studio) (second=2) ... FAIL
+
+======================================================================
+FAIL: test_opening_shows_the_studio (test_check.FilmOpeningTest.test_opening_shows_the_studio) (second=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/quiet-car-voice-4-O/film/test_check.py", line 33, in test_opening_shows_the_studio
+    self.assertFalse(missing, f"Studio labels missing at {second} s: {', '.join(missing)}")
+AssertionError: ['drive state', 'spectrum'] is not false : Studio labels missing at 2 s: drive state, spectrum
+
+----------------------------------------------------------------------
+Ran 1 test in 0.992s
+
+FAILED (failures=1)

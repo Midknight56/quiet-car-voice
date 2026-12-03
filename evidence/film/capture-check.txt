@@ -1,5 +1,5 @@
 PASS Live picture for 36.58 of 43.58 seconds.
-PASS Three stills from the exported live scenes.
+PASS Four stills from the exported live scenes.
 PASS glass_5: 440 Hz on the device recording.
 PASS city_5: 330 Hz on the device recording.
 PASS city_10: 350 Hz on the device recording.

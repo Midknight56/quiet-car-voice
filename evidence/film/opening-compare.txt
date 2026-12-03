@@ -1,0 +1,7 @@
+PASS Both cuts have 1672 picture frames over 69.67 seconds.
+PASS All caption words and times match.
+PASS The full soundtrack matches sample for sample.
+PASS From the driving scene at 15.04 s, every later frame matches pixel for pixel.
+PASS From 10 s to the driving scene, the studio shot keeps its timing and framing.
+Picture similarity after encoding was 56.46 dB PSNR on average.
+PSNR measures image error on a logarithmic scale. A higher score means less error.
