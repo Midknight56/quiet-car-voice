@@ -15,10 +15,15 @@ mkdir -p "$root/run"
 rm -f "$root/run/pulse/pid"
 modules=$(ls -d "$root"/usr/lib/pulse-*/modules | head -1)
 export LD_LIBRARY_PATH="$modules:$root/usr/lib/x86_64-linux-gnu:$root/usr/lib/x86_64-linux-gnu/pulseaudio${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-# No D-Bus: a private server must not take the session name org.PulseAudio1 that other tests need.
-DBUS_SESSION_BUS_ADDRESS=unix:path=$root/run/no-bus XDG_RUNTIME_DIR=$root/run "$root/usr/bin/pulseaudio" --daemonize=yes --exit-idle-time=-1 --use-pid-file=yes \
-    -n --dl-search-path="$modules" --load="module-native-protocol-unix socket=$socket auth-anonymous=1" \
-    --load="module-null-sink sink_name=qcv_idle" --log-target="file:$root/run/server.log" >/dev/null 2>&1
+# Same server form as the virtio sound driver's capture test: one config file, no shared memory, no D-Bus
+# (a private server must not take the session name org.PulseAudio1 that other tests need).
+printf '.fail
+load-module module-native-protocol-unix socket=%s auth-anonymous=1 auth-cookie-enabled=0
+load-module module-null-sink sink_name=qcv_idle format=s16le rate=48000 channels=2
+' "$socket" >"$root/run/input.pa"
+DBUS_SESSION_BUS_ADDRESS=unix:path=$root/run/no-bus PULSE_RUNTIME_PATH=$root/run/pulse PULSE_STATE_PATH=$root/run/state     "$root/usr/bin/pulseaudio" --dl-search-path="$modules" -n -F "$root/run/input.pa" --daemonize=no     --use-pid-file=no --exit-idle-time=-1 --disable-shm=yes >"$root/run/server.log" 2>&1 </dev/null &
+mkdir -p "$root/run/pulse"
+echo $! >"$root/run/pulse/pid"
 for _ in $(seq 1 50); do
     if PULSE_SERVER=unix:$socket pactl info >/dev/null 2>&1; then echo "unix:$socket"; exit 0; fi
     sleep 0.1

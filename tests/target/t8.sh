@@ -171,7 +171,8 @@ if (( fresh )); then
 fi
 if (( record )); then
     mode="audible:$seconds"
-    parec --file-format=wav --device="$sink.monitor" --rate=48000 --channels=2 --format=s16le \
+    # A small latency request stops the null sink from holding 2 s of sound, which lost most of a short warning.
+    parec --latency-msec=20 --file-format=wav --device="$sink.monitor" --rate=48000 --channels=2 --format=s16le \
         "$take/out.wav" 2>"$take/capture.log" &
     recorder=$!
 else
