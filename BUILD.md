@@ -17,7 +17,9 @@ This folder holds `ifs.bin` and `disk-qemu`.
 
 [Qwen2.5 0.5B Instruct model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/6dd44a1/qwen2.5-0.5b-instruct-q4_k_m.gguf)
 
-Run `bash scripts/fetch-model.sh` before T8. It saves the model in `build/model/` and checks the file.
+T8 and the gate fetch the model by themselves the first time, with `bash scripts/fetch-model.sh`. It saves the
+pinned file in `build/model/` and checks its size and SHA256. You can also run it yourself first. If the download
+fails, T8 stops at once with one line that says what to do.
 Set `QCV_MODEL` to the full path of a model file to use it instead.
 
 For sound, build the driver in the project next to this one. The default folder is `../qnx-virtio-snd/build`.
