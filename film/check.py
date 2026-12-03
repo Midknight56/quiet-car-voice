@@ -12,7 +12,7 @@ import tempfile
 
 BANNED = re.compile(
     r"qemu|pulseaudio|co[d]ex|cl[a]ude|open[a]i|anthr[o]pic|gem[i]ni|chromium|"
-    r"ffmpeg|ffprobe|tesseract|asciinema|playwright|"
+    r"ffmpeg|ffprobe|tesseract|asciinema|playwright|llama|qwen|hugging\s*face|"
     r"\b(?:pulse|g[p]t|ai|fake|sandbox|simulated|sshpass|qvm|sudo)\b", re.I
 )
 DASH = re.compile(r"[^\W\d_]\s*[-\u2010-\u2015\u2212]\s*[^\W\d_]")
@@ -62,6 +62,7 @@ def to_seconds(stamp):
 
 
 def check_captions(path, duration):
+    duration = round(duration, 3)
     last = 0
     for index, block in enumerate(path.read_text(encoding="utf-8").strip().split("\n\n"), 1):
         number, time_line, words = block.splitlines()

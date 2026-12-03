@@ -27,5 +27,25 @@ Stop the engine while the warning sound is needed.
 The guard takes over with two backup tones.
 
 8
-00:00:36,583 --> 00:00:43,583
+00:00:36,583 --> 00:00:38,583
+Describe the sound in words.
+
+9
+00:00:38,583 --> 00:00:47,333
+A small language model on the guest writes a five line draft.
+
+10
+00:00:47,333 --> 00:00:52,833
+The checker accepts the draft and saves the active design.
+
+11
+00:00:52,833 --> 00:00:57,125
+Hear the accepted design from the guest sound device.
+
+12
+00:00:57,125 --> 00:01:02,667
+The checker refuses the incomplete draft. The active design stays the same.
+
+13
+00:01:02,667 --> 00:01:09,667
 The sound and timing checks use this capture.

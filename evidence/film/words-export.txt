@@ -1,0 +1,3 @@
+PASS 13 caption blocks
+PASS stereo audio peak -3.9 dBFS
+PASS 35 frames at 2 s intervals. No blocked words found.

@@ -1,0 +1,10 @@
+test_banned_word_in_second_sample_fails (test_check.FilmWordsTest.test_banned_word_in_second_sample_fails) ... ok
+test_clean_frames_pass (test_check.FilmWordsTest.test_clean_frames_pass) ... ok
+test_final_caption_can_end_at_rounded_video_duration (test_check.FilmWordsTest.test_final_caption_can_end_at_rounded_video_duration) ... ok
+test_model_command_in_second_sample_fails (test_check.FilmWordsTest.test_model_command_in_second_sample_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.592s
+
+OK
+PASS 1 caption blocks

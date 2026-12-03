@@ -1,0 +1,33 @@
+test_banned_word_in_second_sample_fails (test_check.FilmWordsTest.test_banned_word_in_second_sample_fails) ... ok
+test_clean_frames_pass (test_check.FilmWordsTest.test_clean_frames_pass) ... ok
+test_model_command_in_second_sample_fails (test_check.FilmWordsTest.test_model_command_in_second_sample_fails) ... FAIL
+
+======================================================================
+FAIL: test_model_command_in_second_sample_fails (test_check.FilmWordsTest.test_model_command_in_second_sample_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/quiet-car-voice-Z6/film/test_check.py", line 44, in test_model_command_in_second_sample_fails
+    self.assertNotEqual(result.returncode, 0, output)
+AssertionError: 0 == 0 : PASS 2 frames at 2 s intervals. No blocked words found.
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.309s
+
+FAILED (failures=1)
+test_final_caption_can_end_at_rounded_video_duration (test_check.FilmWordsTest.test_final_caption_can_end_at_rounded_video_duration) ... ERROR
+
+======================================================================
+ERROR: test_final_caption_can_end_at_rounded_video_duration (test_check.FilmWordsTest.test_final_caption_can_end_at_rounded_video_duration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/quiet-car-voice-Z6/film/test_check.py", line 60, in test_final_caption_can_end_at_rounded_video_duration
+    check_captions(path, 69.666667)
+  File "/mnt/d/Projects/qnx-entries/_wt/quiet-car-voice-Z6/film/check.py", line 73, in check_captions
+    raise ValueError(f"Invalid interval for caption {index}")
+ValueError: Invalid interval for caption 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.010s
+
+FAILED (errors=1)
