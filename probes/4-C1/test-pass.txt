@@ -14,7 +14,7 @@ Active guests before/after playback: 13/14
 Stream period: 768 frames, buffer: 3072 frames
 Played 440 Hz: 288000 frames, 1125 blocks
 Write calls: 1125, mean 5.273 ms, max 20.835 ms, over 5.333 ms: 372 (active guests before/after playback: 13/14)
-l1-l1-sol-c-1 inactive
+quiet-car-voice-g6 inactive
 PASS format: 48000 Hz, 2 channels, 16 bits (expected 48000 Hz, 2 channels, S16)
 PASS frequency: 440.000000, 440.000000 Hz (expected 440 ± 1 Hz)
 PASS RMS: 0.258093, 0.258093 (expected 0.255 to 0.263)

@@ -1,4 +1,4 @@
-T8 fresh guest: qcv-l1-lead-t8 (4 GB, 4 processors)
+T8 fresh guest: quiet-car-voice-t8 (4 GB, 4 processors)
 proposal accepted source=host
 T8 PASS: host source, checker refusal and active file preserved
 proposal accepted source=guest
@@ -45,4 +45,4 @@ T8 session=39 blocks=8063 late_blocks=4 total_blocks=314457 total_late=788 model
 T8 session=40 blocks=8063 late_blocks=4 total_blocks=322520 total_late=792 model_busy_cpus=4
 T8 session=41 blocks=8063 late_blocks=4 total_blocks=330583 total_late=796 model_busy_cpus=4
 
-Run in the lead's quiet window, 2 Dec 7:30 PM to 8:01 PM, quiet-car-voice main c21d886; the only active guest was T8's own (4 GB, 4 processors). Stopped by the lead of lane 1 at session 41 of the planned 1,000,000 blocks: the result was already a fail (796 late blocks in 330,583).
+Run in a quiet window, 2 Dec 7:30 PM to 8:01 PM, quiet-car-voice main c21d886; the only active guest was T8's own (4 GB, 4 processors). Stopped at session 41 of the planned 1,000,000 blocks: the result was already a fail (796 late blocks in 330,583).

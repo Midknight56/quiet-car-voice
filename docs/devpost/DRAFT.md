@@ -33,7 +33,7 @@ Market rules live in plain profile files. Only rules checked against their sourc
 
 ## Challenges
 
-Inside the QEMU emulator on a shared desktop PC, the engine was sometimes late. With the model running, 1,247 of 96,756 blocks were late; with no model, 328 were late. Late blocks rose and fell with load on the host PC, and a run with no model still had a 144 ms stall, so the next test is real hardware. [Timing results](../../evidence/4-M.md)
+Engine timing was measured inside the QEMU emulator on a shared desktop PC. With the model running and the host quiet, 10 of 24,189 blocks were late; with no model, 11 of 24,189. Once the emulator had warmed up, every setup had 3 or 4 late blocks per 8,063. While other programs loaded the PC, late blocks rose to 1,247 of 96,756 with the model and 328 with no model, so real hardware is the next test. [Timing results](../../evidence/4-M.md)
 
 Testing used QEMU guests with signal replay. No car or physical speaker was tested, and no legal certification is claimed. [Project limits](../../README.md#limits)
 

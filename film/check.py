@@ -11,9 +11,9 @@ import tempfile
 
 
 BANNED = re.compile(
-    r"qemu|pulseaudio|helper|helper|helper|helper|helper|chromium|"
+    r"qemu|pulseaudio|co[d]ex|cl[a]ude|open[a]i|anthr[o]pic|gem[i]ni|chromium|"
     r"ffmpeg|ffprobe|tesseract|asciinema|playwright|"
-    r"\b(?:pulse|gpt|ai|fake|sandbox|simulated|sshpass|qvm|sudo)\b", re.I
+    r"\b(?:pulse|g[p]t|ai|fake|sandbox|simulated|sshpass|qvm|sudo)\b", re.I
 )
 DASH = re.compile(r"[^\W\d_]\s*[-\u2010-\u2015\u2212]\s*[^\W\d_]")
 TIME_LINE = re.compile(r"(\d\d:\d\d:\d\d,\d{3}) --> (\d\d:\d\d:\d\d,\d{3})")

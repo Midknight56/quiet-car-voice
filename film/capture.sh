@@ -2,9 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
-machine=${1:?Provide a fresh machine named qcv-l1-sol-c-N}
+machine=${1:?Provide a fresh machine named quiet-car-voice-gN}
 out=${2:?Provide a new take folder outside the repository}
-[[ $machine =~ ^qcv-l1-sol-c-[0-9]+$ ]]
+[[ $machine =~ ^quiet-car-voice-g[0-9]+$ ]]
 out=$(realpath -m "$out")
 [[ "$out/" != "$root/"* && ! -e $out ]]
 mkdir -p "$out"

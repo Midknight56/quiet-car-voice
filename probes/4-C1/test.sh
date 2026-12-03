@@ -7,8 +7,8 @@ ROOT=$(cd "$probe_dir/../.." && pwd)
 shared=/mnt/d/Projects/qnx-entries/_shared/sound
 validators=/mnt/d/Projects/qnx-entries/qnx-virtio-snd
 case "$mode" in
-    direct) guest=l1-l1-sol-c-1 ;;
-    mix) guest=l1-l1-sol-c-2 ;;
+    direct) guest=quiet-car-voice-g6 ;;
+    mix) guest=quiet-car-voice-g7 ;;
     *) echo "Usage: bash test.sh [direct|mix]" >&2; exit 2 ;;
 esac
 

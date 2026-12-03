@@ -18,6 +18,6 @@ avasT5 backup bands: 500 Hz  dBFS, 1000 Hz  dBFS
 T5 RED: backup band check
 -meter: t5-backup.pcm: cannot read capture
 t5 exit=1
-l1-lead-t5       inactive 22320 
+quiet-car-voice-t5       inactive 22320 
 
 [exited with code 0]

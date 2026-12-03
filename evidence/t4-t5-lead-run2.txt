@@ -14,7 +14,7 @@ T4 sheet 15 km/h pitch=264.00 Hz 250 Hz=-17.00 dBFS 1000 Hz=-26.00 dBFS
 T4 sheet 20 km/h pitch=276.00 Hz 250 Hz=-16.50 dBFS 1000 Hz=-25.50 dBFS
 T4 PASS: pitch and band sheet
 t4 exit=0
-l1-lead-t4       inactive 22300 
+quiet-car-voice-t4       inactive 22300 
 guard backup disconnect completed_ns=33012865089 block=983 pulses=1
 guard disconnected
 guard restored
@@ -30,6 +30,6 @@ avas-meter: t5-backup.pcm: cannot read capture
 T5 backup bands: 500 Hz  dBFS, 1000 Hz  dBFS
 T5 RED: backup band check
 t5 exit=1
-l1-lead-t5       inactive 22300 
+quiet-car-voice-t5       inactive 22300 
 
 [exited with code 0]

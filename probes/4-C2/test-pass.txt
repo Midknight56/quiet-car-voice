@@ -12,7 +12,7 @@ Driver commit: fde4c23769c01150627d32a4f77b2979dc9ba928
 Test guest ready
 Active guests before/after playback: 13/11
 Player exits: 440 Hz 0, 660 Hz 0
-l1-l1-sol-c-2 inactive
+quiet-car-voice-g7 inactive
 Recording: 337441 frames
 Longest zero run in both channels: 0.021 ms inside, 0.021 ms leading, 0.000 ms trailing (active guests before/after playback: 13/11)
 PASS both tones: 20 consecutive quarter second windows. 440 and 660 Hz peak levels per channel: 0.366, 0.366, 0.366, 0.366

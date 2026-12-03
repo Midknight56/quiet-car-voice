@@ -18,7 +18,7 @@ Run this in the Linux shell from the repository root. Set the sound driver folde
 source ~/qnx800/qnxsdp-env.sh
 export QCV_SOUND_DIR=/mnt/d/Projects/qnx-entries/qnx-virtio-snd/build
 film_dir=/mnt/d/Projects/qnx-entries/_data/quiet-car-voice/film
-bash film/capture.sh qcv-l1-sol-c-73 "$film_dir/take-03"
+bash film/capture.sh quiet-car-voice-g8 "$film_dir/take-03"
 python3 -B film/render.py "$film_dir/take-03" evidence/film "$film_dir/quiet-car-voice.mp4"
 python3 -B film/check.py "$film_dir/quiet-car-voice.mp4" --evidence evidence/film
 python3 -B -m unittest discover -s film -p test_check.py -v

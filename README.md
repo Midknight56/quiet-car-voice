@@ -39,6 +39,6 @@ To run the full suite, use `bash scripts/gate.sh`. It starts its own guests. The
 
 Testing used QEMU guests with signal replay. No car or physical speaker was tested. Digital captures do not measure the sound level around a car. Some market rules still need source checks. No legal certification is claimed.
 
-The final T5 takeover timing check and the T8 target of zero late blocks are pending a quiet test window.
+Engine timing was measured inside the QEMU emulator on a shared desktop PC. With the model running and the host quiet, 10 of 24,189 blocks were late; with no model, 11 of 24,189. Once the emulator had warmed up, every setup had 3 or 4 late blocks per 8,063. While other programs loaded the PC, late blocks rose to 1,247 of 96,756 with the model and 328 with no model. The target of 0 late blocks in 1,000,000 is not met here, and real hardware is the next test. [Timing results](evidence/4-M.md)
 
 [Design](docs/DESIGN-FILE.md) · [Build](BUILD.md) · [Licence](LICENSE)
