@@ -16,4 +16,4 @@ T5 captures to separate files in guest memory.
 [active guests at start=1 end=1] T5 vehicle after engine stop: above band quiet, park quiet, backup gap=5148826 ns limit=10666666 ns
 T5 vehicle band PASS
 
-Run in the lead's quiet window, 2 Dec 7:23 PM to 7:24 PM, quiet-car-voice main 2fff86c; the only active guest was T5's own.
+Run in a quiet window, 2 Dec 7:23 PM to 7:24 PM, quiet-car-voice main 2fff86c; the only active guest was T5's own.

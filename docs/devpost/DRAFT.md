@@ -7,7 +7,7 @@ A warning sound engine for quiet electric cars on QNX, with a guard that takes o
 
 **Technological Implementation.** The sound engine runs as a real time process and sends a pulse to a separate guard after every block. The guard runs at a higher priority, and when the pulses stop while a warning is needed it plays a backup tone. It took over within the limit in all 1000 forced engine stops. [Check it](../../evidence/t5-quiet.txt)
 
-**Design.** A studio page lets a sound designer change the car's speed, hear the warning, see which pitches it holds and export a sheet of checked and open rules. The market test passed with 12 captures. [Check it](../../evidence/t6-t7-lead-main.txt)
+**Design.** A studio page lets a sound designer change the car's speed, hear the warning, see which pitches it holds and export a sheet of checked and open rules. The market test passed with 12 captures. [Check it](../../evidence/t6-t7-run.txt)
 
 **Potential Impact.** The people who need this sound most are blind and visually impaired pedestrians. US regulators expect 2,464 injuries to pedestrians and cyclists over the life of one model year's fleet of quiet hybrid and electric cars when they cannot be heard, and their rule asks for sound in reverse, when stopped and at low speed. The guard covers a stopped engine so that sound does not drop out. [Check it](../../evidence/problem-size.md)
 
@@ -19,9 +19,9 @@ A quiet electric car must make a warning sound at low speed so people nearby can
 
 ## What it does
 
-The engine reads speed and gear from a vehicle signal device and plays the warning through the sound card. Its pitch rises with speed: 240, 252, 264 and 276 Hz at 5, 10, 15 and 20 km/h. [Pitch results](../../evidence/t4-lead-main.txt)
+The engine reads speed and gear from a vehicle signal device and plays the warning through the sound card. Its pitch rises with speed: 240, 252, 264 and 276 Hz at 5, 10, 15 and 20 km/h. [Pitch results](../../evidence/t4-pitch-run.txt)
 
-The studio page shows the speed, the pitches in the sound and the rules each market profile checks. A designer can pick a preset, change it and export a sheet. [Studio checks](../../evidence/t6-t7-lead-main.txt)
+The studio page shows the speed, the pitches in the sound and the rules each market profile checks. A designer can pick a preset, change it and export a sheet. [Studio checks](../../evidence/t6-t7-run.txt)
 
 ## How it was built
 

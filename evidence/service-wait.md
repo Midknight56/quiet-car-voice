@@ -1,4 +1,4 @@
-# Programs wait for their services (lead note 5)
+# Programs wait for their services
 
 Engine waits for `/dev/vehicle` and the guard name; the replay writer waits for `/dev/vehicle` (50 ms steps, 8 s limit, `include/avas_wait.h`). Host case 4-W: a missing path fails after its deadline (not at once), a path made 0.3 s later opens.
 
