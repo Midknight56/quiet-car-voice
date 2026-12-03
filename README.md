@@ -34,7 +34,7 @@ bash scripts/demo.sh
 
 A saved run shows the studio page answering and the four services and the sound service running on the guest: [demo run](evidence/demo-run.txt).
 
-To run the full suite, use `bash scripts/gate.sh`. It starts its own guests. The last full run from a fresh boot passed all 11 rows while 8 to 13 guests ran on the PC: [full test run](evidence/gate-8674dfe.md). Its T8 row checks a model draft and plays one short session under model load; `T8_SMOKE=0 bash scripts/gate.sh` runs the million block timing instead, which is not met inside the emulator (see Limits). The designer test needs a model file and the sound test needs the shared sound driver; [Build and run](BUILD.md) says where each comes from.
+To run the full suite, use `bash scripts/gate.sh`. It starts its own guests. The last full run from a fresh boot passed all 11 rows while 8 to 13 guests ran on the PC: [full test run](evidence/gate-8674dfe.md). Its T8 row checks a model draft and a 2 second warning under model load for gaps a listener could hear; the long version runs on its own (see Limits). The designer test needs a model file and the sound test needs the shared sound driver; [Build and run](BUILD.md) says where each comes from.
 
 ## Check it
 
@@ -47,6 +47,6 @@ To run the full suite, use `bash scripts/gate.sh`. It starts its own guests. The
 
 Testing used QEMU guests with signal replay. No car or physical speaker was tested. Digital captures do not measure the sound level around a car. Some market rules still need source checks. No legal certification is claimed.
 
-Inside the QEMU emulator on a shared desktop PC, the engine's block timing follows the load of the host PC, so the engine's own target of 0 late blocks in 1,000,000 is left for real hardware; the guard covers a missed block in the meantime. [Emulator timing notes](evidence/4-M.md)
+Inside the QEMU emulator on a shared desktop PC, the engine's block timing follows the load of the host PC, so the engine's own target of 0 late blocks in 1,000,000 is left for real hardware; the guard covers a missed block in the meantime. [Emulator timing notes](evidence/4-M.md) In a 30 minute run under model load, with 6 to 13 guests on the PC, the warning played all 337,500 blocks; the recording had 2 gaps a listener could hear, of 58.563 ms and 22.625 ms, both when the device fell behind and the engine replaced queued blocks. [30 minute check](evidence/t8-audible.md)
 
 [Design](docs/DESIGN-FILE.md) · [Build](BUILD.md) · [Licence](LICENSE)
