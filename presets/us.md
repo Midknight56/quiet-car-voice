@@ -16,8 +16,8 @@ Its levels are digital. A calibrated physical test is needed for acoustic levels
 | --- | --- |
 | Project band check | Checked at design approval |
 | Upper speed bound | Configured in the profile |
-| Lower speed bound, pitch rise, low band and pause | Unchecked |
-| Standstill requirement and acoustic band table options | Unchecked |
-| Acoustic limit and actual acoustic levels | Unchecked |
+| Lower speed bound, pitch rise, low band and pause | Open: needs source check |
+| Standstill requirement and acoustic band table options | Open: needs source check |
+| Acoustic limit and actual acoustic levels | Open: needs source check |
 
 The engine and backup results for the latest run are in the T6 output.

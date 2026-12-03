@@ -98,6 +98,7 @@ function display(state) {
             const value = document.createElement("dd");
             name.textContent = label;
             value.textContent = status;
+            value.dataset.open = String(status.startsWith("Open"));
             row.append(name, value);
             return row;
         }));

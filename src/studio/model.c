@@ -342,15 +342,15 @@ static void rules(struct rule out[rule_count])
     out[0] = (struct rule){ "Design and project band check", "Passed" };
     out[1] = (struct rule){ "Speed limit", "Configured" };
     out[2] = (struct rule){ "Pitch rise", isfinite(p->pitch_min_pct) &&
-        isfinite(p->pitch_from_kmh) && isfinite(p->pitch_to_kmh) ? "Passed" : "Unchecked" };
-    out[3] = (struct rule){ "Low band", isfinite(p->required_low_band_max_hz) ? "Passed" : "Unchecked" };
-    out[4] = (struct rule){ "Pause rule", p->pause_prohibited < 0 ? "Unchecked" :
+        isfinite(p->pitch_from_kmh) && isfinite(p->pitch_to_kmh) ? "Passed" : "Open: needs source check" };
+    out[3] = (struct rule){ "Low band", isfinite(p->required_low_band_max_hz) ? "Passed" : "Open: needs source check" };
+    out[4] = (struct rule){ "Pause rule", p->pause_prohibited < 0 ? "Open: needs source check" :
         p->pause_prohibited ? "Pause prohibited" : "Pause allowed" };
     out[5] = (struct rule){ "Acoustic level", "Physical test needed" };
     out[6] = (struct rule){ "Lower speed bound",
-        isfinite(p->speed_min_exclusive_kmh) ? "Configured" : "Unchecked" };
+        isfinite(p->speed_min_exclusive_kmh) ? "Configured" : "Open: needs source check" };
     out[7] = (struct rule){ "Acoustic limit",
-        isfinite(p->forward_max_dba) ? "Configured" : "Unchecked" };
+        isfinite(p->forward_max_dba) ? "Configured" : "Open: needs source check" };
 }
 
 static const avas_measurement *spectrum(void)

@@ -18,7 +18,7 @@ Its levels are digital. A calibrated physical test is needed for acoustic levels
 | Pitch rise and low band | Checked from the design |
 | Lower and upper speed bounds | Configured in the profile |
 | Pause | Profile says prohibited. Vehicle behaviour is unchecked. |
-| Standstill permission, acoustic minima and band table values | Unchecked |
-| Actual forward and reverse acoustic levels | Unchecked. A physical test is needed. |
+| Standstill permission, acoustic minima and band table values | Open: needs source check |
+| Actual forward and reverse acoustic levels | Open: needs source check. A physical test is needed. |
 
 The engine and backup results for the latest run are in the T6 output.

@@ -24,7 +24,7 @@ async (stage) => {
         await until(() => text("#rules").includes("Physical test needed"), "Acoustic rule remains open");
         change("#preset", "city");
         await until(() => !get("#apply").disabled && text("#market") === "US FMVSS 141", "US market");
-        await until(() => text("#rules").includes("Unchecked"), "Unknown US rule");
+        await until(() => text("#rules").includes("Open: needs source check"), "Unknown US rule");
         change("#preset", "glass");
         await until(() => !get("#apply").disabled && text("#market") === "UN R138, 01 series", "Return to UN preset");
         const design = get("#design").value;

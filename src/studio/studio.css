@@ -59,3 +59,4 @@ textarea { display: block; width: 100%; resize: vertical; font-family: ui-monosp
   .health { gap: 6px; }
   .plot .scale { font-size: .7rem; }
 }
+#rules dd[data-open=true] { color: #9fb3c8; font-style: italic; }

@@ -44,7 +44,7 @@ def check_sheet(base, market):
             "Market": "US FMVSS 141",
             "Market speed limit km/h": "30",
             **dict.fromkeys(("Pitch rise", "Low band", "Pause rule",
-                             "Lower speed bound", "Acoustic limit"), "Unchecked"),
+                             "Lower speed bound", "Acoustic limit"), "Open: needs source check"),
         })
     for key, value in expected.items():
         assert [row for row in rows if row[0] == key] == [[key, value]], key
