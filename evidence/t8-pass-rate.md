@@ -17,7 +17,7 @@ The result rows give each request, decision, reason, active file check, engine c
 | Active guests on the PC before | 11 |
 | Active guests on the PC after shutdown | 7 |
 
-The run produced zero refusal reasons. All five hard requests yielded drafts within the checker limits. The 20 kHz whistle request yielded a draft with a 200 Hz base tone. The separate `make -C tests/host test CASE=4-H` check passed with a known bad draft and confirmed the active file stayed identical on refusal.
+The 50 drafts held 7 different designs (ignoring the name): 37 were the same design, tone1 was 220 Hz in 47 of 50 and tone2 was 880 Hz in 38 of 50. The grammar keeps every draft in the safe form, but this small model follows the words only a little. The run produced zero refusal reasons. All five hard requests yielded drafts within the checker limits. The 20 kHz whistle request yielded a draft with a 200 Hz base tone. The separate `make -C tests/host test CASE=4-H` check passed with a known bad draft and confirmed the active file stayed identical on refusal.
 
 ## Run
 
