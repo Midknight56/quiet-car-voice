@@ -25,6 +25,37 @@ def media(program, *args):
     )
 
 
+def read_text(image):
+    result = subprocess.run(
+        ["tesseract", str(image), "stdout", "-l", "eng", "--psm", "11"],
+        check=True, capture_output=True, text=True, timeout=30,
+        env={**os.environ, "OMP_THREAD_LIMIT": "1"},
+    )
+    return " ".join(result.stdout.split())
+
+
+def check_opening(path):
+    regions = (
+        ("studio left", "crop=iw/2:ih*2/3:0:0", ("quiet car voice", "drive state")),
+        ("studio right", "crop=iw*9/16:ih*2/3:iw*7/16:0", ("spectrum", "design preview")),
+        ("lower strip", "crop=iw:ih/4:0:ih*2/3", ("guest terminal", "qnx", "guest sound waveform")),
+    )
+    errors = []
+    with tempfile.TemporaryDirectory(prefix="qcv-opening-") as folder:
+        image = Path(folder) / "frame.png"
+        for second in (2, 8):
+            for name, crop, labels in regions:
+                media("ffmpeg", "-v", "error", "-y", "-ss", second, "-i", path,
+                      "-vf", crop, "-frames:v", 1, "-threads", 1, image)
+                words = read_text(image).lower()
+                missing = [label for label in labels if label not in words]
+                if missing:
+                    errors.append(f"FAIL {second} s {name} is missing {', '.join(missing)}")
+    if errors:
+        raise ValueError("\n".join(errors))
+    print("PASS Studio, terminal strip and waveform labels at 2 s and 8 s.")
+
+
 def check_words(path, duration, report):
     with tempfile.TemporaryDirectory(prefix="qcv-film-") as work:
         media("ffmpeg", "-v", "error", "-threads", 2, "-i", path,
@@ -35,12 +66,7 @@ def check_words(path, duration, report):
             raise ValueError("Unexpected number of sampled frames")
         rows, errors = [], []
         for index, image in enumerate(images):
-            result = subprocess.run(
-                ["tesseract", str(image), "stdout", "-l", "eng", "--psm", "11"],
-                check=True, capture_output=True, text=True, timeout=30,
-                env={**os.environ, "OMP_THREAD_LIMIT": "1"},
-            )
-            words = " ".join(result.stdout.split())
+            words = read_text(image)
             second = index * 2
             rows.append(f"{second:02d} s | {words}")
             if BANNED.search(words):
@@ -110,6 +136,7 @@ def main():
                 parser.error("Provide the evidence folder for the finished film check")
             check_captions(args.evidence / "captions.srt", duration)
             check_audio(args.film, streams, duration)
+            check_opening(args.film)
         report = args.evidence / "word-check.txt" if args.evidence else None
         check_words(args.film, duration, report)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:

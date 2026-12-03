@@ -1,15 +1,22 @@
 """Exercise the film word check with actual video frames."""
 
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 
-from check import check_captions
+from check import check_captions, check_opening
 
 
 CHECKER = Path(__file__).with_name("check.py")
+
+
+class FilmOpeningTest(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("QCV_TEST_FILM"), "Set QCV_TEST_FILM to a finished film")
+    def test_opening_shows_the_studio(self):
+        check_opening(Path(os.environ["QCV_TEST_FILM"]))
 
 
 class FilmWordsTest(unittest.TestCase):

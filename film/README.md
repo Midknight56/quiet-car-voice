@@ -1,6 +1,8 @@
 # Quiet Car Voice film
 
-The film opens on a fresh QNX guest. It shows the terminal while the vehicle signals, guard and engine start. The title appears over the live session.
+The film opens on the studio. Its title, drive controls and design preview fill the top of the picture for ten seconds. The guest terminal runs below while the vehicle signals, guard and engine start.
+
+The waveform beside the terminal shows 25 ms of the left channel from the guest sound recording. It uses the same clock as the soundtrack. The line stays flat while the guest is quiet. The edit holds the first saved studio picture until its recorded time, then follows the saved studio frames.
 
 The studio runs on guest port 8080. The browser records the forwarded page without a window or speaker output. It sets 5 km/h, selects City hum and checks that the studio saved it. The engine loads the saved design live. The browser then sets 10, 15 and 20 km/h through the same slider and waits for the vehicle record after each change. The spectrum on the page is the design preview. The soundtrack comes from the guest sound device.
 
@@ -12,9 +14,9 @@ The words scene follows the guard takeover. A separate fresh QNX guest shows the
 
 The edit inserts this scene before the original table and preserves the original live picture. It aligns the new device recording with the engine cue and checks both pitches on both channels of the finished film. The final table keeps the measurements from the first take.
 
-[Captions](../evidence/film/captions.srt) follow the words and times in the film. [Startup](../evidence/film/01-startup.png), [studio](../evidence/film/02-studio.png), [backup](../evidence/film/03-backup.png) and [words](../evidence/film/04-words.png) come from the finished live scenes. The [first capture check](../evidence/film/capture-check.txt), [words scene check](../evidence/film/words-check.txt) and [export check](../evidence/film/words-export.txt) give the measured values. The [word check](../evidence/film/word-check.txt) reads one frame every two seconds.
+[Film evidence](../evidence/film/README.md) lists the export and the steps to rebuild it from the saved takes. The [captions](../evidence/film/captions.srt) follow the words and times in the film.
 
-## Repeat
+## Capture again
 
 Run this in the Linux shell from the repository root. The saved words take used sound driver revision `55833d1`. The commands build that revision in a temporary folder. The capture needs the terminal recorder, image library, terminal renderer and terminal driver installed. The export needs the video encoder, media probe, text reader and DejaVu fonts. Use a fresh guest name and a fresh take folder on each run.
 
@@ -25,11 +27,16 @@ git -C /mnt/d/Projects/qnx-entries/qnx-virtio-snd archive 55833d1 | tar -x -C "$
 bash "$sound_src/scripts/build.sh"
 export QCV_SOUND_DIR="$sound_src/build"
 film_dir=/mnt/d/Projects/qnx-entries/_data/quiet-car-voice/film
-bash film/capture-words.sh quiet-car-voice-g25 "$film_dir/words-next"
-python3 -B film/words_render.py "$film_dir/quiet-car-voice.mp4" "$film_dir/words-next" \
-    evidence/film "$film_dir/quiet-car-voice-words.mp4"
-python3 -B film/check.py "$film_dir/quiet-car-voice-words.mp4" --evidence evidence/film
-python3 -B -m unittest discover -s film -p test_check.py -v
+work=$(mktemp -d "$film_dir/capture.XXXXXX")
+mkdir "$work/base" "$work/finished"
+bash film/capture-words.sh quiet-car-voice-g25 "$work/words"
+python3 -B film/render.py "$film_dir/take-02" "$work/base" "$work/base.mp4"
+python3 -B film/words_render.py "$work/base.mp4" "$work/words" \
+    "$work/finished" "$work/quiet-car-voice-words.mp4" \
+    --source-captions "$work/base/captions.srt"
+python3 -B film/check.py "$work/quiet-car-voice-words.mp4" --evidence "$work/finished"
+QCV_TEST_FILM="$work/quiet-car-voice-words.mp4" \
+    python3 -B -m unittest discover -s film -p test_check.py -v
 ```
 
 The words capture checks the pinned model with the project fetch script. By default it keeps the checked model in the media folder. Set `QCV_FILM_MODEL_CACHE` to the folder of an existing copy to reuse it. The capture script stops its guest before the export. Keep raw takes and finished films in the media folder outside the repository.

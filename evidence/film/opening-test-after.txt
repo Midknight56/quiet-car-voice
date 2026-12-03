@@ -1,0 +1,12 @@
+test_opening_shows_the_studio (test_check.FilmOpeningTest.test_opening_shows_the_studio) ... ok
+test_banned_word_in_second_sample_fails (test_check.FilmWordsTest.test_banned_word_in_second_sample_fails) ... ok
+test_clean_frames_pass (test_check.FilmWordsTest.test_clean_frames_pass) ... ok
+test_final_caption_can_end_at_rounded_video_duration (test_check.FilmWordsTest.test_final_caption_can_end_at_rounded_video_duration) ... ok
+test_model_command_in_second_sample_fails (test_check.FilmWordsTest.test_model_command_in_second_sample_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.692s
+
+OK
+PASS Studio, terminal strip and waveform labels at 2 s and 8 s.
+PASS 1 caption blocks
