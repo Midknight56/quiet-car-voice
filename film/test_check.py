@@ -6,6 +6,8 @@ import sys
 import tempfile
 import unittest
 
+from check import check_captions
+
 
 CHECKER = Path(__file__).with_name("check.py")
 
@@ -37,12 +39,28 @@ class FilmWordsTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, output)
         self.assertIn("FAIL Blocked word at 2 s", output)
 
+    def test_model_command_in_second_sample_fails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            result = self.screen(folder, "llama-completion")
+        output = result.stdout + result.stderr
+        self.assertNotEqual(result.returncode, 0, output)
+        self.assertIn("FAIL Blocked word at 2 s", output)
+
     def test_clean_frames_pass(self):
         with tempfile.TemporaryDirectory() as folder:
             result = self.screen(folder, "Guard takes over")
         output = result.stdout + result.stderr
         self.assertEqual(result.returncode, 0, output)
         self.assertIn("PASS 2 frames at 2 s intervals", output)
+
+    def test_final_caption_can_end_at_rounded_video_duration(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "captions.srt"
+            path.write_text("1\n00:00:00,000 --> 00:01:09,667\nQuiet Car Voice\n", encoding="utf-8")
+            check_captions(path, 69.666667)
+            path.write_text("1\n00:00:00,000 --> 00:01:09,668\nQuiet Car Voice\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Invalid interval"):
+                check_captions(path, 69.666667)
 
 
 if __name__ == "__main__":
