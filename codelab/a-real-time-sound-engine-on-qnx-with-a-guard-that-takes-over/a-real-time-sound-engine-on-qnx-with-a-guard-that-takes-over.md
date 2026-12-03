@@ -44,7 +44,7 @@ Start a fresh guest with [the guest launcher](../../tools/qvm). It writes audio 
 ```bash
 guest=${QCV_LAB_GUEST:-qcv-lab-$$}
 boot_log=build/codelab/boot.log
-until bash tools/qvm up "$guest" --sound >"$boot_log" 2>&1; do
+until bash tools/qvm up "$guest" --sound -- -no-reboot >"$boot_log" 2>&1; do
     if ! grep -Eq 'limit reached|only .* MB free|lock busy' "$boot_log"; then
         bash tools/qvm down "$guest"
         exit 1
@@ -126,8 +126,6 @@ Duration: 02:00
 
 ```bash
 grep -E '^#define AVAS_(ENGINE_PRIORITY|GUARD_PRIORITY|BLOCK_PULSE) ' include/avas_msgs.h
-bash tools/qvm down "$guest"
-trap - EXIT
 ```
 
 ```text
@@ -138,4 +136,28 @@ trap - EXIT
 
 Priority 62 lets the guard run ahead of the engine at priority 60 when both can run on the same core. The engine sends a block pulse, a short message with code 1, after each successful write. Its value carries a sequence number and three flags. They tell the guard if the input is old, if the block has sound and if sound is required. If sound is required and the pulse is missing or the block is silent, the guard can write the backup sound.
 
-Read the [pulse fields](../../include/avas_msgs.h), the [engine loop](../../src/engine/main.c) and the [guard deadline rule](../../src/guard/watch.h). The guest is down and the three capture files remain on the host.
+Read the [pulse fields](../../include/avas_msgs.h), the [engine loop](../../src/engine/main.c) and the [guard deadline rule](../../src/guard/watch.h). The three capture files remain on the host.
+
+## Check the service order after a reboot
+
+Duration: 03:00
+
+Install the three services and the [boot script](../../conf/start_avas.sh). Stop the guest and start it again with the same disk. The image runs the script on startup. The script waits for `/dev/vehicle` before starting the guard. It waits for the `avas_guard` name before starting the engine.
+
+```bash
+bash scripts/deploy.sh "$guest" --boot
+bash tools/qvm sudo "$guest" 'on -d shutdown -q </dev/null >/dev/null 2>&1'
+for attempt in {1..15}; do
+    state=$(bash tools/qvm list | awk -v guest="$guest" '$1 == guest { print $2 }')
+    if [[ $state == inactive ]]; then break; fi
+    sleep 1
+done
+test "$state" = inactive
+bash tools/qvm down "$guest"
+bash tools/qvm up "$guest" --keep -- -no-reboot >"$boot_log" 2>&1
+bash tests/target/t12-boot-order.sh "$guest"
+bash tools/qvm down "$guest"
+trap - EXIT
+```
+
+The check reads the launch log from this boot and checks the three running priorities. The vehicle starts at priority 10 and runs at the engine's priority of 60 while serving its reads. The guard runs at priority 62. The boot session sends sound to files in guest memory. The engine runs one capture session of up to one hour.
