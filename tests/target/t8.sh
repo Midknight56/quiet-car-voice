@@ -49,15 +49,32 @@ qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 tests/target/t8-ab-cpu.c 
 qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 tests/target/t8-memload.c -o "$out/t8-memload"
 
 owns_guest=0
+collect_logs=0
 audio_module=
 recorder=
 own_server=0
 guest_count() {
     bash "$ROOT/tools/qvm" list | awk '$2 == "active" { count++ } END { print count+0 }'
 }
+save_guest_logs() {
+    local file partial
+    for file in guard.log guard-errors.log engine.log engine-errors.log late.blocks; do
+        partial=$take/$file.partial
+        if timeout 5s bash "$ROOT/tools/qvm" ssh "$vm" "cat /tmp/qcv/t8/$file" \
+            >"$partial" 2>>"$take/evidence-fetch.log" && mv "$partial" "$take/$file"; then
+            continue
+        fi
+        if [[ ! -s $partial ]]; then rm -f "$partial"; fi
+        printf 'T8 could not save %s\n' "$file" >&2
+    done
+}
 stop_guest() {
     if (( owns_guest )); then
         local guests
+        if (( collect_logs )); then
+            collect_logs=0
+            save_guest_logs
+        fi
         bash "$ROOT/tools/qvm" down "$vm" >/dev/null || return 1
         guests=$(bash "$ROOT/tools/qvm" list) || return 1
         if awk -v name="$vm" '$1 == name && $2 == "active" { active=1 } END { exit !active }' <<<"$guests"; then
@@ -178,6 +195,7 @@ if (( record )); then
 else
     mode="1:$setup"
 fi
+collect_logs=$record
 bash "$ROOT/tools/qvm" sudo "$vm" sh /tmp/qcv/t8/t8-start.sh "$mode"
 interval=45
 if [[ $mode == 1:* || $seconds == 2 ]]; then interval=2; fi
