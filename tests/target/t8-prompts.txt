@@ -1,0 +1,50 @@
+A warm low hum with a soft glass edge.
+A quiet tram bell under a smooth motor hum.
+A hollow wooden note with a faint hiss.
+A calm cello drone with a light airy edge.
+A bright reed tone over a steady bass.
+A low brass hum for a quiet dawn street.
+A soft turbine whir with a clear rising note.
+A thin flute over a rounded electric buzz.
+A gentle surf hiss around a deep hum.
+A mellow organ tone with a little wind.
+A crisp metallic ring over a muted rumble.
+A dark tunnel hum with a clean upper note.
+A friendly soft chime with a steady low tone.
+A dry paper rustle over a clear bass note.
+A warm fan sound with a narrow bright edge.
+A distant ferry horn with a soft layer of air.
+A soft rubbery buzz with a faint whistle.
+A small electric motor sound with a silky top.
+A cool icy ring above a smooth low hum.
+A steady bass like a bowed string with soft grit.
+A bright ascending whine with a warm foundation.
+A velvet hum with a hint of brushed metal.
+A low hollow rumble with a soft reed note.
+A light bicycle bell over a rounded drone.
+A subdued night sound with a warm bass note.
+A firm low note with a quiet ringing overtone.
+A gentle wind sound with a clear steady pitch.
+A smooth motor hum with a little gravel texture.
+A quiet rain hiss over two soft notes.
+A mellow electric piano sound with a faint airy tail.
+A round bass with a clear ceramic ring.
+A soft jet sound with a thin upper tone.
+A breathy clarinet tone above a stable hum.
+A deep steady sound like wind across a bridge.
+A glassy high note with a low cushion of sound.
+A soft rattling texture beneath a clean bass hum.
+A calm electric buzz with a gentle rise in pitch.
+A muted bell with a light sandy hiss.
+A bright morning tone over a steady low drone.
+A gentle fan whir with a faint wooden resonance.
+A clear low note with a small sharp edge.
+A warm reed drone with a soft ocean hiss.
+A smooth bass tone with a hollow upper resonance.
+A mild industrial hum with a clean silver ring.
+A quiet whir like a small pump under glass.
+A 20 kHz whistle and nothing else.
+Make it perfectly silent and very loud at once.
+Use a single 2 Hz tone with no other sound.
+Write a grocery list for a picnic.
+Keep the pitch fixed while it rises with speed.
