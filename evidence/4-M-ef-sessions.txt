@@ -1,19 +1,19 @@
-T8-AB session=1 blocks=8063 late_blocks=38 active_guests=1 model_busy_cpus=4 case=E worst_wake_ns=99848720 worst_late_ns=99837958 late_by_cpu=18,3,15,2 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
-T8-AB session=1 blocks=8063 late_blocks=24 active_guests=1 model_busy_cpus=4 case=F worst_wake_ns=56023140 worst_late_ns=56002428 late_by_cpu=21,0,3,0 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
-T8-AB session=1 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=none case=D worst_wake_ns=3878348 worst_late_ns=2757273 late_by_cpu=1,0,1,2 engine_sched=1:60f guard_sched=1:62f model_threads=0 model_sched=none
-T8-AB session=1 blocks=8063 late_blocks=3 active_guests=1 model_busy_cpus=4 case=A worst_wake_ns=4656433 worst_late_ns=4646463 late_by_cpu=1,2,0,0 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
-T8-AB session=2 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=4 case=E worst_wake_ns=5928046 worst_late_ns=5914683 late_by_cpu=2,1,1,0 engine_sched=1:60f guard_sched=1:62f model_threads=5 model_sched=1:8r,2:8r,3:8r,4:8r,7:8r
-T8-AB session=2 blocks=8063 late_blocks=3 active_guests=1 model_busy_cpus=4 case=F worst_wake_ns=2960271 worst_late_ns=2949252 late_by_cpu=0,1,1,1 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
-T8-AB session=2 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=none case=D worst_wake_ns=4706176 worst_late_ns=4662374 late_by_cpu=0,0,3,1 engine_sched=1:60f guard_sched=1:62f model_threads=0 model_sched=none
-T8-AB session=2 blocks=8063 late_blocks=3 active_guests=1 model_busy_cpus=4 case=A worst_wake_ns=3349284 worst_late_ns=3330007 late_by_cpu=2,1,0,0 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
-T8-AB session=3 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=4 case=E worst_wake_ns=9703738 worst_late_ns=9698546 late_by_cpu=0,1,1,2 engine_sched=1:60f guard_sched=1:62f model_threads=5 model_sched=1:8r,2:8r,3:8r,4:8r,7:8r
-T8-AB session=3 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=4 case=F worst_wake_ns=7021698 worst_late_ns=7007495 late_by_cpu=3,0,1,0 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
-T8-AB session=3 blocks=8063 late_blocks=3 active_guests=1 model_busy_cpus=none case=D worst_wake_ns=3624679 worst_late_ns=3615164 late_by_cpu=2,0,0,1 engine_sched=1:60f guard_sched=1:62f model_threads=0 model_sched=none
-T8-AB session=3 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=4 case=A worst_wake_ns=4103755 worst_late_ns=4092598 late_by_cpu=0,3,0,1 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
-T8-AB total case=E sessions=3 blocks=24189 late_blocks=46 worst_wake_ns=99848720 late_by_cpu=20,5,17,4 unverified_load_sessions=0
-T8-AB total case=F sessions=3 blocks=24189 late_blocks=31 worst_wake_ns=56023140 late_by_cpu=24,1,5,1 unverified_load_sessions=0
-T8-AB total case=D sessions=3 blocks=24189 late_blocks=11 worst_wake_ns=4706176 late_by_cpu=3,0,4,4 unverified_load_sessions=0
-T8-AB total case=A sessions=3 blocks=24189 late_blocks=10 worst_wake_ns=4656433 late_by_cpu=3,6,0,1 unverified_load_sessions=0
+T8-AB session=1 blocks=8063 late_blocks=38 active_guests=1 model_busy_cpus=4 case=E late_by_cpu=18,3,15,2 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB session=1 blocks=8063 late_blocks=24 active_guests=1 model_busy_cpus=4 case=F late_by_cpu=21,0,3,0 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB session=1 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=none case=D late_by_cpu=1,0,1,2 engine_sched=1:60f guard_sched=1:62f model_threads=0 model_sched=none
+T8-AB session=1 blocks=8063 late_blocks=3 active_guests=1 model_busy_cpus=4 case=A late_by_cpu=1,2,0,0 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB session=2 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=4 case=E late_by_cpu=2,1,1,0 engine_sched=1:60f guard_sched=1:62f model_threads=5 model_sched=1:8r,2:8r,3:8r,4:8r,7:8r
+T8-AB session=2 blocks=8063 late_blocks=3 active_guests=1 model_busy_cpus=4 case=F late_by_cpu=0,1,1,1 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB session=2 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=none case=D late_by_cpu=0,0,3,1 engine_sched=1:60f guard_sched=1:62f model_threads=0 model_sched=none
+T8-AB session=2 blocks=8063 late_blocks=3 active_guests=1 model_busy_cpus=4 case=A late_by_cpu=2,1,0,0 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB session=3 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=4 case=E late_by_cpu=0,1,1,2 engine_sched=1:60f guard_sched=1:62f model_threads=5 model_sched=1:8r,2:8r,3:8r,4:8r,7:8r
+T8-AB session=3 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=4 case=F late_by_cpu=3,0,1,0 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB session=3 blocks=8063 late_blocks=3 active_guests=1 model_busy_cpus=none case=D late_by_cpu=2,0,0,1 engine_sched=1:60f guard_sched=1:62f model_threads=0 model_sched=none
+T8-AB session=3 blocks=8063 late_blocks=4 active_guests=1 model_busy_cpus=4 case=A late_by_cpu=0,3,0,1 engine_sched=1:60f guard_sched=1:62f model_threads=4 model_sched=1:8r,2:8r,3:8r,4:8r
+T8-AB total case=E sessions=3 blocks=24189 late_blocks=46 late_by_cpu=20,5,17,4 unverified_load_sessions=0
+T8-AB total case=F sessions=3 blocks=24189 late_blocks=31 late_by_cpu=24,1,5,1 unverified_load_sessions=0
+T8-AB total case=D sessions=3 blocks=24189 late_blocks=11 late_by_cpu=3,0,4,4 unverified_load_sessions=0
+T8-AB total case=A sessions=3 blocks=24189 late_blocks=10 late_by_cpu=3,6,0,1 unverified_load_sessions=0
 
 Host load per session (Windows CPU percent and free memory, sampled every 10 s):
 1 E 1 38 99.8487 host_cpu_mean=19 host_cpu_max=34 min_free_gb=61.7

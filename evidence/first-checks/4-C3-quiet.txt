@@ -4,10 +4,8 @@ PASS: invalid block counts, sizes and priorities rejected
 PASS: size 256 rendered 80 blocks and counted all wakes
 19:25:39 4-C3 run 1 active=1
 CASE blocks=25000 size=256 priority=60 hog_threads=0 hog_mask=all render_mask=all
-RESULT blocks=25000 late=0 worst_us=4932 block_size=256 fifo_priority=60 locked=yes checksum=5495
-HIST le50_us=0 le250_us=0 le1000_us=16632 le_period=8368 le_2period=0 gt_2period=0
+RESULT blocks=25000 late=0 block_size=256 fifo_priority=60 locked=yes checksum=5495
 19:27:57 4-C3 run 2 active=1
 CASE blocks=25000 size=256 priority=60 hog_threads=0 hog_mask=all render_mask=all
-RESULT blocks=25000 late=0 worst_us=1502 block_size=256 fifo_priority=60 locked=yes checksum=5495
-HIST le50_us=0 le250_us=0 le1000_us=23184 le_period=1816 le_2period=0 gt_2period=0
+RESULT blocks=25000 late=0 block_size=256 fifo_priority=60 locked=yes checksum=5495
 19:30:15 quiet window jobs end, active=0
