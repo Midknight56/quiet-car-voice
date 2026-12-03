@@ -153,7 +153,10 @@ bash "$ROOT/tools/qvm" put "$vm" "$out/avas-designer" "$out/t8-ab-cpu" "$out/t8-
     profiles/un_r138_01.profile tests/target/t8-guest.sh tests/target/t8-valid.draft \
     tests/target/t8-invalid.draft tests/target/t8-start.sh tests/target/t8-ab-guest.sh /tmp/qcv/t8/
 if [[ ${T8_PREPARE_ONLY:-0} == 1 ]]; then exit 0; fi
-if (( fresh )); then before=$(guest_count); fi
+if (( fresh )); then
+    before=$(guest_count)
+    echo "T8 active guests before test: $before"
+fi
 if (( record )); then
     mode="audible:$seconds"
     parec --file-format=wav --device="$sink.monitor" --rate=48000 --channels=2 --format=s16le \
@@ -165,7 +168,7 @@ fi
 bash "$ROOT/tools/qvm" sudo "$vm" sh /tmp/qcv/t8/t8-start.sh "$mode"
 interval=45
 if [[ $mode == 1:* || $seconds == 2 ]]; then interval=2; fi
-seen=0 lost=0
+seen=0 lost=0 reported_error=0
 while true; do
     if (( record )) && ! kill -0 "$recorder" 2>/dev/null; then
         cat "$take/capture.log" >&2
@@ -200,6 +203,14 @@ while true; do
             printf '%s\n' "${lines[i]}"
         done
         seen=${#lines[@]}
+        if [[ $snapshot == 'T8 RED:'* || $snapshot == *$'\nT8 RED:'* ]]; then
+            if (( reported_error )); then
+                if (( record )); then printf '%s\n' "$snapshot" >"$take/guest.txt"; fi
+                echo 'T8 RED: the session reported an error without a final status' >&2
+                exit 1
+            fi
+            reported_error=1
+        fi
     elif (( ++lost == 4 )); then
         echo 'T8 RED: four consecutive result fetches failed' >&2
         exit 1

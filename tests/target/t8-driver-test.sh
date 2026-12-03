@@ -17,6 +17,10 @@ cat >"$scratch/tools/qvm" <<'SH'
 case "$1:$*" in
     sudo:*t8-guest.sh*) exit 255 ;;
     ssh:*t8-run.log*)
+        if [ "${T8_DRIVER_TEST_STUCK:-0}" = 1 ]; then
+            echo 'T8 RED: engine did not finish session 1'
+            exit 0
+        fi
         if [ ! -e "$T8_DRIVER_TEST_DIR/first-poll" ]; then
             touch "$T8_DRIVER_TEST_DIR/first-poll"
             exit 255
@@ -34,3 +38,13 @@ fi
 grep -qx 'T8 test result from the guest log' <<<"$result"
 grep -qx 'T8 remote exit=0' <<<"$result"
 echo 'T8 driver PASS: result recovered after a lost connection'
+
+status=0
+result=$(PATH="$scratch/bin:$PATH" QNX_TARGET=testing T8_DRIVER_TEST_STUCK=1 \
+    timeout 6s bash "$scratch/tests/target/t8.sh" --smoke test-guest 2>&1) || status=$?
+if [[ $status != 1 ]]; then
+    echo "T8 driver RED: expected exit 1 after a reported error without a final status, got $status"
+    exit 1
+fi
+grep -Fq 'T8 RED: engine did not finish session 1' <<<"$result"
+echo 'T8 driver PASS: reported error returned even without a final status'
