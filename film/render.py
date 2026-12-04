@@ -84,7 +84,7 @@ def terminal_frame(state, title, guests, caption):
         text(draw, (86, 105), "Quiet Car Voice", 64, style="DejaVuSans-Bold")
     draw.rounded_rectangle((64, 217, 1856, 949), 20, fill="#0b1317", outline=LINE, width=2)
     if guests:
-        label = f"{guests} active guests"
+        label = f"QEMU test machine  |  {guests} active guests"
         text(draw, (1807, 252), label, 31, fill=GREEN, anchor="ra")
     for index, line in enumerate(lines):
         text(draw, (100, 296 + index * 34), line, 31, style="DejaVuSansMono", anchor="la")
