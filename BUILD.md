@@ -61,7 +61,14 @@ Run each step from the repo folder. Each one ends with the line shown, so you kn
    `\\wsl.localhost\Ubuntu-24.04\home\<your user>\qvm\quiet-car-voice-demo\out.wav`. The next demo run
    replaces it. A saved run is in
    [demo run](evidence/demo-run.txt).
-7. `./scripts/gate.sh` runs the full suite. It boots and stops its own guests, so no guest needs to be running first.
+7. Change the sound while the demo runs. In the studio page, set **Gear** to Drive and **Speed** to 5 km/h. The
+   **Pitch** reading shows 440 Hz for the default Soft glass design. Pick **Preset: City hum**. The page checks it
+   and shows `Design saved for the engine`. In a second terminal, from the repo folder, apply it with the restart
+   helper:
+   `bash tools/qvm sudo quiet-car-voice-demo sh /tmp/qcv/run/run-guest.sh restart-engine`
+   The **Pitch** reading changes to 330 Hz. Press Ctrl+C in the demo terminal: `out.wav` holds the 440 Hz tone and
+   then the 330 Hz tone. A saved run of steps 1 to 7 from a clean copy is in [first run](evidence/first-run.md).
+8. `./scripts/gate.sh` runs the full suite. It boots and stops its own guests, so no guest needs to be running first.
    It ends with `Red: 0 of 12.`
 
 ## Boot the guest by hand (optional)

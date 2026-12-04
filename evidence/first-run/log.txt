@@ -1,0 +1,110 @@
+entry 4 first run job launched 2:46 AM: clean copy, build, pinned driver fetch, S0, demo, preset City hum, restart helper, Drive 5 km/h, pitch in out.wav
+== 2:46:18 AM clean copy of main into /tmp/qcv-first.FwNXh0 (no build folder, no sibling driver repo, no cached model or driver)
+commit 2759566
+ls: cannot access 'build': No such file or directory
+quiet-car-voice
+== 2:46:20 AM 1. tools: qemu and audio packages
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+Ubuntu 24.04.5 LTS
+/usr/bin/pactl
+/usr/bin/parec
+== 2:46:20 AM 2. export QVM_IMG=$HOME/qsti/qemu/output
+disk-qemu
+disk-qemu.vmdk
+ifs.bin
+== 2:46:20 AM 3. source ~/qnx800/qnxsdp-env.sh
+/home/qnx/qnx800/host/linux/x86_64/usr/bin/qcc
+== 2:46:20 AM 4. ./scripts/build.sh
+aarch64le built avas-engine avas-guard avas-vehicle avas-meter avas-studio
+== 2:46:22 AM pinned driver fetch (the GitHub repo is private, so the source is the local copy of the same repo; clone, pinned commit check and build are the script's own)
+built build/x86_64/sndrv-ctrl-virtio_snd.so and build/x86_64/vsnd-info
+built build/aarch64le/sndrv-ctrl-virtio_snd.so and build/aarch64le/vsnd-info
+Sound driver ready: build/sound/build (commit a42d7f7)
+a42d7f7
+== 2:46:25 AM 5. bash tests/target/s0.sh
+room: guests=2 free=62GB
+bytes=960512
+S0 PASS
+== 2:47:05 AM 6. demo: boot quiet-car-voice-demo with sound, start vehicle signals, guard, engine and studio
+room: guests=2 free=62GB
+quiet-car-voice-demo up: ssh port 22220 (15 s)
+Studio: http://127.0.0.1:22222
+{"market":"UN R138, 01 series","name":"Soft glass","vehicleAvailable":true,"old":false,"speed":0.000,"gear":1,"pedal":0,"ready":1,"guard":false,"delay":"idle","delayId":0,"delayMs":null,"source":"Design preview","pitch":null,"rms":null,"bands":[[20,null],[25,null],[31.5,null],[40,null],[50,null],[63
+== 2:47:43 AM 7a. saved design (Soft glass), Drive at 5 km/h for 8 s
+sh: line 1: ./avas-vehicle: No such file or directory
+== 2:47:43 AM 7b. studio preset City hum (what selecting it in the page does: load the preset, then Check and save)
+Design saved for the engine
+== 2:47:43 AM 7c. apply it with the restart helper
+engine restarted with the saved design
+== 2:47:43 AM 7d. Drive at 5 km/h for 8 s
+sh: line 1: ./avas-vehicle: No such file or directory
+== 2:47:44 AM stop the services and the guest; the sound file is final at qvm down
+out.wav bytes 193844
+== 2:47:44 AM 8. pitch in the saved sound, per second (330 Hz City hum, 440 Hz Soft glass)
+rate=44100 channels=2 width=2 seconds=1.1
+  0s 330 Hz ratio=2
+FIRSTRUNDONE
+rerun 2:48 AM: the replay step lost its quoting inside the guest; it now runs from a small script
+== 2:48:24 AM clean copy of main into /tmp/qcv-first.mXkEks (no build folder, no sibling driver repo, no cached model or driver)
+commit 2759566
+ls: cannot access 'build': No such file or directory
+quiet-car-voice
+== 2:48:25 AM 1. tools: qemu and audio packages
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+Ubuntu 24.04.5 LTS
+/usr/bin/pactl
+/usr/bin/parec
+== 2:48:25 AM 2. export QVM_IMG=$HOME/qsti/qemu/output
+disk-qemu
+disk-qemu.vmdk
+ifs.bin
+== 2:48:25 AM 3. source ~/qnx800/qnxsdp-env.sh
+/home/qnx/qnx800/host/linux/x86_64/usr/bin/qcc
+== 2:48:25 AM 4. ./scripts/build.sh
+aarch64le built avas-engine avas-guard avas-vehicle avas-meter avas-studio
+== 2:48:28 AM pinned driver fetch (the GitHub repo is private, so the source is the local copy of the same repo; clone, pinned commit check and build are the script's own)
+built build/x86_64/sndrv-ctrl-virtio_snd.so and build/x86_64/vsnd-info
+built build/aarch64le/sndrv-ctrl-virtio_snd.so and build/aarch64le/vsnd-info
+Sound driver ready: build/sound/build (commit a42d7f7)
+a42d7f7
+== 2:48:30 AM 5. bash tests/target/s0.sh
+room: guests=1 free=62GB
+bytes=960512
+S0 PASS
+== 2:49:11 AM 6. demo: boot quiet-car-voice-demo with sound, start vehicle signals, guard, engine and studio
+room: guests=1 free=62GB
+quiet-car-voice-demo up: ssh port 22210 (15 s)
+Studio: http://127.0.0.1:22212
+{"market":"UN R138, 01 series","name":"Soft glass","vehicleAvailable":true,"old":false,"speed":0.000,"gear":1,"pedal":0,"ready":1,"guard":false,"delay":"idle","delayId":0,"delayMs":null,"source":"Design preview","pitch":null,"rms":null,"bands":[[20,null],[25,null],[31.5,null],[40,null],[50,null],[63
+== 2:49:49 AM 7a. saved design (Soft glass), Drive at 5 km/h for 8 s
+replay rc=0
+"name":"Soft glass" "speed":5.000 "pitch":440.00889 
+== 2:49:57 AM 7b. studio preset City hum (what selecting it in the page does: load the preset, then Check and save)
+Design saved for the engine
+== 2:49:57 AM 7c. apply it with the restart helper
+engine restarted with the saved design
+== 2:49:58 AM 7d. Drive at 5 km/h for 8 s
+replay rc=0
+"name":"City hum" "speed":5.000 "pitch":330.01804 
+== 2:50:06 AM stop the services and the guest; the sound file is final at qvm down
+out.wav bytes 3160676
+== 2:50:07 AM 8. pitch in the saved sound, per second (330 Hz City hum, 440 Hz Soft glass)
+rate=44100 channels=2 width=2 seconds=17.9
+  0s 440 Hz ratio=14451
+  1s 440 Hz ratio=8269384991291904
+  2s 440 Hz ratio=8269385314178048
+  3s 440 Hz ratio=8269383938557952
+  4s 440 Hz ratio=2070399170918682
+  5s 440 Hz ratio=2754194153702114
+  6s 440 Hz ratio=8269382976052224
+  7s 440 Hz ratio=8269380829670400
+  8s 440 Hz ratio=651538
+  9s 330 Hz ratio=246096
+ 10s 330 Hz ratio=6759535
+ 11s 330 Hz ratio=2954782
+ 12s 330 Hz ratio=12576936
+ 13s 330 Hz ratio=789597844
+ 14s 330 Hz ratio=30008109
+ 15s 330 Hz ratio=7823564
+ 16s 330 Hz ratio=19875746
+FIRSTRUNDONE
