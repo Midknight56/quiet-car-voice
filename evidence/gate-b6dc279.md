@@ -23,9 +23,10 @@ Red: 0 of 12.
 Total: 12 of 12 rows PASS. The guest count column counts guests on the whole PC at the start and end of each row.
 
 Which rows share a machine: the gate boots one fresh guest, qcv-gate, before the rows start. S0, T3, T4, T5, T6, T7
-and T10 run on that same guest, one after another. T1 and T2 run on the PC only, with no guest. T8, T9 and T12 each
-boot their own fresh guest (qcv-gate-t8, qcv-gate-t9 and qcv-gate-t12), which is why the PC count rose to 2 at the
-end of T12 inside its own output.
+and T10 run on that same guest, one after another. T1 runs on the PC only. T2 runs on both: its host meter case on
+the PC, then its guest meter check on qcv-gate. T8, T9 and T12 each boot their own fresh guest (qcv-gate-t8,
+qcv-gate-t9 and qcv-gate-t12) while qcv-gate stays up. The outer counts of 1 before and after each row leave out that
+extra guest, which comes and goes inside the row; T12's own output shows the PC count at 2 while it ran.
 
 The runner prints each row's last output line unless a key line is set. For T7 that last line was a browser sandbox
 warning, for T12 a guest count and for T1 a build tool line, so the table above gives their PASS lines from the row
