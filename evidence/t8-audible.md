@@ -139,3 +139,17 @@ with 7 active guests on the PC and 38 GB free.
 2 of 3 passed. The red run stays counted. Its 636 silent frames are over the 512 frame limit. In that run the guest
 itself logged 2 late blocks and one guard restoration, so the gap came from the product side, not from the recorder.
 
+
+## 30 minutes with the new recorder, 3 Dec 2026
+
+Setup A ran the full 30 minutes on QEMU test machines on main commit b967984, guest quiet-car-voice-g80, inside one
+timing lock hold from 11:09 PM. The PC had 0 active guests and 72 GB free at the start, 1 guest before the test and
+3 at the end. A check read free memory every 20 seconds and would have voided the run under 12 GB. It did not.
+
+| Engine blocks | Late blocks in the guest | Guard backup starts / restorations | Engine underruns | Gaps | Longest silent frames | Result |
+| ---: | ---: | --- | ---: | ---: | ---: | --- |
+| 337,500 | 1 (1.823 ms late) | 5 / 4 | 28,124 | 0 | 269 (5.6 ms) | PASS ([log](t8-4i/control/t8-30min.txt)) |
+
+Two earlier tries of this run that evening were voided for low PC memory and count for nothing. They and a branch
+with a larger engine buffer are in [the buffer check](t8-4i.md). That branch did not merge.
+

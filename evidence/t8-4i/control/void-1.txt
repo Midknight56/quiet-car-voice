@@ -1,0 +1,11 @@
+T8 recording: /mnt/d/Projects/qnx-entries/quiet-car-voice/build/t8/audible.enqshJ/out.wav
+T8 fresh guest: quiet-car-voice-g80 (4 GB, 4 processors)
+T8 active guests before test: 1
+proposal accepted source=host
+T8 PASS: host source, checker refusal and active file preserved
+proposal accepted source=guest
+T8 PASS: guest model proposal checked. The CPU back end is used.
+T8 recording session seconds=1800
+tests/target/t8.sh: line 61: 119795 Hangup                  parec --latency-msec=20 --file-format=wav --device="$sink.monitor" --rate=48000 --channels=2 --format=s16le "$take/out.wav" 2> "$take/capture.log"
+tests/target/t8.sh: line 61: 605807 Hangup                  sleep "$interval"
+T8 could not save late.blocks

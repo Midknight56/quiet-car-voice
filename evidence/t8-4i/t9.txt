@@ -1,0 +1,14 @@
+T9 recording and logs: /mnt/d/Projects/qnx-entries/_wt/quiet-car-voice-4-I/build/t9.P2gLrm
+x86_64 built avas-engine avas-guard avas-vehicle avas-meter avas-studio
+aarch64le built avas-engine avas-guard avas-vehicle avas-meter avas-studio
+T9 sent the kill signal to the live engine
+T9 guard generated backup after the kill
+engine sound sink overruns=0 underruns=0
+guard sound sink overruns=0 underruns=0
+T9 active guests before and after playback: 4 and 4
+T9 5 km/h pitch: 240 and 240 Hz
+T9 10 km/h pitch: 252 and 252 Hz
+T9 15 km/h pitch: 264 and 264 Hz
+T9 20 km/h pitch: 276 and 276 Hz
+T9 backup: 500 and 1000 Hz on both channels. Longest handover silence: 1 frames
+T9 PASS

@@ -1,0 +1,10 @@
+proposal accepted source=host
+T8 PASS: host source, checker refusal and active file preserved
+proposal accepted source=guest
+T8 PASS: guest model proposal checked. The CPU back end is used.
+T8 recording session seconds=1800
+T8 guard backup_starts=5 restorations=4
+T8 engine sound sink overruns=0 underruns=28124
+T8 guard sound sink overruns=0 underruns=0
+T8 session=1 blocks=337500 late_blocks=1 total_blocks=337500 total_late=1 model_busy_cpus=4 case=A worst_late_ns=1822634 late_by_cpu=0,1,0,0 engine_sched=1:60f,2:60f guard_sched=1:62f,2:62f model_threads=5 model_sched=1:8r,2:8r,3:8r,4:8r,7:8r
+T8 remote exit=0
