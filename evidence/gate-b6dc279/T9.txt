@@ -1,0 +1,14 @@
+T9 [guests start=1 end=1] T9 recording and logs: /mnt/d/Projects/qnx-entries/quiet-car-voice/build/t9.vpcYnq
+T9 [guests start=1 end=1] x86_64 built avas-engine avas-guard avas-vehicle avas-meter avas-studio
+T9 [guests start=1 end=1] aarch64le built avas-engine avas-guard avas-vehicle avas-meter avas-studio
+T9 [guests start=1 end=1] T9 sent the kill signal to the live engine
+T9 [guests start=1 end=1] T9 guard generated backup after the kill
+T9 [guests start=1 end=1] engine sound sink overruns=0 underruns=0
+T9 [guests start=1 end=1] guard sound sink overruns=0 underruns=0
+T9 [guests start=1 end=1] T9 active guests before and after playback: 2 and 2
+T9 [guests start=1 end=1] T9 5 km/h pitch: 240 and 240 Hz
+T9 [guests start=1 end=1] T9 10 km/h pitch: 252 and 252 Hz
+T9 [guests start=1 end=1] T9 15 km/h pitch: 264 and 264 Hz
+T9 [guests start=1 end=1] T9 20 km/h pitch: 276 and 276 Hz
+T9 [guests start=1 end=1] T9 backup: 500 and 1000 Hz on both channels. Longest handover silence: 1 frames
+T9 [guests start=1 end=1] T9 PASS

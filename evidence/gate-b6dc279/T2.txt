@@ -1,0 +1,7 @@
+T2 [guests start=1 end=1] make: Entering directory '/mnt/d/Projects/qnx-entries/quiet-car-voice/tests/host'
+T2 [guests start=1 end=1] ../../build/host/host-tests 4-C
+T2 [guests start=1 end=1] 4-C PASS
+T2 [guests start=1 end=1] cases=1 red=0
+T2 [guests start=1 end=1] make: Leaving directory '/mnt/d/Projects/qnx-entries/quiet-car-voice/tests/host'
+T2 [guests start=1 end=1] PASS host meter sheets and invalid capture checks
+T2 [guests start=1 end=1] PASS host and guest meter sheets within the stated tolerances

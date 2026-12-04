@@ -1,0 +1,8 @@
+T10 [guests start=1 end=1] Studio: http://127.0.0.1:22202
+T10 [guests start=1 end=1] T10 active guests: 1
+T10 [guests start=1 end=1] T10 stopped at 25 km/h, expected quiet, guard wrote 0 bytes
+T10 [guests start=1 end=1] T10 follow at 20 km/h, expected sound, guard wrote 80896 bytes
+T10 [guests start=1 end=1] T10 stopped at 31 km/h, expected quiet, guard wrote 0 bytes
+T10 [guests start=1 end=1] T10 follow at 25 km/h, expected sound, guard wrote 80896 bytes
+T10 [guests start=1 end=1] T10 stopped at 25 km/h, expected sound, guard wrote 80896 bytes
+T10 [guests start=1 end=1] T10 PASS: the guard follows each engine session after the studio changes market

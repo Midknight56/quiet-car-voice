@@ -1,0 +1,4 @@
+sound pcm start_threshold=3072 avail_min=768 period=768 buffer=3072
+sound sink overruns=0 underruns=0
+sound pcm underrun operation=write avail=3072 delay=0
+sound sink overruns=0 underruns=1

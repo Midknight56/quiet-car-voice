@@ -1,0 +1,12 @@
+T1 [guests start=1 end=1] make: Entering directory '/mnt/d/Projects/qnx-entries/quiet-car-voice/tests/host'
+T1 [guests start=1 end=1] mkdir -p ../../build/host
+T1 [guests start=1 end=1] gcc -I../../include -I../../src/dsp -I../../src/engine -DAVAS_ENABLE_SOUND -std=c11 -Wall -Wextra -Werror -O2 -pthread runner.c package_A.c package_B.c package_C.c package_D.c package_E.c package_F.c package_G.c package_H.c package_I.c package_K.c package_M.c package_W.c ../../src/dsp/check.c ../../src/dsp/design.c ../../src/dsp/law.c ../../src/dsp/meter.c ../../src/dsp/osc.c ../../src/dsp/silence.c ../../src/engine/sink.c ../../src/engine/sound_sink.c -lm -o ../../build/host/host-tests
+T1 [guests start=1 end=1] ../../build/host/host-tests 4-A
+T1 [guests start=1 end=1] 4-A PASS
+T1 [guests start=1 end=1] cases=1 red=0
+T1 [guests start=1 end=1] make: Leaving directory '/mnt/d/Projects/qnx-entries/quiet-car-voice/tests/host'
+T1 [guests start=1 end=1] make: Entering directory '/mnt/d/Projects/qnx-entries/quiet-car-voice/tests/host'
+T1 [guests start=1 end=1] ../../build/host/host-tests 4-B
+T1 [guests start=1 end=1] 4-B PASS
+T1 [guests start=1 end=1] cases=1 red=0
+T1 [guests start=1 end=1] make: Leaving directory '/mnt/d/Projects/qnx-entries/quiet-car-voice/tests/host'

@@ -1,0 +1,16 @@
+T6 [guests start=1 end=1] T6 un studio sheet: checked and open rule fields PASS
+T6 [guests start=1 end=1] T6 un reverse: pitch=440.00 Hz, level=-17.73 dBFS
+T6 [guests start=1 end=1] T6 un standstill: silent, backup bytes=0, causes=[]
+T6 [guests start=1 end=1] T6 un park with injected speed: silent, backup bytes=0, causes=[]
+T6 [guests start=1 end=1] T6 un forward at limit: pitch=506.00 Hz, level=-16.23 dBFS
+T6 [guests start=1 end=1] T6 un forward just above limit: silent, backup bytes=0, causes=[]
+T6 [guests start=1 end=1] T6 studio switched to US during UN capture
+T6 [guests start=1 end=1] T6 un forward at 25 km/h: silent, backup bytes=0, causes=[]
+T6 [guests start=1 end=1] T6 us studio sheet: checked and open rule fields PASS
+T6 [guests start=1 end=1] T6 us forward at 25 km/h: pitch=409.20 Hz, level=-15.33 dBFS
+T6 [guests start=1 end=1] T6 us reverse: pitch=330.00 Hz, level=-17.73 dBFS
+T6 [guests start=1 end=1] T6 us standstill: pitch=310.20 Hz, level=-18.33 dBFS
+T6 [guests start=1 end=1] T6 us park with injected speed: silent, backup bytes=0, causes=[]
+T6 [guests start=1 end=1] T6 us forward at limit: pitch=429.00 Hz, level=-14.73 dBFS
+T6 [guests start=1 end=1] T6 us forward just above limit: silent, backup bytes=0, causes=[]
+T6 [guests start=1 end=1] T6 PASS: 12 captures and 2 studio sheets

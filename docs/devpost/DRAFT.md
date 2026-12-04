@@ -5,11 +5,11 @@ A warning sound engine for quiet electric cars on QNX, with a guard that takes o
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** The sound engine runs as a real time process and sends a pulse to a separate guard after every block. The guard runs at a higher priority, and when the pulses stop while a warning is needed it plays a backup tone. It took over within the limit in all 1000 forced engine stops. [Check it](../../evidence/t5-quiet.txt)
+**Technological Implementation.** The sound engine runs as a real time process and sends a pulse to a separate guard after every block. The guard runs at a higher priority, and when the pulses stop while a warning is needed it plays a backup tone. On QEMU test machines, in all 1000 forced engine stops, the guard's first backup block followed the engine's last block within the limit of two sound blocks, read from the time stamps of the written sound files. [Check it](../../evidence/t5-quiet.txt)
 
 **Design.** A studio page serves the sound engineer who must get a design through a market check. It lets them change the car's speed, hear the warning, see which pitches it holds and export a sheet of checked and open rules. The market test passed with 12 captures. [Check it](../../evidence/t6-t7-run.txt)
 
-**Potential Impact.** The people who need this sound most are blind and visually impaired pedestrians. If quiet hybrid and electric cars reach four percent of US registrations in one model year, US regulators expect 2,464 injuries to pedestrians and cyclists over the life of that fleet because the cars cannot be heard. Their rule asks for sound in reverse, when stopped and at low speed. The guard covers a stopped engine so that sound does not drop out, and the studio serves the sound engineer who must get a design through a market check. [Check it](../../evidence/problem-size.md)
+**Potential Impact.** The people who need this sound most are blind and visually impaired pedestrians. If quiet hybrid and electric cars reach four percent of US registrations in one model year, US regulators expect 2,464 injuries to pedestrians and cyclists over the life of that fleet because the cars cannot be heard. Their rule asks for sound in reverse, when stopped and at low speed. The guard covers a stopped engine with a backup tone, and the studio serves the sound engineer who must get a design through a market check. [Check it](../../evidence/problem-size.md)
 
 **Innovation & AI Creativity.** Describe a sound in words and a small language model on the QNX guest writes a draft design. Plain code checks every draft against the market rules before it can play, and a refused draft leaves the current sound in place. In a fixed request test the model wrote 35 different drafts; the checker refused the unsafe ones and none of them reached the engine. [Check it](../../evidence/t8-pass-rate.md)
 
@@ -33,7 +33,7 @@ Market rules live in plain profile files. Only rules checked against their sourc
 
 ## Challenges
 
-We had to learn whether running the language model beside the sound engine would make the engine miss blocks. Inside QEMU test machines on a shared PC, missed blocks followed the load of the host PC, not the model: with the host quiet, the engine missed about as many blocks with the model as without it. The guard covers any missed block, and the engine's zero miss target is left for real hardware. [Emulator timing notes](../../evidence/4-M.md)
+We had to learn whether running the language model beside the sound engine would make the engine miss blocks. Inside QEMU test machines on a shared PC, missed blocks followed the load of the host PC, not the model: with the host quiet, the engine missed about as many blocks with the model as without it. The guard plays a backup tone if the engine's block pulses stop for two blocks; it does not cover a single late block. The engine's zero miss target is left for real hardware. [Emulator timing notes](../../evidence/4-M.md)
 
 Testing used QEMU guests with signal replay. No car or physical speaker was tested, and no legal certification is claimed. [Project limits](../../README.md#limits)
 

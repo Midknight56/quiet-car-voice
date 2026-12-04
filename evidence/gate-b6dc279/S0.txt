@@ -1,0 +1,5 @@
+S0 [guests start=1 end=1] engine blocks=938 speed_milli_kmh=13750 elapsed_ns=5000802311 late_blocks=1 worst_late_ns=339117
+S0 [guests start=1 end=1] guard ready
+S0 [guests start=1 end=1] guard pulses=938 worst_gap_ns=10444174 sequence_errors=0
+S0 [guests start=1 end=1] bytes=960512
+S0 [guests start=1 end=1] S0 PASS

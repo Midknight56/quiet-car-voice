@@ -1,0 +1,11 @@
+T12 [guests start=1 end=1] Active guests before boot: 1
+T12 [guests start=1 end=1] Connection to 127.0.0.1 closed by remote host.
+T12 [guests start=1 end=1] Boot log:
+T12 [guests start=1 end=1] vehicle
+T12 [guests start=1 end=1] guard
+T12 [guests start=1 end=1] engine
+T12 [guests start=1 end=1] vehicle priority 60
+T12 [guests start=1 end=1] guard priority 62
+T12 [guests start=1 end=1] engine priority 60
+T12 [guests start=1 end=1] T12 PASS: service launch order and priorities
+T12 [guests start=1 end=1] Active guests after check: 2

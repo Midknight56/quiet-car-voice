@@ -153,7 +153,7 @@ timing lock hold from 11:09 PM. The PC had 0 active guests and 72 GB free at the
 An engine underrun means a device write found no sound queued; the engine then restarts the output at once. The
 28,124 underruns were short: the recording check found no silence longer than 269 frames (5.6 ms), and it counts a
 gap only above 512 frames (10.7 ms at 48,000 frames a second). The guard's 5 backup starts were for longer stalls,
-not for underruns. The underrun lines are in [engine-errors.log](t8-4i/control/engine-errors.log).
+not for underruns. The underrun lines are in [engine-errors.txt](t8-4i/control/engine-errors.txt).
 
 Two earlier tries of this run that evening were voided for low PC memory and count for nothing. They and a branch
 with a larger engine buffer are in [the buffer check](t8-4i.md). That branch did not merge.

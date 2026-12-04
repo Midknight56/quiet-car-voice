@@ -1,0 +1,43 @@
+guard ready
+guard backup timeout completed_ns=109317139736 block=0 pulses=6125
+guard restored
+guard backup timeout completed_ns=111723004671 block=1 pulses=6576
+guard restored
+guard backup timeout completed_ns=111824079518 block=2 pulses=6595
+guard restored
+guard backup timeout completed_ns=112122703473 block=3 pulses=6651
+guard restored
+guard backup timeout completed_ns=181317254851 block=4 pulses=19625
+guard restored
+guard backup timeout completed_ns=295306551365 block=5 pulses=40998
+guard restored
+guard backup timeout completed_ns=303306670875 block=6 pulses=42498
+guard restored
+guard backup timeout completed_ns=305306488752 block=7 pulses=42873
+guard restored
+guard backup timeout completed_ns=313306690934 block=8 pulses=44373
+guard restored
+guard backup timeout completed_ns=321306502325 block=9 pulses=45873
+guard restored
+guard backup timeout completed_ns=331306569531 block=10 pulses=47748
+guard restored
+guard backup timeout completed_ns=335306294027 block=11 pulses=48498
+guard restored
+guard backup timeout completed_ns=746282570152 block=12 pulses=125556
+guard restored
+guard backup timeout completed_ns=765701242298 block=13 pulses=129197
+guard restored
+guard backup timeout completed_ns=962922949275 block=14 pulses=166176
+guard restored
+guard backup timeout completed_ns=1072266110248 block=15 pulses=186678
+guard restored
+guard backup timeout completed_ns=1338250074484 block=16 pulses=236550
+guard restored
+guard backup timeout completed_ns=1630234048734 block=17 pulses=291297
+guard restored
+guard backup timeout completed_ns=1873834053208 block=18 pulses=336972
+guard restored
+guard backup timeout completed_ns=1873914148231 block=19 pulses=336987
+guard restored
+guard backup timeout completed_ns=1876649987362 block=20 pulses=337500
+guard pulses=337500 worst_gap_ns=14874475 sequence_errors=0

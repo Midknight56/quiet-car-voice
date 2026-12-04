@@ -118,7 +118,7 @@ band_500_Hz_dBFS,-18.0617322
 band_1000_Hz_dBFS,-18.062196
 ```
 
-The guard can start backup when the engine disconnects or misses a pulse. The times here cover the stop request through the first backup file write in this run. The meter reports the level in each of the two tone bands. dBFS measures the level against the largest digital signal.
+The guard can start backup when the engine disconnects or misses a pulse. The time here covers the stop request through the first backup file write in this run, on a QEMU test machine on a shared PC (0.73 ms in this run). It is not a hardware timing. The meter reports the level in each of the two tone bands. dBFS measures the level against the largest digital signal.
 
 ## Read the priorities and block pulse
 

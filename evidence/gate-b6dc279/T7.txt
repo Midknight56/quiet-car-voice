@@ -1,0 +1,12 @@
+T7 [guests start=1 end=1] x86_64 built avas-studio
+T7 [guests start=1 end=1] aarch64le built avas-studio
+T7 [guests start=1 end=1] T7 guest forward: qvm info qcv-gate port8080, http://127.0.0.1:22202 -> guest port 8080
+T7 [guests start=1 end=1] T7 browser memory available: 45083096 KiB
+T7 [guests start=1 end=1] Browser ready: /home/qnx/.cache/qnx-browser/chrome-headless-shell-linux64/chrome-headless-shell
+T7 [guests start=1 end=1] PASS presets, project rules, checker refusal and sheet export
+T7 [guests start=1 end=1] PASS slider vehicle writes and measured spectrum update
+T7 [guests start=1 end=1] PASS slider change matched to engine file capture
+T7 [guests start=1 end=1] PASS engine file pitch checked at 5 and 20 km/h
+T7 [guests start=1 end=1] PASS guard takeover shown from backup file
+T7 [guests start=1 end=1] [1204/005649.958613:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+T7 [guests start=1 end=1] 

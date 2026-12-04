@@ -9,7 +9,13 @@
 
 ## Guest setup
 
-Install `qemu-system-x86 qemu-utils sshpass python3-pil build-essential curl unzip` with your package manager.
+Install these with your package manager:
+
+- Guests: `qemu-system-x86 qemu-utils sshpass`
+- Build and fetch: `build-essential curl unzip python3 python3-pil`
+- Host audio tools for the sound tests: `pulseaudio-utils` (it gives `pactl` and `parec`). T8 records the guest's sound
+  through a private sound server; `tools/local-sound-server.sh` downloads that server's packages into `build/` the
+  first time, so it needs `apt-get` but no system sound service.
 Export `QVM_IMG` with the path to the QNX 8.0 quick start image output folder.
 This folder holds `ifs.bin` and `disk-qemu`.
 
@@ -35,10 +41,22 @@ The studio test (T7) uses a pinned headless browser. T7 fetches it the first tim
 `bash scripts/fetch-browser.sh`, which checks its size and SHA256. Set `T7_BROWSER` to use another browser binary.
 T7 needs 8 GiB of free memory.
 
-## Steps
+## First run, from a fresh setup
 
-1. Install SDP 8.0 and the quick start image for QEMU with the QNX Software Center.
-2. `source ~/qnx800/qnxsdp-env.sh`
-3. `./scripts/build.sh`
-4. `./scripts/run-qemu.sh <path to the quick start image's output folder>`
-5. `./scripts/gate.sh`
+Run each step from the repo folder. Each one ends with the line shown, so you know it worked.
+
+1. Install SDP 8.0 and the quick start image for QEMU with the QNX Software Center, and the packages above.
+2. `export QVM_IMG=<path to the quick start image's output folder>`
+3. `source ~/qnx800/qnxsdp-env.sh`
+4. `./scripts/build.sh` ends with `aarch64le built avas-engine avas-guard avas-vehicle avas-meter avas-studio`.
+5. `bash tests/target/s0.sh` boots its own fresh guest, deploys the services and ends with `S0 PASS`.
+6. `bash scripts/demo.sh` boots a guest with the vehicle signals, guard, engine and studio, and prints
+   `Studio: http://127.0.0.1:<port>`. Open that address in a browser. Press Ctrl+C to stop. A saved run is in
+   [demo run](evidence/demo-run.txt).
+7. `./scripts/gate.sh` runs the full suite. It boots and stops its own guests, so no guest needs to be running first.
+   It ends with `Red: 0 of 12.`
+
+## Boot the guest by hand (optional)
+
+`./scripts/run-qemu.sh <path to the quick start image's output folder>` boots one guest in the foreground with this
+entry's devices, for looking around by hand. The steps above do not need it; stop it before running them.

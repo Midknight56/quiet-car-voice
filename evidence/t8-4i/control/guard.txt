@@ -1,0 +1,11 @@
+guard ready
+guard backup timeout completed_ns=333576433820 block=0 pulses=48825
+guard restored
+guard backup timeout completed_ns=663566826030 block=1 pulses=110698
+guard restored
+guard backup timeout completed_ns=997555573245 block=2 pulses=173321
+guard restored
+guard backup timeout completed_ns=1054552250445 block=3 pulses=184008
+guard restored
+guard backup timeout completed_ns=1873176254986 block=4 pulses=337500
+guard pulses=337500 worst_gap_ns=11725640 sequence_errors=0
