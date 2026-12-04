@@ -5,9 +5,13 @@
 | QNX version | QNX Software Development Platform 8.0 (free QNX Everywhere licence) |
 | Target | QEMU, x86_64, the QNX 8.0 quick start image 0.5.0, stock QEMU 8.2.2 on Ubuntu 24.04 |
 | Toolchain | qcc (`ntox86_64`), from the SDP |
-| Host | Ubuntu 22.04 or 24.04 (WSL2 works) |
+| Host | Ubuntu 24.04 with QEMU 8.2 or later. Tested: QEMU 8.2.2 (Ubuntu package 1:8.2.2+ds-0ubuntu1.18) on Ubuntu 24.04.5 LTS under WSL2 |
 
 ## Guest setup
+
+The sound tests and the demo need the QEMU virtio sound device, which QEMU added in version 8.2
+([QEMU 8.2 release](https://www.qemu.org/2023/12/20/qemu-8-2-0/)). Ubuntu 24.04 ships QEMU 8.2. Ubuntu 22.04 ships an older
+QEMU, so use 24.04 or install QEMU 8.2 or later yourself.
 
 Install these with your package manager:
 
@@ -46,12 +50,16 @@ T7 needs 8 GiB of free memory.
 Run each step from the repo folder. Each one ends with the line shown, so you know it worked.
 
 1. Install SDP 8.0 and the quick start image for QEMU with the QNX Software Center, and the packages above.
-2. `export QVM_IMG=<path to the quick start image's output folder>`
+2. `export QVM_IMG=$HOME/qsti/qemu/output` (the quick start image's output folder, which holds `ifs.bin` and
+   `disk-qemu`; change the path if you saved the image somewhere else)
 3. `source ~/qnx800/qnxsdp-env.sh`
 4. `./scripts/build.sh` ends with `aarch64le built avas-engine avas-guard avas-vehicle avas-meter avas-studio`.
 5. `bash tests/target/s0.sh` boots its own fresh guest, deploys the services and ends with `S0 PASS`.
 6. `bash scripts/demo.sh` boots a guest with the vehicle signals, guard, engine and studio, and prints
-   `Studio: http://127.0.0.1:<port>`. Open that address in a browser. Press Ctrl+C to stop. A saved run is in
+   `Studio: http://127.0.0.1:<port>`. Open that address in a browser. Press Ctrl+C to stop. After the stop, the sound the guest played
+   is saved as the WAV file `~/qvm/quiet-car-voice-demo/out.wav`. From Windows with WSL2, open
+   `\\wsl.localhost\Ubuntu-24.04\home\<your user>\qvm\quiet-car-voice-demo\out.wav`. The next demo run
+   replaces it. A saved run is in
    [demo run](evidence/demo-run.txt).
 7. `./scripts/gate.sh` runs the full suite. It boots and stops its own guests, so no guest needs to be running first.
    It ends with `Red: 0 of 12.`

@@ -1,7 +1,7 @@
 # Quiet Car Voice
 
-A warning sound engine for quiet electric cars on QNX, with a guard that takes over in two sound blocks if the engine stops.
-<!-- 124 characters -->
+A warning sound engine for quiet electric cars on QNX, with a guard that took over within two sound blocks when the engine stopped, measured on a QEMU test machine.
+<!-- 164 characters -->
 
 ## Judging criteria at a glance
 
@@ -30,6 +30,8 @@ A QNX resource manager serves `/dev/vehicle` with whole time stamped records and
 The engine runs at real time priority and sends the guard a pulse after each block. The guard waits on those pulses and plays two backup tones when they stop while sound is required. [Engine source](../../src/engine/main.c) [Guard source](../../src/guard/main.c)
 
 Market rules live in plain profile files. Only rules checked against their source drive the sound; the rest stay marked open. [UN profile](../../profiles/un_r138_01.profile) [US profile](../../profiles/us_fmvss_141.profile)
+
+To run it yourself, use Ubuntu 24.04 with QEMU 8.2 or later; we tested QEMU 8.2.2. The build guide goes from a fresh setup to the first check, the studio in a browser and the saved warning sound. [Build and run](../../BUILD.md)
 
 ## Challenges
 
