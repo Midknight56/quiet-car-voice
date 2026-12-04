@@ -1,4 +1,4 @@
-PASS Live picture for 31.12 of 38.12 seconds.
+PASS Live picture for 34.62 of 41.62 seconds.
 PASS Four stills from the exported live scenes.
 PASS glass_5: 440 Hz on the device recording.
 PASS city_5: 330 Hz on the device recording.
@@ -6,6 +6,6 @@ PASS city_10: 350 Hz on the device recording.
 PASS city_15: 370 Hz on the device recording.
 PASS city_20: 389 Hz on the device recording.
 PASS stop: 500 Hz and 1000 Hz on the device recording.
-PASS Film peak -13.02 dBFS.
-PASS All six tones match their screen actions within 0.191 s with 10 active guests.
-Stop to backup write 2612869 ns. Limit 10666666 ns. Active guests 10.
+PASS Film peak -13.03 dBFS.
+PASS All six tones match their screen actions within 0.198 s with 2 active guests.
+Stop to backup write 2151893 ns. Limit 10666666 ns. Active guests 2.

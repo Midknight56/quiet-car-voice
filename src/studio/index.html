@@ -18,11 +18,45 @@
   </header>
 
   <main>
+    <section class="cluster" aria-label="Instrument cluster">
+      <div class="panel dial" aria-labelledby="speed-title">
+        <h2 id="speed-title">Speed</h2>
+        <div class="gauge">
+          <svg id="speed-gauge" viewBox="0 0 240 196" role="img" aria-label="Speed gauge, 0 to 60 km/h"></svg>
+          <div class="readout"><strong id="speed-readout">0</strong><span>km/h</span></div>
+        </div>
+        <label for="speed" class="speed-label">Speed <output id="speed-value" for="speed">0 km/h</output></label>
+        <input id="speed" type="range" min="0" max="60" step="1" value="0">
+        <div class="scale"><span>0</span><span>20</span><span>40</span><span>60 km/h</span></div>
+      </div>
+
+      <div class="panel spectrum" aria-labelledby="spectrum-title">
+        <div class="heading"><h2 id="spectrum-title">Spectrum</h2><span id="source">Design preview</span></div>
+        <div class="plot">
+          <svg id="spectrum" viewBox="0 0 620 166" preserveAspectRatio="none" role="img" aria-label="Digital level across 31 frequency bands"></svg>
+          <div class="scale"><span>20 Hz</span><span>160 Hz</span><span>1 kHz</span><span>6.3 kHz</span><span>20 kHz</span></div>
+        </div>
+        <p class="note">dBFS measures digital level relative to full scale.</p>
+      </div>
+
+      <div class="panel dial" aria-labelledby="pitch-title">
+        <h2 id="pitch-title">Pitch</h2>
+        <div class="gauge">
+          <svg id="pitch-gauge" viewBox="0 0 240 196" role="img" aria-label="Pitch gauge, 200 to 600 Hz"></svg>
+          <div class="readout"><strong id="pitch">Unavailable</strong></div>
+        </div>
+        <div class="signal"><span>Digital level</span><strong id="level">Unavailable</strong></div>
+      </div>
+    </section>
+
+    <section class="layers" aria-labelledby="layers-title">
+      <h2 id="layers-title">Sound layers</h2>
+      <ul id="layers"></ul>
+    </section>
+
+    <div class="stack">
     <section class="panel drive" aria-labelledby="drive-title">
       <h2 id="drive-title">Drive state</h2>
-      <label for="speed" class="speed-label">Speed <output id="speed-value" for="speed">0 km/h</output></label>
-      <input id="speed" type="range" min="0" max="60" step="1" value="0">
-      <div class="scale"><span>0</span><span>20</span><span>40</span><span>60 km/h</span></div>
       <div class="inputs">
         <label>Gear <select id="gear"><option value="0">Park</option><option value="1" selected>Drive</option><option value="2">Reverse</option><option value="3">Neutral</option></select></label>
         <label>Pedal <span class="pedal"><input id="pedal" type="number" min="0" max="100" step="1" value="0"> %</span></label>
@@ -34,19 +68,12 @@
         <div><dt>Guard</dt><dd id="guard" role="status">Waiting for capture status</dd></div>
       </dl>
     </section>
-
-    <section class="panel spectrum" aria-labelledby="spectrum-title">
-      <div class="heading"><h2 id="spectrum-title">Spectrum</h2><span id="source">Design preview</span></div>
-      <div class="signal">
-        <div><span>Pitch</span><strong id="pitch">Unavailable</strong></div>
-        <div><span>Digital level</span><strong id="level">Unavailable</strong></div>
-      </div>
-      <div class="plot">
-        <svg id="spectrum" viewBox="0 0 620 166" preserveAspectRatio="none" role="img" aria-label="Digital level across 31 frequency bands"></svg>
-        <div class="scale"><span>20 Hz</span><span>160 Hz</span><span>1 kHz</span><span>6.3 kHz</span><span>20 kHz</span></div>
-      </div>
-      <p class="note">dBFS measures digital level relative to full scale.</p>
+    <section class="panel market" aria-labelledby="market-title">
+      <p class="section-label" id="market-title">Market and rules</p>
+      <h2 id="market">Loading</h2>
+      <dl id="rules" class="readings"></dl>
     </section>
+    </div>
 
     <section class="panel design" aria-labelledby="design-title">
       <div class="heading">
@@ -56,12 +83,6 @@
       <label class="section-label" for="design">Design file</label>
       <textarea id="design" rows="9" spellcheck="false"></textarea>
       <div class="actions"><button id="apply" type="button">Check and save</button><p id="design-status" role="status"></p></div>
-    </section>
-
-    <section class="panel market" aria-labelledby="market-title">
-      <p class="section-label" id="market-title">Market and rules</p>
-      <h2 id="market">Loading</h2>
-      <dl id="rules" class="readings"></dl>
     </section>
   </main>
 </body>

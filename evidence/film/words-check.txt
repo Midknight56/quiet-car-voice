@@ -1,6 +1,6 @@
-PASS Original 747 live frames match pixel for pixel.
+PASS Original 831 live frames match pixel for pixel.
 PASS The first ten seconds of sound match sample for sample.
-PASS Live picture for 57.21 of 64.21 seconds.
+PASS Live picture for 60.71 of 67.71 seconds.
 PASS Guest device and finished film carry 220 Hz and 880 Hz on both channels.
 PASS Guest checker accepted the draft. It refused the draft without the noise band.
 PASS The two active design files match byte for byte.

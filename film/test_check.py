@@ -7,6 +7,8 @@ import sys
 import tempfile
 import unittest
 
+from PIL import Image, ImageDraw, ImageFont
+
 import check
 from check import check_captions, check_opening
 
@@ -41,6 +43,34 @@ class FilmOpeningTest(unittest.TestCase):
                         "-c:v", "libx264", "-threads", 1, path)
             with self.assertRaisesRegex(ValueError, "FAIL Error or unavailable status"):
                 check.check_status(path)
+
+
+class BlockedWordConfidenceTest(unittest.TestCase):
+    def read_as(self, first, confident):
+        original = check.confident_words
+        check.confident_words = lambda image: confident
+        try:
+            return check.blocked_in("frame.png", first)
+        finally:
+            check.confident_words = original
+
+    def test_low_confidence_noise_read_as_a_blocked_word_does_not_fail(self):
+        self.assertFalse(self.read_as("ee ee ai Satutii", "ee ee Satutii"))
+
+    def test_a_confident_blocked_word_fails(self):
+        self.assertTrue(self.read_as("Sound from sandbox", "Sound from sandbox"))
+
+    def test_clean_text_is_never_read_again(self):
+        self.assertFalse(self.read_as("Quiet Car Voice", "unused"))
+
+    def test_the_reader_confidence_of_a_real_word_is_high(self):
+        with tempfile.TemporaryDirectory() as folder:
+            frame = Path(folder) / "frame.png"
+            image = Image.new("RGB", (900, 200), "#0b0b0d")
+            font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 70)
+            ImageDraw.Draw(image).text((40, 50), "sandbox in use", fill="#f2f2f2", font=font)
+            image.save(frame)
+            self.assertIn("sandbox", check.confident_words(frame).lower())
 
 
 class FilmWordsTest(unittest.TestCase):

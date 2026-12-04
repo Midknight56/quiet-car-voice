@@ -1,7 +1,7 @@
 PASS 13 caption blocks
-PASS stereo audio peak -4.0 dBFS
+PASS stereo audio peak -3.8 dBFS
 PASS Studio, terminal strip and waveform labels at 2 s and 8 s.
-PASS No error or unavailable status in 1541 frames.
+PASS No error or unavailable status in 1625 frames.
 PASS Opening sound in every quarter second (-20.8 dBFS minimum).
-PASS Opening waveform moves in every quarter second (6.99 minimum).
-PASS 33 frames at 2 s intervals. No blocked words found.
+PASS Opening waveform moves in every quarter second (7.17 minimum).
+PASS 34 frames at 2 s intervals. No blocked words found.

@@ -1,0 +1,9 @@
+T7 studio page test on the new page, 4 Dec 2026, one QEMU test machine (fresh guest). First run on a busy PC failed with 'Unexpected backup capture' (the guard started while the guest was slow); the run below is the repeat on a quieter PC.
+T7 guest forward: qvm info qcv-look-t7 port8080, http://127.0.0.1:22202 -> guest port 8080
+T7 browser memory available: 44687032 KiB
+PASS presets, project rules, checker refusal and sheet export
+PASS slider vehicle writes and measured spectrum update
+PASS slider change matched to engine file capture
+PASS engine file pitch checked at 5 and 20 km/h
+PASS guard takeover shown from backup file
+T7_EXIT=0

@@ -107,7 +107,7 @@ def check_opening_sound(path):
 
 def check_waveform_motion(path):
     result = media("ffmpeg", "-v", "error", "-i", path, "-t", 2, "-an",
-                   "-vf", "crop=640:154:1196:797,tblend=all_mode=difference,"
+                   "-vf", "crop=640:128:1196:846,tblend=all_mode=difference,"
                    "signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-",
                    "-f", "null", "-")
     changes = [float(value) for value in re.findall(rb"YAVG=([\d.]+)", result.stdout)]
@@ -122,8 +122,8 @@ def check_waveform_motion(path):
 
 def check_opening(path):
     regions = (
-        ("studio left", "crop=iw/2:ih*2/3:0:0", ("quiet car voice", "drive state")),
-        ("studio right", "crop=iw*9/16:ih*2/3:iw*7/16:0", ("spectrum", "design preview")),
+        ("studio left", "crop=iw/2:ih*3/4:0:0", ("quiet car voice", "speed", "spectrum", "sound layers")),
+        ("studio right", "crop=iw*9/16:ih*3/4:iw*7/16:0", ("pitch", "design preview", "digital level")),
         ("lower strip", "crop=iw:ih/4:0:ih*2/3", ("guest terminal", "qnx", "guest sound waveform")),
     )
     errors = []
@@ -142,6 +142,33 @@ def check_opening(path):
     print("PASS Studio, terminal strip and waveform labels at 2 s and 8 s.")
 
 
+CONFIDENCE = 50
+
+
+def confident_words(image):
+    """The words the reader is at least 50 percent sure of."""
+    result = subprocess.run(
+        ["tesseract", str(image), "stdout", "-l", "eng", "--psm", "11", "tsv"],
+        check=True, capture_output=True, timeout=30,
+        env={**os.environ, "OMP_THREAD_LIMIT": "1"},
+    )
+    words = []
+    for line in result.stdout.decode("utf-8").splitlines()[1:]:
+        cells = line.split("	")
+        if len(cells) == 12 and cells[11].strip() and float(cells[10]) >= CONFIDENCE:
+            words.append(cells[11].strip())
+    return " ".join(words)
+
+
+def blocked_in(image, words):
+    """A blocked word counts only if the reader is confident about it.
+
+    Spectrum bars and gauge marks can read as a two letter word at low confidence
+    (38 percent for one such mark). Real text on these frames reads at 90 percent or more.
+    """
+    return bool(BANNED.search(words)) and bool(BANNED.search(confident_words(image)))
+
+
 def check_words(path, duration, report):
     with tempfile.TemporaryDirectory(prefix="qcv-film-") as work:
         media("ffmpeg", "-v", "error", "-threads", 2, "-i", path,
@@ -155,7 +182,7 @@ def check_words(path, duration, report):
             words = read_text(image)
             second = index * 2
             rows.append(f"{second:02d} s | {words}")
-            if BANNED.search(words):
+            if blocked_in(image, words):
                 errors.append(f"FAIL Blocked word at {second} s")
             elif not words:
                 errors.append(f"FAIL Unreadable frame at {second} s")

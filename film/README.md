@@ -1,8 +1,8 @@
 # Quiet Car Voice film
 
-The film opens on the studio at 5 km/h with the engine already playing. The drive controls and design preview fill the top of the picture for ten seconds. The guest terminal and sound waveform sit below. The pitch rises as City hum reaches 10 km/h.
+The film opens on the studio at 5 km/h with the engine already playing. The studio is laid out like a car cluster: a round speed gauge at the left, a round pitch gauge at the right, the spectrum between them and the sound layers in a row below. The needles follow the vehicle record and the measured pitch. The gauges fill the top of the picture for ten seconds. The guest terminal and sound waveform sit below. The pitch rises as City hum reaches 10 km/h.
 
-The waveform shows 25 ms of the left channel from the guest sound recording. It uses the same clock as the soundtrack. The edit leaves out the studio's separate file capture row. The export check reads every frame for error text and checks sound level and waveform movement throughout the first two seconds.
+The waveform shows 25 ms of the left channel from the guest sound recording. It uses the same clock as the soundtrack. The capture hides the studio's separate file capture row. The export check reads every frame for error text and checks sound level and waveform movement throughout the first two seconds.
 
 The studio runs on guest port 8080. The browser records the forwarded page without a window or speaker output. It sets 5 km/h, selects City hum and checks that the studio saved it. The engine loads the saved design live. The browser then sets 10, 15 and 20 km/h through the same slider and waits for the vehicle record after each change. The spectrum on the page is the design preview. The soundtrack comes from the guest sound device.
 
@@ -30,7 +30,7 @@ film_dir=/mnt/d/Projects/qnx-entries/_data/quiet-car-voice/film
 work=$(mktemp -d "$film_dir/capture.XXXXXX")
 mkdir "$work/base" "$work/finished"
 bash film/capture-words.sh quiet-car-voice-g25 "$work/words"
-python3 -B film/render.py "$film_dir/take-02" "$work/base" "$work/base.mp4"
+python3 -B film/render.py "$film_dir/take-09" "$work/base" "$work/base.mp4"
 python3 -B film/words_render.py "$work/base.mp4" "$work/words" \
     "$work/finished" "$work/quiet-car-voice-words.mp4" \
     --source-captions "$work/base/captions.srt"

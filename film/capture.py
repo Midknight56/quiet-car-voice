@@ -22,7 +22,7 @@ BROWSER = ROOT / "tests" / "target" / "t7-browser.py"
 spec = importlib.util.spec_from_file_location("browser_protocol", BROWSER)
 protocol = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(protocol)
-WIDTH, HEIGHT = 1140, 850
+WIDTH, HEIGHT = 1280, 1000
 
 
 def machine_tool(*args):
@@ -41,6 +41,8 @@ class Studio:
                   deviceScaleFactor=1.5, mobile=False)
         self.call("Page.navigate", url=url)
         self.until("document.querySelector('#connection')?.textContent === 'Connected'")
+        # The film uses the separate device recording, so the studio's file capture row stays out of it.
+        self.run("document.querySelector('#delay').parentElement.style.display = 'none'")
 
     def call(self, method, **params):
         self.sequence += 1
@@ -102,7 +104,7 @@ def open_studio(url, out):
         with (out / "browser.txt").open("wb") as log:
             process = subprocess.Popen(
                 ["bash", "-c", 'exec "$@" 3<&0 4>&1 1>&2', "browser", binary, "--headless",
-                 "--mute-audio", "--disable-gpu", "--no-sandbox", "--remote-debugging-pipe",
+                 "--mute-audio", "--disable-gpu", "--no-sandbox", "--hide-scrollbars", "--remote-debugging-pipe",
                  f"--user-data-dir={profile}"],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,
             )
@@ -130,7 +132,7 @@ def record(machine, out):
     frames = out / "studio"
     frames.mkdir()
     start = monotonic()
-    metadata = {"frames": [], "events": {}}
+    metadata = {"frames": [], "events": {}, "layout": {}}
     events = metadata["events"]
 
     def stamp(label):
@@ -161,9 +163,14 @@ def record(machine, out):
             stamp("engine_ready")
             terminal.expect_exact("QNX # ")
             with open_studio(f"http://127.0.0.1:{port}/", out) as studio:
+                # Where the sound layers row ends, so the film can crop the studio below it.
+                studio.until("document.querySelectorAll('#layers li').length > 0")
+                metadata["layout"]["layers_bottom"] = studio.run(
+                    "document.querySelector('.layers').getBoundingClientRect().bottom")
                 hold(studio, 1.5)
                 stamp("glass_5")
                 studio.speed(5)
+                stamp("speed_5")
                 hold(studio, 4)
                 stamp("preset")
                 studio.choose_design()

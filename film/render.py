@@ -20,16 +20,32 @@ SIZE = (1920, 1080)
 FPS = 24
 OPENING_FRAMES = 10 * FPS
 FONT = Path("/usr/share/fonts/truetype/dejavu")
-BG = "#10191e"
-INK = "#ebf2f1"
-MUTED = "#adc1c0"
-GREEN = "#83ebcd"
-LINE = "#32474a"
+# A car dashboard at night: black page, signal red, amber readouts, condensed type.
+BG = "#0b0b0d"
+PANEL = "#17171b"
+BLACK = "#000000"
+INK = "#f2f2f2"
+MUTED = "#b4b4bb"
+ACCENT = "#ff3b30"
+AMBER = "#ff9f0a"
+LINE = "#34343b"
+CONDENSED = "Condensed"
+CONDENSED_BOLD = "CondensedBold"
+CONDENSED_FILES = {CONDENSED: "DejaVuSansCondensed", CONDENSED_BOLD: "DejaVuSansCondensed-Bold"}
+UBUNTU = Path("/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf")
+SCALE = 1.5
+STUDIO_BOX = (48, 30, 1872, 822)
+STRIP = (806, 982)
 
 
 @lru_cache
 def font(size, name="DejaVuSans"):
-    return ImageFont.truetype(str(FONT / f"{name}.ttf"), size)
+    if name in CONDENSED_FILES and UBUNTU.exists():
+        # The studio page uses the Ubuntu face at its narrowest width, so the cards use it too.
+        face = ImageFont.truetype(str(UBUNTU), size)
+        face.set_variation_by_name("Condensed Bold" if name == CONDENSED_BOLD else "Condensed")
+        return face
+    return ImageFont.truetype(str(FONT / f"{CONDENSED_FILES.get(name, name)}.ttf"), size)
 
 
 def text(draw, xy, words, size, fill=INK, style="DejaVuSans", anchor=None):
@@ -43,9 +59,9 @@ def base():
 def caption_frame(frame, words):
     if words:
         draw = ImageDraw.Draw(frame)
-        draw.rectangle((0, 990, 1920, 1080), fill="#0b1317")
-        draw.line((58, 990, 1862, 990), fill=LINE, width=2)
-        text(draw, (960, 1033), words, 33, anchor="mm")
+        draw.rectangle((0, 990, 1920, 1080), fill=BLACK)
+        draw.line((0, 990, 1920, 990), fill=ACCENT, width=3)
+        text(draw, (960, 1035), words, 38, style=CONDENSED, anchor="mm")
     return frame
 
 
@@ -81,75 +97,77 @@ def terminal_frame(state, title, guests, caption):
     frame = base()
     draw = ImageDraw.Draw(frame)
     if title:
-        text(draw, (86, 105), "Quiet Car Voice", 64, style="DejaVuSans-Bold")
-    draw.rounded_rectangle((64, 217, 1856, 949), 20, fill="#0b1317", outline=LINE, width=2)
+        text(draw, (86, 105), title, 76, style=CONDENSED_BOLD)
+    # A real QNX screen is black with light text, so the terminal stays black.
+    draw.rounded_rectangle((64, 217, 1856, 949), 12, fill=BLACK, outline=LINE, width=2)
     if guests:
         label = f"QEMU test machine  |  {guests} active guests"
-        text(draw, (1807, 252), label, 31, fill=GREEN, anchor="ra")
+        text(draw, (1807, 252), label, 34, fill=AMBER, style=CONDENSED, anchor="ra")
     for index, line in enumerate(lines):
         text(draw, (100, 296 + index * 34), line, 31, style="DejaVuSansMono", anchor="la")
     x = 100 + round(cursor_x * font(31, "DejaVuSansMono").getlength("M"))
     y = 296 + cursor_y * 34
-    draw.rectangle((x, y + 24, x + 15, y + 27), fill=GREEN)
+    draw.rectangle((x, y + 24, x + 15, y + 27), fill=AMBER)
     return caption_frame(frame, caption)
 
 
 @lru_cache(maxsize=4)
 def studio_crop(path, box):
     with Image.open(path) as raw:
-        # Leave the studio's file capture row out of the edit. The film uses
-        # the separate device recording and its waveform.
-        draw = ImageDraw.Draw(raw)
-        draw.rectangle((125, 545, 681, 590), fill=raw.getpixel((110, 565)))
-        return raw.crop((0, 0, raw.width - 26, raw.height) if box is None else box)
+        # The capture hides the studio's file capture row. The film uses the
+        # separate device recording and its waveform.
+        return raw.copy() if box is None else raw.crop(box)
 
 
 @lru_cache(maxsize=4)
-def studio_frame(path, wide, caption):
+def studio_frame(path, wide, caption, bottom):
     page = studio_crop(path, None)
     if wide:
-        page = page.crop((0, 0, page.width, 816))
+        page = page.crop((0, 0, page.width, bottom))
     box = (1800, 930) if wide else (1290, 945)
     page = ImageOps.contain(page, box, Image.Resampling.LANCZOS)
     frame = base()
     x = (SIZE[0] - page.width) // 2 if wide else 505
     y = (988 - page.height) // 2
     draw = ImageDraw.Draw(frame)
-    draw.rounded_rectangle((x - 2, y - 2, x + page.width + 2, y + page.height + 2),
-                           10, outline=LINE, width=2)
+    draw.rectangle((x - 2, y - 2, x + page.width + 2, y + page.height + 2), outline=LINE, width=2)
     frame.paste(page, (x, y))
     if not wide:
-        text(draw, (84, 405), "Quiet Car", 62, style="DejaVuSans-Bold")
-        text(draw, (84, 475), "Voice", 62, style="DejaVuSans-Bold")
-        draw.line((85, 575, 212, 575), fill=GREEN, width=4)
+        text(draw, (84, 395), "QUIET CAR", 76, style=CONDENSED_BOLD)
+        text(draw, (84, 470), "VOICE", 76, style=CONDENSED_BOLD)
+        draw.line((85, 570, 212, 570), fill=ACCENT, width=5)
     return caption_frame(frame, caption)
 
 
 @lru_cache(maxsize=4)
-def opening_studio(path):
-    page = studio_crop(path, (76, 42, 1612, 708))
-    return ImageOps.contain(page, (1824, 710), Image.Resampling.LANCZOS)
+def opening_studio(path, bottom):
+    x0, y0, x1, y1 = STUDIO_BOX
+    if bottom > y1:
+        raise ValueError("The studio layout is taller than the opening picture. The sound layers row would be cut.")
+    page = studio_crop(path, (x0, y0, x1, bottom))
+    return ImageOps.contain(page, (1824, 792), Image.Resampling.LANCZOS)
 
 
-def opening_frame(path, state, samples, sample_end, caption):
+def opening_frame(path, state, samples, sample_end, caption, bottom):
     frame = base()
-    page = opening_studio(path)
-    frame.paste(page, ((SIZE[0] - page.width) // 2, 12))
+    page = opening_studio(path, bottom)
+    frame.paste(page, ((SIZE[0] - page.width) // 2, 6))
     draw = ImageDraw.Draw(frame)
-    draw.rounded_rectangle((64, 736, 1158, 978), 12, fill="#0b1317", outline=LINE, width=2)
-    draw.rounded_rectangle((1174, 736, 1856, 978), 12, fill="#0b1317", outline=LINE, width=2)
-    text(draw, (86, 746), "Guest terminal", 22, fill=GREEN, style="DejaVuSans-Bold")
-    text(draw, (1196, 746), "Guest sound waveform", 22, fill=GREEN, style="DejaVuSans-Bold")
+    top, bottom = STRIP
+    draw.rounded_rectangle((64, top, 1158, bottom), 10, fill=BLACK, outline=LINE, width=2)
+    draw.rounded_rectangle((1174, top, 1856, bottom), 10, fill=BLACK, outline=LINE, width=2)
+    text(draw, (86, top + 6), "Guest terminal", 25, fill=AMBER, style=CONDENSED_BOLD)
+    text(draw, (1196, top + 6), "Guest sound waveform", 25, fill=AMBER, style=CONDENSED_BOLD)
 
     lines, cursor_x, cursor_y = state
-    first = max(0, cursor_y - 7)
-    for row, line in enumerate(lines[first:first + 8]):
-        text(draw, (86, 777 + 24 * row), line, 22, style="DejaVuSansMono")
+    first = max(0, cursor_y - 4)
+    for row, line in enumerate(lines[first:first + 5]):
+        text(draw, (86, top + 40 + 24 * row), line, 22, style="DejaVuSansMono")
     cursor = 86 + round(cursor_x * font(22, "DejaVuSansMono").getlength("M"))
-    y = 802 + 24 * (cursor_y - first)
-    draw.line((cursor, y, cursor + 10, y), fill=GREEN, width=2)
+    y = top + 65 + 24 * (cursor_y - first)
+    draw.line((cursor, y, cursor + 10, y), fill=AMBER, width=2)
 
-    left, right, middle = 1196, 1834, 874
+    left, right, middle = 1196, 1834, top + 102
     draw.line((left, middle, right, middle), fill=LINE, width=2)
     # Plot 25 ms from the left channel on the soundtrack's sample clock.
     # The soundtrack is padded with silence outside the source recording.
@@ -158,9 +176,9 @@ def opening_frame(path, state, samples, sample_end, caption):
     for x in range(left, right + 1):
         sample = 2 * (sample_end - window + (x - left) * window // (right - left + 1))
         value = samples[sample] if 0 <= sample < len(samples) else 0
-        height = max(-76, min(76, round(76 * value / 16384)))
+        height = max(-62, min(62, round(62 * value / 16384)))
         points.append((x, middle - height))
-    draw.line(points, fill=GREEN, width=2)
+    draw.line(points, fill=AMBER, width=2)
     return caption_frame(frame, caption)
 
 
@@ -172,9 +190,9 @@ def pitch(pairs):
 def table_frame(measurements, record, caption):
     frame = base()
     draw = ImageDraw.Draw(frame)
-    text(draw, (136, 84), "Quiet Car Voice", 33, fill=GREEN, style="DejaVuSans-Bold")
-    text(draw, (136, 143), "Measured in this run", 64, style="DejaVuSans-Bold")
-    text(draw, (140, 226), "QEMU test machine", 26, fill=MUTED)
+    text(draw, (136, 84), "QUIET CAR VOICE", 36, fill=ACCENT, style=CONDENSED_BOLD)
+    text(draw, (136, 143), "MEASURED IN THIS RUN", 76, style=CONDENSED_BOLD)
+    text(draw, (140, 226), "QEMU test machine", 29, fill=MUTED, style=CONDENSED)
     rows = [
         ("Soft glass at 5 km/h", pitch(measurements["glass_5"])),
         *((f"City hum at {speed} km/h", pitch(measurements[f"city_{speed}"])) for speed in (5, 10, 15, 20)),
@@ -186,8 +204,9 @@ def table_frame(measurements, record, caption):
     for index, (label, value) in enumerate(rows):
         y = 270 + index * 89
         draw.line((136, y, 1784, y), fill=LINE, width=2)
-        text(draw, (140, y + 44), label, 30, anchor="lm")
-        text(draw, (1776, y + 44), value, 31, fill=GREEN, anchor="rm")
+        draw.rectangle((136, y + 24, 142, y + 64), fill=ACCENT)
+        text(draw, (164, y + 44), label, 36, style=CONDENSED, anchor="lm")
+        text(draw, (1776, y + 44), value, 37, fill=AMBER, style=CONDENSED_BOLD, anchor="rm")
     return caption_frame(frame, caption)
 
 
@@ -214,8 +233,17 @@ def render(take, evidence, output):
     terminal = Terminal(take / "guest.cast", events["stop_reply"])
     # Open on the first stable tone, with a complete waveform window already
     # recorded and the studio already showing 5 km/h.
-    origin = math.ceil(max(events["glass_5"], onsets["glass_5"] - offset + audio.STEP) * FPS) / FPS
+    # The studio shows 5 km/h a moment after the slider command. Takes made before the
+    # capture stamped that moment get 0.3 s after the slider command, which clears the page update.
+    settled = events.get("speed_5", events["glass_5"] + 0.3)
+    # Start on the first screenshot taken after the page showed 5 km/h.
+    settled = next((moment for moment in record["frames"] if moment >= settled), settled)
+    origin = math.ceil(max(events["glass_5"], settled, onsets["glass_5"] - offset + audio.STEP) * FPS) / FPS
     times = record["frames"]
+    # Crop the studio below its sound layers row. Takes made before the capture measured it use fixed sizes.
+    layers_bottom = record.get("layout", {}).get("layers_bottom")
+    bottom = math.ceil(layers_bottom * SCALE) + 4 if layers_bottom else 822
+    wide_bottom = bottom if layers_bottom else 960
 
     def cut(now):
         return math.ceil((now - origin) * FPS)
@@ -257,11 +285,11 @@ def render(take, evidence, output):
             caption = cues[starts[bisect_right(starts, i) - 1]]
             if i < OPENING_FRAMES:
                 yield opening_frame(studio_path(time), terminal.advance(time),
-                                    samples, source + i * audio.RATE // FPS, caption)
+                                    samples, source + i * audio.RATE // FPS, caption, bottom)
             elif takeover <= i < live:
-                yield terminal_frame(terminal.advance(time), False, record["guests"], caption)
+                yield terminal_frame(terminal.advance(time), "GUARD TAKEOVER", record["guests"], caption)
             elif i < takeover:
-                yield studio_frame(studio_path(time), i >= drive, caption)
+                yield studio_frame(studio_path(time), i >= drive, caption, wide_bottom)
             else:
                 yield table
 

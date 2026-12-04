@@ -68,13 +68,19 @@ def run(browser, base, scratch, vm):
 
             checks = pathlib.Path(__file__).with_name("t7-checks.js").read_text()
             def stage(name):
+                # A check that fails reports its own message. A thrown error returned by value has no text.
+                wrapped = ("(async (stage) => { try { return await (" + checks + ")(stage); } "
+                           "catch (error) { return {failure: String(error && error.message || error)}; } })("
+                           + json.dumps(name) + ")")
                 result = call("Runtime.evaluate",
-                              {"expression": "(" + checks + ")(" + json.dumps(name) + ")",
-                               "awaitPromise": True, "returnByValue": True},
+                              {"expression": wrapped, "awaitPromise": True, "returnByValue": True},
                               session)
                 if "exceptionDetails" in result:
-                    raise RuntimeError(result["result"]["description"])
-                for row in result["result"]["value"]:
+                    raise RuntimeError(result["result"].get("description") or str(result["exceptionDetails"])[:600])
+                value = result["result"]["value"]
+                if isinstance(value, dict):
+                    raise RuntimeError(f"T7 {name} stage failed: {value['failure']}")
+                for row in value:
                     print(row, flush=True)
 
             def guest(action):

@@ -13,7 +13,7 @@ import pyte
 
 import audio
 from check import TIME_LINE, media, to_seconds
-from render import FPS, GREEN, SIZE, captions, terminal_frame, text
+from render import AMBER, CONDENSED_BOLD, FPS, SIZE, captions, terminal_frame, text
 
 
 AAC_FRAME = 1024
@@ -105,9 +105,9 @@ def render_scene(recording, edit, path):
             if key != prior:
                 frame = terminal_frame(state, False, 0, cue).copy()
                 draw = ImageDraw.Draw(frame)
-                text(draw, (86, 105), "Words to sound", 64, style="DejaVuSans-Bold")
+                text(draw, (86, 105), "WORDS TO SOUND", 68, style=CONDENSED_BOLD)
                 if cut_label:
-                    text(draw, (1807, 145), "Idle wait skipped", 32, fill=GREEN, anchor="ra")
+                    text(draw, (1807, 145), "Idle wait skipped", 32, fill=AMBER, style=CONDENSED_BOLD, anchor="ra")
                 prior, encoded = key, frame.tobytes()
             encoder.stdin.write(encoded)
         encoder.stdin.close()

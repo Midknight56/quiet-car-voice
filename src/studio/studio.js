@@ -15,6 +15,91 @@ let chartBands = "";
 
 const showSpeed = () => { $("speed-value").textContent = $("speed").value + " km/h"; };
 
+function element(name, attributes, text) {
+    const node = document.createElementNS(svg, name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+// A round gauge: 270 degrees of scale, a red needle and an amber fill up to the value.
+const gauges = {};
+function buildGauge(id, min, max, major, minor) {
+    const centre = 120, radius = 100;
+    const angle = (value) => (135 + 270 * (value - min) / (max - min)) * Math.PI / 180;
+    const at = (value, size) => [centre + size * Math.cos(angle(value)), centre + size * Math.sin(angle(value))];
+    const content = document.createDocumentFragment();
+    const [x1, y1] = at(min, radius);
+    const [x2, y2] = at(max, radius);
+    content.append(element("path", {class: "track", d: `M${x1} ${y1} A${radius} ${radius} 0 1 1 ${x2} ${y2}`}));
+    const fill = element("path", {class: "fill", d: ""});
+    content.append(fill);
+    for (let value = min; value <= max; value += minor) {
+        const big = (value - min) % major === 0;
+        const [ax, ay] = at(value, radius - (big ? 16 : 10));
+        const [bx, by] = at(value, radius - 3);
+        content.append(element("line", {class: big ? "tick major" : "tick", x1: ax, y1: ay, x2: bx, y2: by}));
+        if (big) {
+            const [tx, ty] = at(value, radius - 29);
+            content.append(element("text", {x: tx, y: ty}, String(value)));
+        }
+    }
+    const rotor = element("g", {class: "rotor"});
+    rotor.append(element("line", {class: "needle", x1: centre, y1: centre, x2: centre + radius - 14, y2: centre}));
+    content.append(rotor, element("circle", {class: "hub", cx: centre, cy: centre, r: 8}));
+    $(id).replaceChildren(content);
+    gauges[id] = {min, max, rotor, fill, at, radius, centre};
+    setGauge(id, null);
+}
+
+function setGauge(id, value) {
+    const gauge = gauges[id];
+    const share = value === null ? 0 : Math.min(1, Math.max(0, (value - gauge.min) / (gauge.max - gauge.min)));
+    gauge.rotor.style.transform = `rotate(${135 + 270 * share}deg)`;
+    if (share === 0) {
+        gauge.fill.setAttribute("d", "");
+        return;
+    }
+    const [sx, sy] = gauge.at(gauge.min, gauge.radius);
+    const [ex, ey] = gauge.at(gauge.min + share * (gauge.max - gauge.min), gauge.radius);
+    gauge.fill.setAttribute("d", `M${sx} ${sy} A${gauge.radius} ${gauge.radius} 0 ${share * 270 > 180 ? 1 : 0} 1 ${ex} ${ey}`);
+}
+
+// The sound layers are read from the design file shown in the editor.
+function layers() {
+    const chips = [];
+    const chip = (kind, name, words) => {
+        const item = document.createElement("li");
+        const label = document.createElement("b");
+        const value = document.createElement("span");
+        item.dataset.kind = kind;
+        label.textContent = name;
+        value.textContent = words;
+        item.append(label, value);
+        chips.push(item);
+    };
+    const settings = [];
+    for (const line of $("design").value.split("\n")) {
+        const split = line.indexOf("=");
+        const key = line.slice(0, split);
+        const value = line.slice(split + 1);
+        if (split < 0) continue;
+        if (key === "layer") {
+            const [kind, low, high, level] = value.split(",");
+            if (kind === "tone") chip("tone", "Tone", `${low} Hz, ${level} dBFS`);
+            if (kind === "noise") chip("noise", "Noise", `${low} to ${high} Hz, ${level} dBFS`);
+        } else if (key === "pitch_pct_per_kmh") {
+            settings.push(["Pitch rise", `${value} % per km/h`]);
+        } else if (key === "level_db_per_kmh") {
+            settings.push(["Level change", `${value} dB per km/h`]);
+        } else if (key === "peak_limit_dbfs") {
+            settings.push(["Peak limit", `${value} dBFS`]);
+        }
+    }
+    for (const [name, words] of settings) chip("setting", name, words);
+    $("layers").replaceChildren(...chips);
+}
+
 function drive(control) {
     showSpeed();
     const speed = Number($("speed").value) * 1000;
@@ -137,6 +222,10 @@ function display(state) {
     $("pitch").textContent = state.pitch === null ? "No tone" : state.pitch.toFixed(1) + " Hz";
     $("level").textContent = state.rms === null ? "Silence" : state.rms.toFixed(1) + " dBFS";
     draw(state.bands);
+    const driving = state.vehicleAvailable ? state.speed : null;
+    setGauge("speed-gauge", driving);
+    $("speed-readout").textContent = driving === null ? "0" : String(driving);
+    setGauge("pitch-gauge", state.pitch);
 }
 
 async function status() {
@@ -173,15 +262,20 @@ $("preset").onchange = () => edit(async () => {
     const response = await fetch(preset ? "/preset/" + preset : "/approved");
     if (!response.ok) throw Error("Preset unavailable");
     $("design").value = await response.text();
+    layers();
     if (preset) await approve();
 });
 for (const id of controls) $(id).addEventListener(id === "speed" ? "input" : "change", () => drive(id));
 
+buildGauge("speed-gauge", 0, 60, 10, 5);
+buildGauge("pitch-gauge", 200, 600, 100, 50);
+$("design").addEventListener("input", layers);
 connect();
 edit(async () => {
     const response = await fetch("/approved");
     if (!response.ok) throw Error("Design unavailable");
     $("design").value = await response.text();
+    layers();
 });
 setInterval(() => {
     if (socket?.readyState === WebSocket.OPEN) socket.send(live && !pending ? `hold ${live.id}` : "ping");

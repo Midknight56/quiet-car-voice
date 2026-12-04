@@ -1,19 +1,23 @@
-test_export_has_no_error_status (test_check.FilmOpeningTest.test_export_has_no_error_status) ... PASS No error or unavailable status in 1541 frames.
-ok
-test_opening_has_engine_sound (test_check.FilmOpeningTest.test_opening_has_engine_sound) ... PASS Opening sound in every quarter second (-20.8 dBFS minimum).
-ok
-test_opening_has_waveform_motion (test_check.FilmOpeningTest.test_opening_has_waveform_motion) ... PASS Opening waveform moves in every quarter second (6.99 minimum).
-ok
-test_opening_shows_the_studio (test_check.FilmOpeningTest.test_opening_shows_the_studio) ... PASS Studio, terminal strip and waveform labels at 2 s and 8 s.
-ok
+test_a_confident_blocked_word_fails (test_check.BlockedWordConfidenceTest.test_a_confident_blocked_word_fails) ... ok
+test_clean_text_is_never_read_again (test_check.BlockedWordConfidenceTest.test_clean_text_is_never_read_again) ... ok
+test_low_confidence_noise_read_as_a_blocked_word_does_not_fail (test_check.BlockedWordConfidenceTest.test_low_confidence_noise_read_as_a_blocked_word_does_not_fail) ... ok
+test_the_reader_confidence_of_a_real_word_is_high (test_check.BlockedWordConfidenceTest.test_the_reader_confidence_of_a_real_word_is_high) ... ok
+test_export_has_no_error_status (test_check.FilmOpeningTest.test_export_has_no_error_status) ... ok
+test_opening_has_engine_sound (test_check.FilmOpeningTest.test_opening_has_engine_sound) ... ok
+test_opening_has_waveform_motion (test_check.FilmOpeningTest.test_opening_has_waveform_motion) ... ok
+test_opening_shows_the_studio (test_check.FilmOpeningTest.test_opening_shows_the_studio) ... ok
 test_status_visible_for_one_frame_fails (test_check.FilmOpeningTest.test_status_visible_for_one_frame_fails) ... ok
 test_banned_word_in_second_sample_fails (test_check.FilmWordsTest.test_banned_word_in_second_sample_fails) ... ok
 test_clean_frames_pass (test_check.FilmWordsTest.test_clean_frames_pass) ... ok
-test_final_caption_can_end_at_rounded_video_duration (test_check.FilmWordsTest.test_final_caption_can_end_at_rounded_video_duration) ... PASS 1 caption blocks
-ok
+test_final_caption_can_end_at_rounded_video_duration (test_check.FilmWordsTest.test_final_caption_can_end_at_rounded_video_duration) ... ok
 test_model_command_in_second_sample_fails (test_check.FilmWordsTest.test_model_command_in_second_sample_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 57.394s
+Ran 13 tests in 73.580s
 
 OK
+PASS No error or unavailable status in 1625 frames.
+PASS Opening sound in every quarter second (-20.8 dBFS minimum).
+PASS Opening waveform moves in every quarter second (7.17 minimum).
+PASS Studio, terminal strip and waveform labels at 2 s and 8 s.
+PASS 1 caption blocks
