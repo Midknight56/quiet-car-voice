@@ -36,7 +36,7 @@ bash scripts/demo.sh
 
 A saved run shows the studio page answering and the four services and the sound service running on the guest: [demo run](evidence/demo-run.txt).
 
-To run the full suite, use `bash scripts/gate.sh`. It starts its own guests. The last full run from a fresh boot passed all 11 rows while 8 to 13 guests ran on the PC: [full test run](evidence/gate-8674dfe.md). Its T8 row checks a model draft and a 2 second warning under model load for gaps a listener could hear; the long version runs on its own (see Limits). The designer test needs a model file and the sound test needs the shared sound driver; [Build and run](BUILD.md) says where each comes from.
+To run the full suite, use `bash scripts/gate.sh`. It starts its own guests. The last full run from a fresh boot on QEMU test machines passed all 12 rows, with only its own guest running: [full test run](evidence/gate-b6dc279.md). An earlier full run passed all 11 rows of that time while 8 to 13 guests ran on the PC: [earlier run](evidence/gate-8674dfe.md). Its T8 row checks a model draft and a 2 second warning under model load for gaps a listener could hear; the long version runs on its own (see Limits). The designer test needs a model file and the sound test needs the shared sound driver; [Build and run](BUILD.md) says where each comes from.
 
 ## Check it
 
